@@ -11,7 +11,8 @@ const VERIFY_SCRIPTS = [
   'check-status-transitions.js',
   'check-indexes.js',
   'check-tx-boundaries.js',
-  'check-abac-fields.js'
+  'check-abac-fields.js',
+  'check-report-engine.js'
 ];
 
 const args = process.argv.slice(2);

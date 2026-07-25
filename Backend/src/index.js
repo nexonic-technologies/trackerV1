@@ -292,11 +292,11 @@ export async function initApp() {
       const { jobs: onboardingJobs } = await import("./cron/OnboardingCron.js");
 
       const allCronJobs = [
-        ...attendanceJobs,
-        ...leaveAccrualJobs,
-        ...escalationJobs,
-        ...policyTransitionJobs,
-        ...onboardingJobs
+        ...(attendanceJobs || []),
+        ...(leaveAccrualJobs || []),
+        ...(escalationJobs || []),
+        ...(policyTransitionJobs || []),
+        ...(onboardingJobs || [])
       ];
 
       for (const job of allCronJobs) {

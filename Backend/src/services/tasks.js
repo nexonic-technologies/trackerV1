@@ -1,5 +1,6 @@
 import ticketTaskSync from './ticketTaskSync.js';
 import asyncNotificationService from './asyncNotificationService.js';
+import { normalizeObjectIdArray } from '../utils/normalizeObjectId.js';
 
 /**
  * Resolve ticket status from task status using DB StatusMapping only.
@@ -103,10 +104,19 @@ export default function tasks() {
       const userId = user?.id;
       const { default: models } = await import('../models/Collection.js');
 
+      // Normalize ObjectId array fields to prevent string splitting / CastError
+      body.assignedTo = normalizeObjectIdArray(body.assignedTo);
+      body.followers = normalizeObjectIdArray([...(body.followers ? (Array.isArray(body.followers) ? body.followers : [body.followers]) : []), userId]);
+      body.blockedBy = normalizeObjectIdArray(body.blockedBy);
+      body.blocking = normalizeObjectIdArray(body.blocking);
+
+      if (typeof body.checklist === 'string') {
+        try { body.checklist = JSON.parse(body.checklist); } catch (e) {}
+      }
+
       if (body.attachments && Array.isArray(body.attachments)) {
         body.attachments = body.attachments.map(att => typeof att === 'object' && att.path ? att.path : att);
       }
-      body.followers = Array.from(new Set([...(body.followers || []), userId]));
 
       // Check client active status & projectType validation
       if (body.clientId) {
@@ -185,6 +195,16 @@ export default function tasks() {
     // ── BEFORE UPDATE ──────────────────────────────────────────────────────
     beforeUpdate: async (ctx) => {
       const { body, docId } = ctx;
+
+      if (body.assignedTo !== undefined) body.assignedTo = normalizeObjectIdArray(body.assignedTo);
+      if (body.followers !== undefined)  body.followers  = normalizeObjectIdArray(body.followers);
+      if (body.blockedBy !== undefined)  body.blockedBy  = normalizeObjectIdArray(body.blockedBy);
+      if (body.blocking !== undefined)   body.blocking   = normalizeObjectIdArray(body.blocking);
+
+      if (typeof body.checklist === 'string') {
+        try { body.checklist = JSON.parse(body.checklist); } catch (e) {}
+      }
+
       if (body.attachments && Array.isArray(body.attachments)) {
         body.attachments = body.attachments.map(att => typeof att === 'object' && att.path ? att.path : att);
       }
