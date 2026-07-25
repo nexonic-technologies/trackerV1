@@ -162,6 +162,15 @@ export const useGenericAPI = () => {
     );
   }, [handleRequest]);
 
+  // Report operation - calls generic /populate/report/:model endpoint
+  const report = useCallback((model, payload = {}, successMessage) => {
+    return handleRequest(
+      () => axiosInstance.post(`/populate/report/${model}`, payload),
+      successMessage,
+      `Failed to generate report for ${model}`
+    );
+  }, [handleRequest]);
+
   return {
     loading,
     error,
@@ -170,6 +179,7 @@ export const useGenericAPI = () => {
     read,
     update,
     remove,
+    report,
     // Enhanced read operations
     readSummary,
     readDetailed,

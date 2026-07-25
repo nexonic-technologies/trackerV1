@@ -83,4 +83,15 @@ class OnboardingCron {
   }
 }
 
+export const jobs = [
+  {
+    name: 'OnboardingCron',
+    defaultExpression: '0 8 * * *',
+    run: async () => {
+      const cron = new OnboardingCron();
+      await cron.runTask();
+    }
+  }
+];
+
 export default new OnboardingCron();

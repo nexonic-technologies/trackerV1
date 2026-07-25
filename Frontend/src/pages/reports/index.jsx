@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import axiosInstance from '../../api/axiosInstance';
+import MISReportCockpit from './MISReportCockpit';
 import { 
   FileText, Download, Calendar, Users, DollarSign, ShieldCheck, 
-  CheckCircle2, AlertCircle, BarChart3, Briefcase, Filter, Search 
+  CheckCircle2, AlertCircle, BarChart3, Briefcase, Filter, Search, Award 
 } from 'lucide-react';
 
 export default function ReportsHub() {
-  const [activeTab, setActiveTab] = useState('daily');
+  const [activeTab, setActiveTab] = useState('mis');
   const [activeReport, setActiveReport] = useState('daily-attendance');
   const [reportData, setReportData] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -19,6 +20,9 @@ export default function ReportsHub() {
   const [searchTerm, setSearchTerm] = useState('');
 
   const reportOptions = {
+    mis: [
+      { id: 'MIS-04', label: 'Monthly Business Review (MBR)', endpoint: '/populate/report/companies' }
+    ],
     daily: [
       { id: 'daily-attendance', label: 'Daily Attendance & Punch Register', endpoint: '/reports/daily-attendance' },
       { id: 'daily-onboarding-sla', label: 'Daily Onboarding SLA Tracker', endpoint: '/reports/daily-onboarding-sla' },
@@ -46,6 +50,7 @@ export default function ReportsHub() {
   };
 
   const fetchReportData = async () => {
+    if (activeTab === 'mis') return; // MIS is handled by MISReportCockpit component
     try {
       setLoading(true);
       setError(null);
@@ -71,7 +76,7 @@ export default function ReportsHub() {
 
   useEffect(() => {
     fetchReportData();
-  }, [activeReport, selectedDate, selectedMonth, selectedYear]);
+  }, [activeReport, selectedDate, selectedMonth, selectedYear, activeTab]);
 
   const handleDownloadCSV = async () => {
     try {
@@ -113,22 +118,25 @@ export default function ReportsHub() {
             Enterprise ERP Reporting Hub
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Realtime daily operational registers, monthly payroll, statutory compliance exports, and analytics.
+            Realtime executive MIS cockpits, daily operational registers, monthly payroll, and analytics.
           </p>
         </div>
 
-        <button
-          onClick={handleDownloadCSV}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-lg shadow-sm transition-colors cursor-pointer"
-        >
-          <Download className="w-4 h-4" />
-          Export Report to CSV
-        </button>
+        {activeTab !== 'mis' && (
+          <button
+            onClick={handleDownloadCSV}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-lg shadow-sm transition-colors cursor-pointer"
+          >
+            <Download className="w-4 h-4" />
+            Export Report to CSV
+          </button>
+        )}
       </div>
 
       {/* Main Module Tabs */}
       <div className="flex flex-wrap gap-2 border-b border-gray-200 dark:border-gray-800 pb-2">
         {[
+          { id: 'mis', label: '⭐ MIS Executive Cockpit', icon: Award },
           { id: 'daily', label: 'Daily Operations', icon: Calendar },
           { id: 'payroll', label: 'Payroll & Statutory', icon: DollarSign },
           { id: 'tasks', label: 'Tasks & Velocity', icon: CheckCircle2 },
@@ -142,7 +150,9 @@ export default function ReportsHub() {
               key={tab.id}
               onClick={() => {
                 setActiveTab(tab.id);
-                setActiveReport(reportOptions[tab.id][0].id);
+                if (reportOptions[tab.id]?.[0]) {
+                  setActiveReport(reportOptions[tab.id][0].id);
+                }
               }}
               className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-t-lg transition-colors cursor-pointer ${
                 activeTab === tab.id
@@ -157,24 +167,29 @@ export default function ReportsHub() {
         })}
       </div>
 
-      {/* Sub Report Selector & Controls */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-gray-50 dark:bg-slate-900 p-4 rounded-xl border border-gray-200 dark:border-gray-800">
-        <div>
-          <label className="block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1">
-            Select Specific Report
-          </label>
-          <select
-            value={activeReport}
-            onChange={e => setActiveReport(e.target.value)}
-            className="w-full text-sm bg-white dark:bg-slate-800 border border-gray-300 dark:border-gray-700 rounded-lg p-2 font-medium"
-          >
-            {(reportOptions[activeTab] || []).map(r => (
-              <option key={r.id} value={r.id}>
-                {r.label}
-              </option>
-            ))}
-          </select>
-        </div>
+      {/* Render MIS Cockpit if activeTab === 'mis' */}
+      {activeTab === 'mis' ? (
+        <MISReportCockpit />
+      ) : (
+        <>
+          {/* Sub Report Selector & Controls */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-gray-50 dark:bg-slate-900 p-4 rounded-xl border border-gray-200 dark:border-gray-800">
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 dark:text-gray-400 mb-1">
+                Select Specific Report
+              </label>
+              <select
+                value={activeReport}
+                onChange={e => setActiveReport(e.target.value)}
+                className="w-full text-sm bg-white dark:bg-slate-800 border border-gray-300 dark:border-gray-700 rounded-lg p-2 font-medium"
+              >
+                {(reportOptions[activeTab] || []).map(r => (
+                  <option key={r.id} value={r.id}>
+                    {r.label}
+                  </option>
+                ))}
+              </select>
+            </div>
 
         {/* Date / Month Filters */}
         <div className="flex items-center gap-2">
@@ -283,6 +298,8 @@ export default function ReportsHub() {
           </div>
         )}
       </div>
-    </div>
+    </>
+  )}
+</div>
   );
 }

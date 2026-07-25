@@ -10,7 +10,7 @@ const FormPageLayout = ({
   backTo,
   onBack,
   children,
-  maxWidth = "max-w-5xl",
+  maxWidth = "max-w-7xl",
   embedded = false,
 }) => {
   const navigate = useNavigate();
@@ -22,22 +22,22 @@ const FormPageLayout = ({
   };
 
   return (
-    <div className="min-h-full bg-canvas text-ink py-4 sm:py-6 px-4 sm:px-6">
-      <div className={`mx-auto ${maxWidth}`}>
-        <div className="mb-6">
+    <div className="w-full text-ink py-1 px-1 sm:px-2">
+      <div className={`mx-auto ${maxWidth} w-full`}>
+        <div className="mb-4">
           <button
             type="button"
             onClick={handleBack}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-ink mb-3 transition-colors"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-muted hover:text-ink mb-2 transition-colors cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4" />
             Back
           </button>
-          <h1 className="text-2xl font-bold text-ink tracking-tight">{title}</h1>
-          {subtitle && <p className="text-sm text-ink-muted mt-1">{subtitle}</p>}
+          <h1 className="text-xl font-bold text-ink tracking-tight">{title}</h1>
+          {subtitle && <p className="text-xs text-ink-muted mt-0.5">{subtitle}</p>}
         </div>
 
-        {embedded ? children : <div className="tracker-card-plain !border-l-0 p-5 sm:p-6">{children}</div>}
+        {embedded ? children : <div className="tracker-card-plain !border-l-0 p-4 sm:p-5">{children}</div>}
       </div>
     </div>
   );
