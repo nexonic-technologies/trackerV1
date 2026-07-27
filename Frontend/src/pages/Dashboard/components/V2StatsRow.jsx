@@ -12,7 +12,7 @@ const formatLakhs = (val) => {
 function V2StatCard({ title, value, subtitle, color, to }) {
   const content = (
     <div
-      className={`h-[88px] flex flex-col justify-between p-3.5 border border-hairline rounded-tracker-md bg-surface hover:bg-surface-1/30 transition-all duration-200 select-none ${
+      className={`h-[70px] flex flex-col justify-between p-2.5 border border-hairline rounded-tracker-md bg-surface hover:bg-surface-1/30 transition-all duration-200 select-none ${
         color === 'red'
           ? 'border-l-2 border-l-red-500'
           : color === 'orange'
@@ -25,15 +25,15 @@ function V2StatCard({ title, value, subtitle, color, to }) {
       }`}
     >
       <div>
-        <p className="text-[11px] font-medium text-ink-subtle uppercase tracking-wider leading-none mb-1">
+        <p className="text-[10px] font-medium text-ink-subtle uppercase tracking-wider leading-none mb-1">
           {title}
         </p>
-        <p className="text-2xl font-bold text-ink leading-none tracking-tight">
+        <p className="text-lg font-bold text-ink leading-none tracking-tight">
           {value}
         </p>
       </div>
       {subtitle && (
-        <p className="text-[11px] text-ink-muted leading-none mt-1 truncate">
+        <p className="text-[10px] text-ink-muted leading-none mt-1 truncate">
           {subtitle}
         </p>
       )}

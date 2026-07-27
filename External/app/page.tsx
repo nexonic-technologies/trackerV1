@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import {
   Briefcase, ArrowRight, ShieldCheck, CheckCircle2,
   Calendar, DollarSign, Users, X, Menu, HelpCircle,
-  Building2, Globe, Send, User, Mail, Phone, Link2
+  Building2, Globe, Send, User, Mail, Phone, Link2,
+  Sun, Moon
 } from 'lucide-react';
 import toast, { Toaster } from 'react-hot-toast';
 
@@ -14,10 +15,33 @@ export default function HomePage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [jobs, setJobs] = useState<any[]>([]);
   const [loadingJobs, setLoadingJobs] = useState(false);
+  const [isDark, setIsDark] = useState(true);
+
+  useEffect(() => {
+    const saved = localStorage.getItem('wh-theme');
+    setIsDark(saved ? saved === 'dark' : true);
+  }, []);
+
+  const toggleTheme = () => {
+    setIsDark(prev => {
+      const next = !prev;
+      localStorage.setItem('wh-theme', next ? 'dark' : 'light');
+      return next;
+    });
+  };
 
   // Application Modal state
   const [selectedJob, setSelectedJob] = useState<any | null>(null);
   const [applying, setApplying] = useState(false);
+  const [expandedJobs, setExpandedJobs] = useState<Set<string>>(new Set());
+
+  const toggleJobExpand = (id: string) => {
+    setExpandedJobs(prev => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  };
   const [form, setForm] = useState({
     firstName: '',
     lastName: '',
@@ -135,60 +159,77 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 selection:bg-violet-500 selection:text-white font-sans">
+    <div className={`min-h-screen font-sans selection:bg-violet-500 selection:text-white transition-colors duration-300 ${isDark ? 'dark bg-slate-900 text-slate-100' : 'bg-slate-50 text-slate-900'}`}>
       <Toaster position="top-right" />
 
       {/* ─── NAVIGATION HEADER ─── */}
-      <header className="sticky top-0 z-40 w-full border-b border-slate-800 bg-slate-950/80 backdrop-blur-md">
+      <header className={`sticky top-0 z-40 w-full border-b backdrop-blur-md transition-colors duration-300 ${isDark ? 'border-slate-800 bg-slate-950/80' : 'border-slate-200 bg-white/80'}`}>
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-violet-600 to-fuchsia-600 flex items-center justify-center font-bold text-white shadow-lg shadow-violet-500/20">
               W
             </div>
-            <span className="text-[17px] font-bold tracking-tight bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">
+            <span className={`text-[17px] font-bold tracking-tight ${isDark ? 'bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent' : 'text-slate-900'}`}>
               Work Hub
             </span>
           </div >
 
           {/* Desktop Nav */}
-          < nav className="hidden md:flex items-center gap-8 text-[13px] font-medium text-slate-400" >
-            <a href="#products" className="hover:text-white transition">Products</a>
-            <a href="#company" className="hover:text-white transition">About Us</a>
-            <a href="#careers" className="hover:text-white transition">Careers</a>
+          < nav className={`hidden md:flex items-center gap-8 text-[13px] font-medium transition-colors ${isDark ? 'text-slate-400' : 'text-slate-600'}`} >
+            <a href="#products" className={`transition ${isDark ? 'hover:text-white' : 'hover:text-slate-900'}`}>Products</a>
+            <a href="#company" className={`transition ${isDark ? 'hover:text-white' : 'hover:text-slate-900'}`}>About Us</a>
+            <a href="#careers" className={`transition ${isDark ? 'hover:text-white' : 'hover:text-slate-900'}`}>Careers</a>
+            {/* Theme Toggle */}
+            <button
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+              className={`p-2 rounded-lg transition cursor-pointer ${isDark ? 'bg-slate-800 hover:bg-slate-700 text-yellow-400' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'}`}
+            >
+              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
             <button
               onClick={() => router.push('/login')}
-              className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold transition cursor-pointer"
+              className={`px-4 py-2 rounded-lg font-semibold transition cursor-pointer ${isDark ? 'bg-slate-800 hover:bg-slate-700 text-white' : 'bg-slate-900 hover:bg-slate-700 text-white'}`}
             >
               Support Portal
             </button>
           </nav >
 
           {/* Mobile Menu trigger */}
-          < button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)
-            }
-            className="md:hidden p-1 text-slate-400 hover:text-white"
-          >
-            <Menu className="h-6 w-6" />
-          </button >
-        </div >
+          <div className="flex items-center gap-2 md:hidden">
+            <button
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+              className={`p-1.5 rounded-lg transition cursor-pointer ${isDark ? 'bg-slate-800 text-yellow-400' : 'bg-slate-100 text-slate-700'}`}
+            >
+              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+            < button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)
+              }
+              className={`p-1 transition ${isDark ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900'}`}
+            >
+              <Menu className="h-6 w-6" />
+            </button >
+          </div >
 
-        {/* Mobile Nav Overlay */}
-        {
-          mobileMenuOpen && (
-            <div className="md:hidden border-t border-slate-800 bg-slate-950 px-6 py-4 space-y-4 animate-fade-in">
-              <a href="#products" onClick={() => setMobileMenuOpen(false)} className="block text-[14px] text-slate-300">Products</a>
-              <a href="#company" onClick={() => setMobileMenuOpen(false)} className="block text-[14px] text-slate-300">About Us</a>
-              <a href="#careers" onClick={() => setMobileMenuOpen(false)} className="block text-[14px] text-slate-300">Careers</a>
-              <button
-                onClick={() => { setMobileMenuOpen(false); router.push('/login'); }}
-                className="w-full py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-semibold"
-              >
-                Support Portal
-              </button>
-            </div>
-          )
-        }
+          {/* Mobile Nav Overlay */}
+          {
+            mobileMenuOpen && (
+              <div className={`md:hidden border-t px-6 py-4 space-y-4 animate-fade-in ${isDark ? 'border-slate-800 bg-slate-950' : 'border-slate-200 bg-white'}`}>
+                <a href="#products" onClick={() => setMobileMenuOpen(false)} className={`block text-[14px] ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>Products</a>
+                <a href="#company" onClick={() => setMobileMenuOpen(false)} className={`block text-[14px] ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>About Us</a>
+                <a href="#careers" onClick={() => setMobileMenuOpen(false)} className={`block text-[14px] ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>Careers</a>
+                <button
+                  onClick={() => { setMobileMenuOpen(false); router.push('/login'); }}
+                  className="w-full py-2 rounded-lg bg-violet-600 hover:bg-violet-700 text-white font-semibold"
+                >
+                  Support Portal
+                </button>
+              </div>
+            )
+          }
+        </div>
       </header >
 
       {/* ─── HERO SECTION ─── */}
@@ -198,25 +239,25 @@ export default function HomePage() {
           <span className="px-3 py-1 text-[11px] font-bold tracking-wider uppercase rounded-full bg-violet-500/10 text-violet-400 border border-violet-500/20">
             Work Hub Suite
           </span >
-          <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight text-white max-w-4xl mx-auto leading-tight">
+          <h1 className={`text-4xl md:text-6xl font-extrabold tracking-tight max-w-4xl mx-auto leading-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
             Simplify Operations.<br />
             <span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-pink-500 bg-clip-text text-transparent">
               Empower Your Global Workforce.
             </span>
           </h1>
-          <p className="text-slate-400 text-base md:text-lg max-w-2xl mx-auto font-normal">
+          <p className={`text-base md:text-lg max-w-2xl mx-auto font-normal ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
             The next-generation ERP designed to integrate Customer Relations, Time Tracking, Payroll computation, and internal Customer Support into a single glassmorphic dashboard.
           </p>
           <div className="pt-4 flex items-center justify-center gap-4">
             <a
               href="#careers"
-              className="px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 font-semibold text-[14px] shadow-lg shadow-violet-500/20 transition flex items-center gap-2 group cursor-pointer"
+              className="px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 font-semibold text-[14px] shadow-lg shadow-violet-500/20 transition flex items-center gap-2 group cursor-pointer text-white"
             >
               Explore Careers <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition" />
             </a>
             <button
               onClick={() => router.push('/login')}
-              className="px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-[14px] transition cursor-pointer"
+              className={`px-6 py-3 rounded-xl font-semibold text-[14px] transition cursor-pointer ${isDark ? 'bg-slate-800 hover:bg-slate-700 text-slate-200' : 'bg-slate-200 hover:bg-slate-300 text-slate-900'}`}
             >
               Client Login
             </button>
@@ -225,11 +266,11 @@ export default function HomePage() {
       </section >
 
       {/* ─── PRODUCTS SHOWCASE ─── */}
-      < section id="products" className="py-20 border-t border-slate-800/60 bg-slate-900/50" >
+      < section id="products" className={`py-20 border-t transition-colors duration-300 ${isDark ? 'border-slate-800/60 bg-slate-900/50' : 'border-slate-200 bg-white'}`} >
         <div className="max-w-7xl mx-auto px-6 space-y-12">
           <div className="text-center space-y-2">
-            <h2 className="text-2xl md:text-3xl font-bold text-white">Integrate Your Entire Business</h2>
-            <p className="text-slate-400 text-sm max-w-lg mx-auto">No more siloed apps. Work Hub unifies operations end-to-end.</p>
+            <h2 className={`text-2xl md:text-3xl font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>Integrate Your Entire Business</h2>
+            <p className={`text-sm max-w-lg mx-auto ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>No more siloed apps. Work Hub unifies operations end-to-end.</p>
           </div >
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -241,13 +282,13 @@ export default function HomePage() {
             ].map((p, i) => {
               const Icon = p.icon;
               return (
-                <div key={i} className="bg-slate-950 border border-slate-800/80 rounded-2xl p-6 hover:border-slate-700/80 transition flex flex-col justify-between">
+                <div key={i} className={`border rounded-2xl p-6 transition flex flex-col justify-between ${isDark ? 'bg-slate-950 border-slate-800/80 hover:border-slate-700/80' : 'bg-slate-50 border-slate-200 hover:border-slate-300 shadow-sm'}`}>
                   <div className="space-y-4">
                     <div className={`w-10 h-10 rounded-xl bg-gradient-to-tr ${p.color} flex items-center justify-center text-white`}>
                       <Icon className="h-5 w-5" />
                     </div>
-                    <h3 className="text-[16px] font-bold text-white">{p.title}</h3>
-                    <p className="text-[12px] text-slate-400 leading-relaxed">{p.desc}</p>
+                    <h3 className={`text-[16px] font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>{p.title}</h3>
+                    <p className={`text-[12px] leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>{p.desc}</p>
                   </div>
                 </div>
               );
@@ -257,12 +298,12 @@ export default function HomePage() {
       </section >
 
       {/* ─── ABOUT COMPANY ─── */}
-      < section id="company" className="py-20 border-t border-slate-800/60 bg-slate-950/20" >
+      < section id="company" className={`py-20 border-t transition-colors duration-300 ${isDark ? 'border-slate-800/60 bg-slate-950/20' : 'border-slate-200 bg-slate-50'}`} >
         <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div className="space-y-6">
             <span className="text-[11px] font-bold text-violet-400 tracking-wider uppercase">Our Mission</span>
-            <h2 className="text-3xl font-extrabold text-white">We build robust platforms for scaling enterprises.</h2>
-            <p className="text-slate-400 text-sm leading-relaxed">
+            <h2 className={`text-3xl font-extrabold ${isDark ? 'text-white' : 'text-slate-900'}`}>We build robust platforms for scaling enterprises.</h2>
+            <p className={`text-sm leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
               Work Hub is born out of a desire to build simple, highly configurable, and secure business management tools. Over 100 enterprise customers trust us to power their day-to-day operations, payroll runs, customer assistance desks, and field sales activities.
             </p >
             <div className="space-y-3.5">
@@ -274,16 +315,16 @@ export default function HomePage() {
                 const Icon = item.icon;
                 return (
                   <div key={idx} className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-violet-400">
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-violet-400 ${isDark ? 'bg-slate-800' : 'bg-violet-50 border border-violet-100'}`}>
                       <Icon className="h-4 w-4" />
                     </div>
-                    <span className="text-[13px] font-semibold text-slate-200">{item.title}</span>
+                    <span className={`text-[13px] font-semibold ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>{item.title}</span>
                   </div>
                 );
               })}
             </div>
           </div >
-          <div className="relative h-72 md:h-96 rounded-3xl bg-gradient-to-tr from-violet-600/30 to-fuchsia-600/30 border border-slate-800 flex items-center justify-center overflow-hidden">
+          <div className={`relative h-72 md:h-96 rounded-3xl bg-gradient-to-tr from-violet-600/30 to-fuchsia-600/30 border flex items-center justify-center overflow-hidden ${isDark ? 'border-slate-800' : 'border-violet-200'}`}>
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(99,102,241,0.15),transparent_60%)]" />
             <div className="z-10 text-center space-y-2">
               <p className="text-5xl font-extrabold text-white">100+</p>
@@ -294,11 +335,11 @@ export default function HomePage() {
       </section >
 
       {/* ─── CAREERS PORTAL ─── */}
-      < section id="careers" className="py-20 border-t border-slate-800/60 bg-slate-950/40" >
+      < section id="careers" className={`py-20 border-t transition-colors duration-300 ${isDark ? 'border-slate-800/60 bg-slate-950/40' : 'border-slate-200 bg-white'}`} >
         <div className="max-w-7xl mx-auto px-6 space-y-12">
           <div className="text-center space-y-2">
-            <h2 className="text-2xl md:text-3xl font-bold text-white">Join the Work Hub Team</h2>
-            <p className="text-slate-400 text-sm max-w-lg mx-auto">Shape the future of work. View our open positions below and apply in 2 minutes.</p>
+            <h2 className={`text-2xl md:text-3xl font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>Join the Work Hub Team</h2>
+            <p className={`text-sm max-w-lg mx-auto ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Shape the future of work. View our open positions below and apply in 2 minutes.</p>
           </div >
 
           {
@@ -307,54 +348,72 @@ export default function HomePage() {
                 <div className="animate-spin rounded-full h-8 w-8 border-2 border-violet-500 border-t-transparent" />
               </div>
             ) : jobs.length === 0 ? (
-              <div className="text-center py-16 bg-slate-900 border border-slate-800 rounded-2xl">
-                <Briefcase className="h-8 w-8 text-slate-500 mx-auto mb-3 opacity-60" />
-                <p className="text-sm text-slate-400">No open positions at this time. Check back later!</p>
+              <div className={`text-center py-16 border rounded-2xl ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+                <Briefcase className={`h-8 w-8 mx-auto mb-3 opacity-60 ${isDark ? 'text-slate-500' : 'text-slate-400'}`} />
+                <p className={`text-sm ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>No open positions at this time. Check back later!</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {jobs.map((job) => (
-                  <div key={job._id} className="bg-slate-900 border border-slate-800/80 rounded-2xl p-6 hover:border-slate-700 transition flex flex-col justify-between">
-                    <div className="space-y-3">
-                      <div className="flex items-start justify-between">
-                        <h3 className="text-[16px] font-bold text-white">{job.title}</h3>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/10 text-violet-400 border border-violet-500/20">
-                          {job.jobType}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-slate-400">
-                        Location: {job.location || 'Remote'} | Openings: {job.openings}
-                      </p>
-                      {job.description && (
-                        <p className="text-[12px] text-slate-400 leading-relaxed line-clamp-3 pt-1">
-                          {job.description}
-                        </p>
-                      )}
-                    </div>
-                    <div className="pt-4 border-t border-slate-800/50 mt-4 flex items-center justify-end">
-                      <button
-                        onClick={() => setSelectedJob(job)}
-                        className="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-750 font-bold text-[12px] text-white transition cursor-pointer"
-                      >
-                        Apply Now
-                      </button>
-                    </div>
+                {jobs.filter(j => (j.openings ?? 0) - (j.filled ?? 0) > 0).length === 0 ? (
+                  <div className={`col-span-2 text-center py-16 border rounded-2xl ${isDark ? 'bg-slate-900 border-slate-800' : 'bg-slate-50 border-slate-200'}`}>
+                    <Briefcase className={`h-8 w-8 mx-auto mb-3 opacity-60 ${isDark ? 'text-slate-500' : 'text-slate-400'}`} />
+                    <p className={`text-sm ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>No open positions at this time. Check back later!</p>
                   </div>
-                ))}
+                ) : null}
+                {jobs.map((job) => {
+                  const remaining = (job.openings ?? 0) - (job.filled ?? 0);
+                  if (remaining <= 0) return null;
+                  return (
+                    <div key={job._id} className={`border rounded-2xl p-6 transition flex flex-col justify-between ${isDark ? 'bg-slate-900 border-slate-800/80 hover:border-slate-700' : 'bg-white border-slate-200 hover:border-slate-300 shadow-sm'}`}>
+                      <div className="space-y-3">
+                        <div className="flex items-start justify-between">
+                          <h3 className={`text-[16px] font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>{job.title}</h3>
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/10 text-violet-400 border border-violet-500/20">
+                            {job.jobType}
+                          </span>
+                        </div>
+                        <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                          Location: {job.location || 'Remote'} | Openings Available: {remaining}
+                        </p>
+                        {job.description && (
+                          <div className="pt-1">
+                            <p className={`text-[12px] leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-600'} ${expandedJobs.has(job._id) ? '' : 'line-clamp-3'}`}>
+                              {job.description}
+                            </p>
+                            <button
+                              onClick={() => toggleJobExpand(job._id)}
+                              className="mt-1 text-[11px] font-semibold text-violet-400 hover:text-violet-300 transition-colors cursor-pointer"
+                            >
+                              {expandedJobs.has(job._id) ? 'Show less ↑' : 'Read more ↓'}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                      <div className={`pt-4 border-t mt-4 flex items-center justify-end ${isDark ? 'border-slate-800/50' : 'border-slate-200'}`}>
+                        <button
+                          onClick={() => setSelectedJob(job)}
+                          className="px-4 py-2 rounded-lg bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-700 hover:to-fuchsia-700 font-bold text-[12px] text-white transition cursor-pointer"
+                        >
+                          Apply Now
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
         </div >
       </section >
 
       {/* ─── FOOTER ─── */}
-      < footer className="border-t border-slate-800/60 bg-slate-950 py-10 text-center text-slate-500 text-[12px]" >
+      < footer className={`border-t py-10 text-center text-[12px] transition-colors duration-300 ${isDark ? 'border-slate-800/60 bg-slate-950 text-slate-500' : 'border-slate-200 bg-slate-100 text-slate-500'}`} >
         <div className="max-w-7xl mx-auto px-6 space-y-4">
           <p>© 2026 Work Hub Technologies Private Limited. All rights reserved.</p>
-          <div className="flex justify-center gap-6 text-slate-400">
-            <a href="#products" className="hover:text-white transition">Products</a>
-            <a href="#company" className="hover:text-white transition">About</a>
-            <a href="#careers" className="hover:text-white transition">Careers</a>
-            <a href="/login" className="hover:text-white transition">Client Portal</a>
+          <div className={`flex justify-center gap-6 ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+            <a href="#products" className={`transition ${isDark ? 'hover:text-white' : 'hover:text-slate-900'}`}>Products</a>
+            <a href="#company" className={`transition ${isDark ? 'hover:text-white' : 'hover:text-slate-900'}`}>About</a>
+            <a href="#careers" className={`transition ${isDark ? 'hover:text-white' : 'hover:text-slate-900'}`}>Careers</a>
+            <a href="/login" className={`transition ${isDark ? 'hover:text-white' : 'hover:text-slate-900'}`}>Client Portal</a>
           </div>
         </div >
       </footer >
