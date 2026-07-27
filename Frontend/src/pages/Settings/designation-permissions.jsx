@@ -10,7 +10,10 @@ import {
     CheckIcon,
     PlusIcon,
     ArrowPathIcon,
-    XMarkIcon
+    XMarkIcon,
+    FolderIcon,
+    DocumentIcon,
+    SparklesIcon
 } from '@heroicons/react/24/solid';
 import { usePermission } from '../../context/permissionProvider';
 
@@ -152,17 +155,19 @@ export default function DesignationPermissions() {
         fetchRoleCapabilities();
     }, [granteeType, selectedRole, selectedDesignation]);
 
-    // Save changes automatically in background
-    const handleSaveCapability = async (item, newLevel, customKeyToToggle = null) => {
+    // Save changes automatically in background (supports single key toggle OR batch keys update)
+    const handleSaveCapability = async (batchUpdates = null, customKeyToToggle = null) => {
         setSavingState('saving');
         setErrorMessage('');
 
         try {
-            // Calculate new desired keys
             const nextStaged = new Set(stagedCapabilities);
 
-            if (customKeyToToggle) {
-                // Toggle a specific capability key
+            if (batchUpdates) {
+                const { toAdd = [], toRemove = [] } = batchUpdates;
+                toAdd.forEach(k => nextStaged.add(k));
+                toRemove.forEach(k => nextStaged.delete(k));
+            } else if (customKeyToToggle) {
                 if (stagedCapabilities.has(customKeyToToggle)) {
                     nextStaged.delete(customKeyToToggle);
                 } else {
@@ -173,8 +178,7 @@ export default function DesignationPermissions() {
             // Optimistic UI state update
             setStagedCapabilities(nextStaged);
 
-            // Update Role.capabilities array directly
-            // Convert capability keys to Capability ObjectIds
+            // Fetch ObjectIds for staged keys
             const allCapabilityDocs = await axiosInstance.post('/populate/read/capabilities', {
                 filter: {
                     key: { $in: Array.from(nextStaged) }
@@ -197,6 +201,56 @@ export default function DesignationPermissions() {
         }
     };
 
+    // Collect all capability keys for a menu item (and all its children recursively if parent)
+    const getAllKeysForItem = (item) => {
+        const keys = new Set();
+        (item.capabilities || []).forEach(c => {
+            if (c.key) keys.add(c.key);
+        });
+        if (item.children && item.children.length > 0) {
+            item.children.forEach(child => {
+                (child.capabilities || []).forEach(c => {
+                    if (c.key) keys.add(c.key);
+                });
+            });
+        }
+        return Array.from(keys);
+    };
+
+    // Toggle ALL capabilities for a row (and its sub-menu children if parent)
+    const handleToggleAllForRow = (item) => {
+        const itemKeys = getAllKeysForItem(item);
+        if (itemKeys.length === 0) return;
+
+        const allSelected = itemKeys.every(k => stagedCapabilities.has(k));
+
+        if (allSelected) {
+            // Deselect all
+            handleSaveCapability({ toRemove: itemKeys });
+        } else {
+            // Select all
+            handleSaveCapability({ toAdd: itemKeys });
+        }
+    };
+
+    // Global Select All
+    const handleSelectAllGlobal = () => {
+        const allKeys = new Set();
+        menuTree.forEach(parent => {
+            getAllKeysForItem(parent).forEach(k => allKeys.add(k));
+        });
+        handleSaveCapability({ toAdd: Array.from(allKeys) });
+    };
+
+    // Global Clear All
+    const handleClearAllGlobal = () => {
+        const allKeys = new Set();
+        menuTree.forEach(parent => {
+            getAllKeysForItem(parent).forEach(k => allKeys.add(k));
+        });
+        handleSaveCapability({ toRemove: Array.from(allKeys) });
+    };
+
     const toggleNodeExpanded = (nodeId) => {
         setExpandedNodes(prev => {
             const next = new Set(prev);
@@ -215,147 +269,216 @@ export default function DesignationPermissions() {
         return !!selectedRole && !!selectedDesignation;
     };
 
-    // Render a row in the menu tree
+    const getCapLabel = (cap) => {
+        const action = (cap.action || '').toLowerCase();
+        let icon = '';
+        if (action === 'view') icon = '👁️';
+        else if (action === 'create') icon = '➕';
+        else if (action === 'read') icon = '📖';
+        else if (action === 'update') icon = '📝';
+        else if (action === 'delete') icon = '🗑️';
+        
+        if (icon) {
+            return (
+                <span className="flex items-center gap-1.5 justify-center">
+                    <span className="text-sm">{icon}</span>
+                    <span className="hidden sm:inline text-xs font-bold capitalize">{action}</span>
+                </span>
+            );
+        }
+        return (
+            <span className="flex items-center justify-center">
+                <span className="text-xs font-bold capitalize">{cap.label || cap.key}</span>
+            </span>
+        );
+    };
+
+    // Render a menu item row with distinct parent vs child styling
     const renderMenuRow = (item, isChild = false) => {
         const hasChildren = item.children && item.children.length > 0;
         const isExpanded = expandedNodes.has(item._id);
 
-        // Use sidebar's capabilities directly instead of generating keys
         const sidebarCapabilities = item.capabilities || [];
         const sidebarCapKeys = sidebarCapabilities.map(c => c.key);
+        const allItemKeys = getAllKeysForItem(item);
+        const isAllSelected = allItemKeys.length > 0 && allItemKeys.every(k => stagedCapabilities.has(k));
+        const isPartiallySelected = !isAllSelected && allItemKeys.some(k => stagedCapabilities.has(k));
 
-        // Separate standard capabilities vs custom capabilities
         const standardCapabilities = sidebarCapabilities.filter(c => 
             c.action && ['view', 'create', 'read', 'update', 'delete'].includes(c.action)
         );
-        const customCaps = sidebarCapabilities.filter(c => 
-            !c.action || !['view', 'create', 'read', 'update', 'delete'].includes(c.action)
-        );
 
-        const permitsEdit = sidebarCapKeys.some(key => stagedCapabilities.has(key));
-
-        const getCapLabel = (cap) => {
-            const action = (cap.action || '').toLowerCase();
-            let icon = '';
-            if (action === 'view') icon = '👁️';
-            else if (action === 'create') icon = '➕';
-            else if (action === 'read') icon = '📖';
-            else if (action === 'update') icon = '📝';
-            else if (action === 'delete') icon = '🗑️';
-            
-            if (icon) {
-                return (
-                    <span className="flex items-center gap-1.5 justify-center">
-                        <span className="text-sm">{icon}</span>
-                        {/* Desktop: show short action name, Mobile: hide text */}
-                        <span className="hidden sm:inline text-xs font-bold capitalize">{action}</span>
-                    </span>
-                );
-            }
+        if (!isChild) {
+            // PARENT MODULE CONTAINER CARD
             return (
-                <span className="flex items-center justify-center">
-                    <span className="text-xs font-bold capitalize">{cap.label || cap.key}</span>
-                </span>
-            );
-        };
+                <div key={item._id} className="w-full bg-surface border border-hairline-soft rounded-xl mb-4 overflow-hidden shadow-sm">
+                    {/* PARENT HEADER BAR */}
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3.5 px-4 bg-canvas/80 border-b border-hairline-soft">
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                            {hasChildren ? (
+                                <button
+                                    type="button"
+                                    onClick={() => toggleNodeExpanded(item._id)}
+                                    className="p-1 rounded-md bg-surface hover:bg-accent-light/40 text-accent transition-colors flex items-center justify-center border border-hairline-soft"
+                                    style={{ minWidth: '28px', minHeight: '28px' }}
+                                >
+                                    {isExpanded ? (
+                                        <ChevronDownIcon className="w-4 h-4 text-accent" />
+                                    ) : (
+                                        <ChevronRightIcon className="w-4 h-4 text-accent" />
+                                    )}
+                                </button>
+                            ) : (
+                                <div className="w-7 h-7 rounded-md bg-accent/10 flex items-center justify-center">
+                                    <FolderIcon className="w-4 h-4 text-accent" />
+                                </div>
+                            )}
 
-        return (
-            <div key={item._id} className="w-full">
-                {/* Node row */}
-                <div className={`
-                    flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-3 px-4 border-b border-hairline-soft transition-colors
-                    ${isChild ? 'bg-surface/20 pl-10' : 'bg-surface/60 font-semibold'}
-                    hover:bg-accent-light/30
-                `}>
-                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                        {/* Collapse chevron for parent */}
-                        {!isChild && hasChildren ? (
-                            <button
-                                type="button"
-                                onClick={() => toggleNodeExpanded(item._id)}
-                                className="p-1 rounded hover:bg-canvas text-ink-subtle hover:text-ink transition-colors"
-                                style={{ minWidth: '24px', minHeight: '24px' }}
-                            >
-                                {isExpanded ? (
-                                    <ChevronDownIcon className="w-4 h-4" />
-                                ) : (
-                                    <ChevronRightIcon className="w-4 h-4" />
+                            <div className="flex items-center gap-2 flex-wrap min-w-0">
+                                <span className="text-sm font-black text-ink tracking-tight">{item.title}</span>
+                                <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-accent/10 text-accent border border-accent/20">
+                                    Parent Module
+                                </span>
+                                {hasChildren && (
+                                    <span className="text-xs text-ink-muted font-bold">
+                                        ({item.children.length} sub-menus)
+                                    </span>
                                 )}
-                            </button>
-                        ) : !isChild ? (
-                            <div className="w-6" /> // spacer
-                        ) : null}
+                            </div>
+                        </div>
 
-                        {/* Indent spacer for children */}
-                        {isChild && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-ink-subtle/40 flex-shrink-0" />
-                        )}
+                        {/* PARENT INLINE CONTROLS */}
+                        <div className="flex items-center gap-2 flex-wrap self-end sm:self-center">
+                            {/* Toggle All Button for Parent */}
+                            {allItemKeys.length > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={() => handleToggleAllForRow(item)}
+                                    className={`px-3 py-1.5 rounded-lg text-xs font-black flex items-center gap-1.5 border transition-all ${
+                                        isAllSelected
+                                            ? 'bg-accent text-white border-accent shadow-sm'
+                                            : isPartiallySelected
+                                            ? 'bg-accent/20 text-accent border-accent/40'
+                                            : 'bg-surface hover:bg-canvas border-hairline text-ink-muted'
+                                    }`}
+                                >
+                                    <SparklesIcon className="w-3.5 h-3.5" />
+                                    <span>{isAllSelected ? 'All Granted' : 'Grant All ⚡'}</span>
+                                </button>
+                            )}
 
-                        <div className="flex flex-col">
-                            <span className="text-sm font-bold text-ink truncate">{item.title}</span>
+                            {/* Direct Parent Capabilities if any */}
+                            {standardCapabilities.map(cap => {
+                                const capKey = cap.key;
+                                const isChecked = stagedCapabilities.has(cap.key);
+                                return (
+                                    <button
+                                        key={capKey}
+                                        type="button"
+                                        onClick={() => handleSaveCapability(null, capKey)}
+                                        className={`px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-2 border transition-all ${
+                                            isChecked
+                                                ? 'bg-accent/10 border-accent/30 text-accent'
+                                                : 'bg-surface border-hairline text-ink-muted hover:border-hairline'
+                                        }`}
+                                    >
+                                        <div className={`w-4 h-4 rounded flex items-center justify-center border transition-all ${
+                                            isChecked ? 'bg-accent border-transparent text-white' : 'border-hairline bg-canvas'
+                                        }`}>
+                                            {isChecked && <CheckIcon className="w-3 h-3" />}
+                                        </div>
+                                        {getCapLabel(cap)}
+                                    </button>
+                                );
+                            })}
                         </div>
                     </div>
 
-                    {/* Inline controls */}
-                    <div className="flex items-center gap-4 flex-shrink-0 self-end sm:self-center">
-                        {sidebarCapKeys.length > 0 ? (
-                            <div className="flex items-center gap-3">
-                                {/* Show sidebar capabilities as checkboxes */}
-                                <div className="flex items-center gap-2 flex-wrap">
-                                    {standardCapabilities.map(cap => {
-                                        const capKey = cap.key;
-                                        const isChecked = stagedCapabilities.has(cap.key);
-                                        return (
-                                            <button
-                                                key={capKey}
-                                                type="button"
-                                                onClick={() => handleSaveCapability(item, null, capKey)}
-                                                className={`px-3 py-1.5 rounded-md text-xs font-bold flex items-center gap-2 border transition-all ${
-                                                    isChecked
-                                                        ? 'bg-accent/10 border-accent/30 text-accent'
-                                                        : 'bg-surface border-hairline text-ink-muted hover:border-hairline'
-                                                }`}
-                                            >
-                                                <div className={`w-4 h-4 rounded flex items-center justify-center border transition-all ${
-                                                    isChecked ? 'bg-accent border-transparent text-white' : 'border-hairline bg-canvas'
-                                                }`}>
-                                                    {isChecked && <CheckIcon className="w-3 h-3" />}
-                                                </div>
-                                                {getCapLabel(cap)}
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                            </div>
-                        ) : (
-                            <span className="text-xs text-ink-muted font-medium pr-12">No capabilities defined</span>
-                        )}
+                    {/* CHILDREN SUB-MENU CONTAINER WITH CLEAR INDENTED TREE LINES */}
+                    {hasChildren && isExpanded && (
+                        <div className="p-3 pl-4 sm:pl-8 bg-surface/30 border-l-4 border-accent/40 ml-4 my-2 flex flex-col gap-2">
+                            {item.children.map(child => renderMenuRow(child, true))}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // CHILD SUB-MENU ROW
+        return (
+            <div key={item._id} className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-lg bg-canvas/60 border border-hairline-soft hover:bg-accent-light/20 transition-all">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    {/* Tree branch visual icon */}
+                    <span className="text-accent/60 font-mono text-xs font-bold flex-shrink-0">└──</span>
+                    <DocumentIcon className="w-4 h-4 text-ink-muted flex-shrink-0" />
+
+                    <div className="flex items-center gap-2 flex-wrap min-w-0">
+                        <span className="text-xs font-bold text-ink truncate">{item.title}</span>
+                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider bg-canvas text-ink-muted border border-hairline-soft">
+                            Sub-Menu
+                        </span>
                     </div>
                 </div>
-                {/* Render children if expanded */}
-                {hasChildren && isExpanded && (
-                    <div className="w-full flex flex-col">
-                        {item.children.map(child => renderMenuRow(child, true))}
-                    </div>
-                )}
+
+                {/* CHILD INLINE CONTROLS */}
+                <div className="flex items-center gap-2 flex-wrap self-end sm:self-center">
+                    {/* Row Select All button */}
+                    {sidebarCapKeys.length > 0 && (
+                        <button
+                            type="button"
+                            onClick={() => handleToggleAllForRow(item)}
+                            className={`px-2.5 py-1 rounded text-xs font-bold border transition-all ${
+                                isAllSelected
+                                    ? 'bg-accent/20 border-accent/40 text-accent font-black'
+                                    : 'bg-surface hover:bg-canvas border-hairline-soft text-ink-muted'
+                            }`}
+                        >
+                            {isAllSelected ? '✓ All' : 'Select All'}
+                        </button>
+                    )}
+
+                    {standardCapabilities.map(cap => {
+                        const capKey = cap.key;
+                        const isChecked = stagedCapabilities.has(cap.key);
+                        return (
+                            <button
+                                key={capKey}
+                                type="button"
+                                onClick={() => handleSaveCapability(null, capKey)}
+                                className={`px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1.5 border transition-all ${
+                                    isChecked
+                                        ? 'bg-accent/10 border-accent/30 text-accent'
+                                        : 'bg-surface border-hairline-soft text-ink-muted hover:border-hairline'
+                                }`}
+                            >
+                                <div className={`w-3.5 h-3.5 rounded flex items-center justify-center border transition-all ${
+                                    isChecked ? 'bg-accent border-transparent text-white' : 'border-hairline bg-canvas'
+                                }`}>
+                                    {isChecked && <CheckIcon className="w-2.5 h-2.5" />}
+                                </div>
+                                {getCapLabel(cap)}
+                            </button>
+                        );
+                    })}
+                </div>
             </div>
         );
     };
 
     return (
         <div className="lmx-content" data-module="hr">
-            {/* Header section with real-time status indicators */}
+            {/* Header section with role selection & real-time status */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-5 border-b border-hairline-soft pb-4">
                 <div>
                     <span className="lmx-page-eyebrow text-accent uppercase tracking-[0.2em]">Settings & Security</span>
                     <h1 className="text-2xl font-black text-ink tracking-tight mt-1 flex items-center gap-2">
                         <ShieldCheckIcon className="w-7 h-7 text-accent" />
-                        Permissions
+                        Designation Permissions
                     </h1>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-4 flex-shrink-0 self-end sm:self-center">
-                    {/* Compact Select Role */}
+                    {/* Select Role */}
                     <div className="flex items-center gap-2">
                         <span className="text-xs font-bold text-ink-muted uppercase tracking-wider">Role:</span>
                         <div className="relative w-48">
@@ -401,8 +524,7 @@ export default function DesignationPermissions() {
             {!isSelectionComplete() ? (
                 <div className="tracker-card-plain py-16 flex flex-col items-center justify-center text-center bg-surface/30 border border-dashed border-hairline-soft rounded-xl shadow-sm">
                     <ShieldCheckIcon className="w-12 h-12 text-ink-muted/30 mb-3" />
-                    <p className="text-base font-bold text-ink-muted">Select role or designation above to begin configuration</p>
-                    <p className="text-xs text-ink-muted mt-1 max-w-sm">Configure permissions dynamically by choosing a role or designation from the header select boxes.</p>
+                    <p className="text-base font-bold text-ink-muted">Select role above to configure capabilities</p>
                 </div>
             ) : loading ? (
                 <div className="tracker-card-plain py-20 flex flex-col items-center justify-center bg-surface/30 border border-hairline-soft rounded-xl shadow-sm">
@@ -411,6 +533,36 @@ export default function DesignationPermissions() {
                 </div>
             ) : (
                 <div className="flex flex-col gap-4">
+                    {/* Global Actions Bar */}
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 px-4 py-3 rounded-xl bg-canvas border border-hairline-soft">
+                        <div className="flex items-center gap-2">
+                            <InformationCircleIcon className="w-4.5 h-4.5 text-accent flex-shrink-0" />
+                            <span className="text-xs text-ink-muted font-medium">
+                                Active Capabilities: <strong>{stagedCapabilities.size}</strong> granted
+                            </span>
+                        </div>
+
+                        {/* Global Quick Buttons */}
+                        <div className="flex items-center gap-2 self-end sm:self-center">
+                            <button
+                                type="button"
+                                onClick={handleSelectAllGlobal}
+                                className="px-3 py-1.5 rounded-lg bg-accent text-white text-xs font-black flex items-center gap-1.5 shadow-sm hover:bg-accent/90 transition-all"
+                            >
+                                <SparklesIcon className="w-3.5 h-3.5" />
+                                <span>Grant All Permissions ⚡</span>
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={handleClearAllGlobal}
+                                className="px-3 py-1.5 rounded-lg bg-surface hover:bg-canvas border border-hairline-soft text-ink-muted text-xs font-bold transition-all"
+                            >
+                                Clear All
+                            </button>
+                        </div>
+                    </div>
+
                     {/* Error Alerts */}
                     {errorMessage && (
                         <div className="flex items-center gap-3 p-4 bg-rose-50 dark:bg-rose-950/20 border border-rose-250 dark:border-rose-800/40 rounded-xl text-rose-700 dark:text-rose-350 shadow-sm">
@@ -419,30 +571,13 @@ export default function DesignationPermissions() {
                         </div>
                     )}
 
-                    {/* Quick description & tip */}
-                    <div className="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-canvas border border-hairline-soft text-ink-muted text-xs leading-relaxed">
-                        <InformationCircleIcon className="w-4.5 h-4.5 text-accent flex-shrink-0" />
-                        <span>
-                            Permissions are saved <strong>instantly in the background</strong> when clicked. Changes invalidate active user sessions, prompting a cache refresh automatically.
-                        </span>
-                    </div>
-
-                    {/* Tree Table Container */}
-                    <div className="tracker-card-plain p-0 overflow-hidden bg-surface border border-hairline-soft rounded-xl shadow-sm">
-                        {/* Table Header */}
-                        <div className="flex justify-between items-center bg-canvas border-b border-hairline-soft py-2 px-4">
-                            <span className="text-[10px] font-black uppercase tracking-wider text-ink-muted">Menu Layout & Resources</span>
-                            <span className="text-[10px] font-black uppercase tracking-wider text-ink-muted pr-12">Access Control Levels</span>
-                        </div>
-
-                        {/* Table Body */}
-                        <div className="flex flex-col w-full divide-y divide-hairline-soft">
-                            {menuTree.length === 0 ? (
-                                <div className="py-12 text-center text-ink-muted text-sm">No sidebar menu items found</div>
-                            ) : (
-                                menuTree.map(parent => renderMenuRow(parent))
-                            )}
-                        </div>
+                    {/* Hierarchical Parent-Child Tree View */}
+                    <div className="w-full flex flex-col">
+                        {menuTree.length === 0 ? (
+                            <div className="py-12 text-center text-ink-muted text-sm">No sidebar menu items found</div>
+                        ) : (
+                            menuTree.map(parent => renderMenuRow(parent))
+                        )}
                     </div>
                 </div>
             )}
