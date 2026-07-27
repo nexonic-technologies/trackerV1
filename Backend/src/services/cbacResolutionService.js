@@ -31,7 +31,22 @@ export async function resolveUserCapabilities(user) {
 
   // Extract user identifiers
   const userId = user._id || user.id;
-  const roleId = user.professionalInfo?.role;
+  const roleId = user.professionalInfo?.role || user.role;
+
+  // Check if Super Admin - Super Admin receives all capabilities unrestricted
+  if (roleId) {
+    const { getRoleMeta } = await import('../utils/cache.js');
+    const roleMeta = getRoleMeta(roleId.toString());
+    if (roleMeta?.isSuperAdmin || roleMeta?.name === 'Super Admin') {
+      const allKeys = await getActiveCapabilityKeys();
+      return new Set(allKeys);
+    }
+  }
+
+  if (user.isSuperAdmin || user.role === 'Super Admin' || user.role?.name === 'Super Admin') {
+    const allKeys = await getActiveCapabilityKeys();
+    return new Set(allKeys);
+  }
 
   // Step 1: Apply role capabilities directly from the Role document
   if (roleId) {

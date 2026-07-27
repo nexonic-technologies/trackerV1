@@ -1,3 +1,5 @@
+import { invalidateAllCache } from "./cbacCacheService.js";
+import { clearNavigationCache } from "../utils/contextBuilder.js";
 import { invalidatePermissions } from "../utils/permissionInvalidator.js";
 import Role from "../models/Role.js";
 
@@ -26,6 +28,10 @@ export default function () {
       try {
         // Increment permissionVersion so clients know to refetch context
         await Role.findByIdAndUpdate(docId, { $inc: { permissionVersion: 1 } });
+
+        // Invalidate CBAC UI capabilities cache & navigation tree cache for affected role
+        await invalidateAllCache();
+        clearNavigationCache(docId.toString());
 
         // Refresh policy + roleMeta caches, broadcast via socket
         await invalidatePermissions(docId.toString());

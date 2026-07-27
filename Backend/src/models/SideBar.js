@@ -12,14 +12,9 @@ const SideBarSchema = new mongoose.Schema({
 
   mainRoute: {
     type: String,
-    trim: true,
-    required: true,
-    unique: true,
+    trim: true
   },
 
-  // Visibility control — prevents accidental menu exposure.
-  // "public"    → always visible (Dashboard, Calendar, Settings)
-  // "protected" → requires resourceId + read permission to be visible
   visibility: {
     type: String,
     enum: ["public", "protected"],
@@ -27,16 +22,10 @@ const SideBarSchema = new mongoose.Schema({
     index: true
   },
 
-  // Sidebar capabilities: define which capabilities are required to view this menu item
-  // These are compared against user's role capabilities to determine visibility
   capabilities: [{
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Capability',
     default: []
-  }],
-
-  routes: [{
-    type: String,
   }],
 
   // Parent-child structure

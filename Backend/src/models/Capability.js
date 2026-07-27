@@ -16,11 +16,6 @@ const CapabilitySchema = new mongoose.Schema({
     trim: true,
     index: true
   },
-  module: {
-    type: String,
-    required: true,
-    trim: true
-  },
   label: {
     type: String,
     required: true,
@@ -41,7 +36,7 @@ const CapabilitySchema = new mongoose.Schema({
     default: 'ui',
     index: true
   }
-}, { 
+}, {
   timestamps: true,
   collection: 'capabilities'
 });

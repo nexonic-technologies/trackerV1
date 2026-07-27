@@ -22,11 +22,21 @@ const navigationCache = new Map();
 let cachedVersion = 0;
 
 /**
- * Immediately clear the in-memory navigation tree cache.
+ * Clear the in-memory navigation tree cache.
  * Call this whenever sidebar documents are created, updated, or deleted.
+ * @param {string|null} roleId - Optional roleId to target eviction for a specific role
  */
-export function clearNavigationCache() {
-  navigationCache.clear();
+export function clearNavigationCache(roleId = null) {
+  if (!roleId) {
+    navigationCache.clear();
+    return;
+  }
+  const prefix = `${roleId.toString()}:`;
+  for (const key of navigationCache.keys()) {
+    if (key.startsWith(prefix)) {
+      navigationCache.delete(key);
+    }
+  }
 }
 
 /**
@@ -72,7 +82,7 @@ export async function buildUserContext(userId, roleId) {
   });
 
   // 4. Determine if Super Admin
-  const isSuperAdmin = !!roleMeta?.isSuperAdmin || roleStr === 'agent' || roleStr === '6a25cbc1cd36294f5e578696';
+  const isSuperAdmin = !!roleMeta?.isSuperAdmin || roleMeta?.name === 'Super Admin' || roleStr === 'agent' || roleStr === '6a25cbc1cd36294f5e578696';
 
   // 5. Build or retrieve cached navigation tree
   const userDept = user.professionalInfo?.department?._id;
@@ -106,24 +116,33 @@ export async function buildUserContext(userId, roleId) {
     navigationCache.set(navCacheKey, navigation);
   }
 
-  // 6. Get UI capabilities from Role.capabilities
+  // 6. Get UI capabilities: Super Admin receives all active capabilities unrestricted
   let roleCapabilities = [];
   try {
-    // Fetch role with capabilities populated
-    const role = await Role.findById(roleId)
-      .populate('capabilities')
-      .lean();
+    if (isSuperAdmin) {
+      const allActiveCaps = await Capability.find({ status: 'active' }).lean();
+      roleCapabilities = allActiveCaps.map(cap => ({
+        _id: cap._id?.toString(),
+        key: cap.key,
+        action: cap.action || '',
+        description: cap.description || ''
+      }));
+    } else {
+      // Fetch role with capabilities populated
+      const role = await Role.findById(roleId)
+        .populate('capabilities')
+        .lean();
 
-    if (role && role.capabilities && role.capabilities.length > 0) {
-      // Get capability objects
-      roleCapabilities = role.capabilities
-        .filter(cap => cap && cap.status === 'active')
-        .map(cap => ({
-          _id: cap._id?.toString(),
-          key: cap.key,
-          action: cap.action || '',
-          description: cap.description || ''
-        }));
+      if (role && role.capabilities && role.capabilities.length > 0) {
+        roleCapabilities = role.capabilities
+          .filter(cap => cap && cap.status === 'active')
+          .map(cap => ({
+            _id: cap._id?.toString(),
+            key: cap.key,
+            action: cap.action || '',
+            description: cap.description || ''
+          }));
+      }
     }
   } catch (error) {
     console.error('Failed to resolve UI capabilities:', error.message);
