@@ -88,6 +88,8 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
         if (onOpen) onOpen();
       }
     } else {
+      window.__navStartTime = performance.now();
+      window.__targetRoute = item.mainRoute || item.title || 'Page';
       navigate(item.mainRoute);
     }
   };

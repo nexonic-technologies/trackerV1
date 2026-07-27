@@ -10,12 +10,14 @@ const LEAVE_COLORS = [
 export default function V2EmployeeLeaveBalance({ leaveBalance }) {
   const balance = leaveBalance || [];
   return (
-    <section className="lmx-section-card p-4 sm:p-5 flex flex-col justify-between h-full">
-      <div className="flex items-center justify-between mb-4 border-b border-hairline-soft pb-2">
-        <div className="flex items-center gap-2">
-          <Calendar className="h-4 w-4 text-[var(--module-accent)]" />
-          <h3 className="text-sm font-semibold text-ink tracking-tight uppercase">
-            📅 Leave Balance
+    <section className="bg-surface rounded-2xl shadow-xs border border-hairline-soft p-4 sm:p-5 flex flex-col justify-start">
+      <div className="flex items-center justify-between mb-3 border-b border-hairline-soft pb-2.5">
+        <div className="flex items-center gap-2.5">
+          <div className="p-1.5 rounded-md bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400">
+            <Calendar className="h-4 w-4" />
+          </div>
+          <h3 className="text-xs font-bold text-ink tracking-wider uppercase">
+            Leave Balance
           </h3>
         </div>
         <div className="flex items-center gap-2">

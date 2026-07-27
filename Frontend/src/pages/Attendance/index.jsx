@@ -125,7 +125,6 @@ const AttendancePage = () => {
   const [pageLoading, setPageLoading]   = useState(true);
   const [actionBusy, setActionBusy]     = useState(false);
   const [now, setNow]                   = useState(new Date());
-  const [activeHours, setActiveHours]   = useState(0);
 
   // View settings states
   const [viewType, setViewType]         = useState("monthly"); // "monthly" | "weekly" | "daywise"
@@ -144,22 +143,20 @@ const AttendancePage = () => {
   }, []);
 
   /* active hours calculator */
-  const calcHours = useCallback(() => {
+  const activeHours = useMemo(() => {
     if (!todayRec?.checkIn) return 0;
     if (todayRec.punches && todayRec.punches.length > 0) {
       let totalMs = 0;
       todayRec.punches.forEach(p => {
         const start = new Date(p.checkIn);
-        const end = p.checkOut ? new Date(p.checkOut) : new Date();
+        const end = p.checkOut ? new Date(p.checkOut) : now;
         totalMs += Math.max(0, end - start);
       });
       return totalMs / 3_600_000;
     }
-    const end = todayRec.checkOut ? new Date(todayRec.checkOut) : new Date();
+    const end = todayRec.checkOut ? new Date(todayRec.checkOut) : now;
     return Math.max(0, (end - new Date(todayRec.checkIn)) / 3_600_000);
-  }, [todayRec]);
-
-  useEffect(() => { setActiveHours(calcHours()); }, [calcHours, now]);
+  }, [todayRec, now]);
 
   // Determine active view days list
   const activeDaysList = useMemo(() => {
@@ -176,7 +173,7 @@ const AttendancePage = () => {
 
   /* fetch today's record independently */
   const fetchTodayRecord = useCallback(async () => {
-    if (!user) return;
+    if (!user?.id) return;
     try {
       const todayStr = getLocalDateString();
       const res = await read('attendances', {
@@ -193,11 +190,11 @@ const AttendancePage = () => {
     } catch (e) {
       // handled
     }
-  }, [user, read]);
+  }, [user?.id]);
 
   /* fetch range records based on current view type */
   const fetchAll = useCallback(async () => {
-    if (!user) return;
+    if (!user?.id) return;
     try {
       const days = activeDaysList;
       const startLocalDate = getLocalDateString(days[0]);
@@ -218,17 +215,17 @@ const AttendancePage = () => {
     } finally {
       setPageLoading(false);
     }
-  }, [user, activeDaysList, read]);
+  }, [user?.id, activeDaysList]);
 
   useEffect(() => {
-    if (!user || authLoading) return;
+    if (!user?.id || authLoading) return;
     fetchTodayRecord();
-  }, [user, authLoading, fetchTodayRecord]);
+  }, [user?.id, authLoading, fetchTodayRecord]);
 
   useEffect(() => {
-    if (!user || authLoading) return;
+    if (!user?.id || authLoading) return;
     fetchAll();
-  }, [user, authLoading, fetchAll]);
+  }, [user?.id, authLoading, fetchAll]);
 
   /* check in handler */
   const handleCheckIn = async () => {
@@ -511,27 +508,6 @@ const AttendancePage = () => {
 
           <div className="flex items-center gap-2">
             <button
-              onClick={() => navigate('/Attendance/monthly-summary')}
-              className="flex items-center gap-1.5 tracker-btn-secondary py-1 px-3 text-[12px] cursor-pointer"
-            >
-              <TrendingUp className="h-3.5 w-3.5" />
-              Summary
-            </button>
-            <button
-              onClick={() => navigate('/Attendance/reports')}
-              className="flex items-center gap-1.5 tracker-btn-secondary py-1 px-3 text-[12px] cursor-pointer"
-            >
-              <TrendingUp className="h-3.5 w-3.5" />
-              Reports
-            </button>
-            <button
-              onClick={() => navigate('/Attendance/leaves/calendar')}
-              className="flex items-center gap-1.5 tracker-btn-secondary py-1 px-3 text-[12px] cursor-pointer"
-            >
-              <Clock className="h-3.5 w-3.5" />
-              Leave Calendar
-            </button>
-            <button
               onClick={() => navigate('/Attendance/leave-regularization')}
               className="flex items-center gap-1.5 tracker-btn-secondary py-1 px-3 text-[12px] cursor-pointer"
             >
@@ -650,8 +626,8 @@ const AttendancePage = () => {
           </div>
         </div>
 
-        {/* View Layout Renderer */}
-        <div className="flex-1 overflow-y-auto">
+        {/* View Layout Renderer with Fixed Height & Scroll */}
+        <div className="flex-1 max-h-[380px] overflow-y-auto scrollbar-thin">
           {viewType === "monthly" ? (
             /* Monthly Calendar Grid Layout */
             <div className="p-5">
@@ -713,48 +689,80 @@ const AttendancePage = () => {
                 const rec = getDayRec(d);
                 const sty = STATUS[st];
                 const tod = isToday(d);
+                const punches = rec?.punches || [];
 
                 return (
                   <div
                     key={i}
                     onClick={() => setDetailDate(d)}
                     className={`
-                      flex flex-wrap items-center gap-4 px-5 py-4 cursor-pointer transition-colors
+                      flex flex-wrap items-center gap-4 px-5 py-3.5 cursor-pointer transition-colors
                       ${tod ? 'bg-surface-1/50' : 'hover:bg-surface-1/30'}
                     `}
                   >
                     {/* Day label + date */}
-                    <div className={`w-20 flex-shrink-0 ${tod ? 'text-ink' : 'text-ink-muted'}`}>
-                      <span className="text-[13px] font-medium">{DAY_LABELS[d.getDay()]}</span>
-                      <span className="text-[12px] ml-2 font-normal">{d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
+                    <div className={`w-24 flex-shrink-0 ${tod ? 'text-ink' : 'text-ink-muted'}`}>
+                      <span className="text-[13px] font-bold">{DAY_LABELS[d.getDay()]}</span>
+                      <span className="text-[12px] ml-1.5 font-normal text-ink-subtle">{d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
                     </div>
 
                     {/* Status badge */}
-                    <div className={`px-2.5 py-1.5 rounded-[6px] text-[11px] font-semibold flex-shrink-0 ${sty.bg}`}>
+                    <div className={`px-2.5 py-1 rounded-[6px] text-[11px] font-bold flex-shrink-0 ${sty.bg}`}>
                       {sty.label}
                     </div>
 
-                    {/* Check In */}
-                    <div className="flex items-center gap-2 w-28 flex-shrink-0">
-                      <LogIn className="h-3.5 w-3.5 text-ink-subtle flex-shrink-0" />
-                      <span className={`text-[13px] tabular-nums ${rec?.checkIn ? 'text-ink font-medium' : 'text-ink-tertiary'}`}>
-                        {rec?.checkIn ? fmt12(rec.checkIn) : "--:--"}
-                      </span>
-                    </div>
+                    {/* Multi-punch sessions or Single check-in/out */}
+                    {punches.length > 1 ? (
+                      <div className="flex flex-col gap-1.5 min-w-[260px] flex-1 py-1">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-ink-subtle mb-0.5">
+                          Punch Sessions ({punches.length})
+                        </span>
+                        <div className="flex flex-col gap-1.5">
+                          {punches.map((p, idx) => (
+                            <div key={idx} className="flex items-center gap-3 text-xs font-semibold bg-surface-1/80 px-3 py-1.5 rounded-lg border border-hairline-soft w-fit shadow-2xs">
+                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-surface text-ink-subtle">
+                                Session #{idx + 1}
+                              </span>
+                              <div className="flex items-center gap-1.5">
+                                <LogIn className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                                <span className="font-bold text-ink tabular-nums">{fmt12(p.checkIn)}</span>
+                              </div>
+                              <span className="text-ink-subtle">➔</span>
+                              <div className="flex items-center gap-1.5">
+                                <LogOut className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                                <span className={p.checkOut ? "font-bold text-ink tabular-nums" : "text-emerald-600 dark:text-emerald-400 font-extrabold"}>
+                                  {p.checkOut ? fmt12(p.checkOut) : "Active"}
+                                </span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        {/* Check In */}
+                        <div className="flex items-center gap-2 w-28 flex-shrink-0">
+                          <LogIn className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+                          <span className={`text-[13px] tabular-nums ${rec?.checkIn ? 'text-ink font-bold' : 'text-ink-tertiary'}`}>
+                            {rec?.checkIn ? fmt12(rec.checkIn) : "--:--"}
+                          </span>
+                        </div>
 
-                    {/* Check Out */}
-                    <div className="flex items-center gap-2 w-28 flex-shrink-0">
-                      <LogOut className="h-3.5 w-3.5 text-ink-subtle flex-shrink-0" />
-                      <span className={`text-[13px] tabular-nums ${rec?.checkOut ? 'text-ink font-medium' : 'text-ink-tertiary'}`}>
-                        {rec?.checkOut ? fmt12(rec.checkOut) : "--:--"}
-                      </span>
-                    </div>
+                        {/* Check Out */}
+                        <div className="flex items-center gap-2 w-28 flex-shrink-0">
+                          <LogOut className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 flex-shrink-0" />
+                          <span className={`text-[13px] tabular-nums ${rec?.checkOut ? 'text-ink font-bold' : 'text-ink-tertiary'}`}>
+                            {rec?.checkOut ? fmt12(rec.checkOut) : "--:--"}
+                          </span>
+                        </div>
+                      </>
+                    )}
 
                     {/* Hours Bar */}
-                    <div className="flex-1 min-w-[120px] flex items-center">
+                    <div className="flex-1 min-w-[120px] flex items-center justify-end">
                       {hrs != null ? (
-                        <div className="flex items-center gap-3 w-full">
-                          <div className="flex-1 h-2 bg-hairline rounded-full overflow-hidden max-w-[140px]">
+                        <div className="flex items-center gap-3 w-full max-w-[200px]">
+                          <div className="flex-1 h-2 bg-hairline rounded-full overflow-hidden">
                             <div
                               className="h-full rounded-full transition-all duration-500"
                               style={{
@@ -763,7 +771,7 @@ const AttendancePage = () => {
                               }}
                             />
                           </div>
-                          <span className="text-[13px] font-medium text-ink tabular-nums">{fmtHM(hrs)}</span>
+                          <span className="text-[13px] font-bold text-ink tabular-nums">{fmtHM(hrs)}</span>
                         </div>
                       ) : (
                         <span className="text-[13px] text-ink-tertiary">
@@ -773,7 +781,7 @@ const AttendancePage = () => {
                     </div>
 
                     {/* Arrow navigator */}
-                    <ChevronRight className="h-4 w-4 text-ink-subtle" />
+                    <ChevronRight className="h-4 w-4 text-ink-subtle flex-shrink-0" />
                   </div>
                 );
               })}

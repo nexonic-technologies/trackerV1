@@ -14,11 +14,11 @@ export default function Task({ task, fetchTask, onStatusChange }) {
   const [localTask, setLocalTask] = useState(task);
 
   // sync if parent sends new data
-  useEffect(() => setLocalTask(task), [task]);
+  useEffect(() => setLocalTask(task), [task?._id]);
 
   useEffect(() => {
-    if (user && task.createdBy?._id === user.id) setCanEdit(true);
-  }, [user, task]);
+    if (user && task?.createdBy?._id === user.id) setCanEdit(true);
+  }, [user?.id, task?._id]);
 
   // 🔥 update backend + local UI immediately
   const handleInlineUpdate = async (field, value) => {

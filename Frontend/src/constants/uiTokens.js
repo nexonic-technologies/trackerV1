@@ -59,12 +59,12 @@ export const PROFILE_PAGE = {
 };
 
 export const STAT_CARD = {
-  root: "tracker-card-plain p-5 sm:p-6 transition-colors",
-  iconWrap: "lmx-icon-tile",
-  icon: "h-5 w-5",
-  title: "text-sm font-medium text-ink-muted mb-1",
-  value: "text-[28px] font-semibold text-ink tracking-tight leading-tight",
-  subtitle: "text-xs text-ink-subtle mt-1",
+  root: "tracker-card-plain p-3 transition-colors rounded-xl shadow-xs",
+  iconWrap: "p-1.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 flex items-center justify-center",
+  icon: "h-3.5 w-3.5",
+  title: "text-[10px] font-bold text-ink-subtle uppercase tracking-wider mb-0.5",
+  value: "text-lg sm:text-xl font-bold text-ink tracking-tight leading-tight",
+  subtitle: "text-[10px] text-ink-subtle mt-0.5",
 };
 
 export const APP_SHELL = {

@@ -96,11 +96,42 @@ export default function Dashboard() {
 
     return (
       <div className="space-y-4 animate-fade-in" data-module={MODULES.project.id}>
-        {can('v2_alert_banner') && <V2AlertBanner alerts={alerts} />}
+        {/* Top Header Row: 3:4 Employee Clock-in Card (Left) & 1:4 Alert Banner (Right) */}
+        {(() => {
+          const showHeader = can('v2_employee_header');
+          const showAlert = can('v2_alert_banner') && alerts && alerts.length > 0;
 
-        {can('v2_employee_header') && (
-          <V2EmployeeHeader attendance={employee?.attendance} refresh={refresh} />
-        )}
+          if (!showHeader && !showAlert) return null;
+
+          if (showHeader && showAlert) {
+            return (
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 w-full">
+                <div className="sm:col-span-3">
+                  <V2EmployeeHeader attendance={employee?.attendance} refresh={refresh} />
+                </div>
+                <div className="sm:col-span-1">
+                  <V2AlertBanner alerts={alerts} />
+                </div>
+              </div>
+            );
+          }
+
+          if (showHeader) {
+            return (
+              <div className="w-full">
+                <V2EmployeeHeader attendance={employee?.attendance} refresh={refresh} />
+              </div>
+            );
+          }
+
+          return (
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 w-full">
+              <div className="sm:col-start-4 sm:col-span-1">
+                <V2AlertBanner alerts={alerts} />
+              </div>
+            </div>
+          );
+        })()}
 
         {can('v2_workforce_pulse') && (
           <V2WorkforcePulse pulse={pulse} scope={layoutVariant === 'manager' ? 'team' : 'org'} />
@@ -108,32 +139,50 @@ export default function Dashboard() {
 
         <V2StatsRow stats={v2Stats} can={can} />
 
-        {/* Dynamic cols: Employee Tasks, Action Center, Team Attendance Grid, Leave Balance */}
-        {(can('v2_employee_tasks') || can('v2_action_center') || can('v2_team_attendance_grid') || can('v2_employee_leave_balance')) && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            
-            {/* Left 2/3 column: Tasks & Action Center */}
-            <div className="lg:col-span-2 space-y-4">
-              {can('v2_employee_tasks') && (
-                <V2EmployeeTasks tasks={employee?.tasks} />
-              )}
-              {can('v2_action_center') && (
-                <V2ActionCenter items={actionCenter} layoutVariant={layoutVariant} refresh={refresh} />
-              )}
-            </div>
+        {/* Dynamic cols: Employee Tasks, Action Center, Team Attendance Grid */}
+        {(() => {
+          const hasMain = can('v2_employee_tasks') || can('v2_action_center');
+          const hasSide = can('v2_team_attendance_grid');
 
-            {/* Right 1/3 column: Attendance Grid & Leave Balance */}
-            <div className="space-y-4">
-              {can('v2_team_attendance_grid') && (
-                <V2TeamAttendanceGrid teamGrid={teamGrid} />
-              )}
-              {can('v2_employee_leave_balance') && (
-                <V2EmployeeLeaveBalance leaveBalance={employee?.leaveBalance} />
-              )}
-            </div>
+          if (!hasMain && !hasSide) return null;
 
-          </div>
-        )}
+          // Both main panels & side panels allowed
+          if (hasMain && hasSide) {
+            return (
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
+                <div className="lg:col-span-2 space-y-4">
+                  {can('v2_employee_tasks') && <V2EmployeeTasks tasks={employee?.tasks} />}
+                  {can('v2_action_center') && (
+                    <V2ActionCenter items={actionCenter} layoutVariant={layoutVariant} refresh={refresh} />
+                  )}
+                </div>
+                <div className="lg:col-span-1 flex flex-col">
+                  {can('v2_team_attendance_grid') && <V2TeamAttendanceGrid teamGrid={teamGrid} />}
+                </div>
+              </div>
+            );
+          }
+
+          // Only main panels allowed
+          if (hasMain) {
+            const mainCount = (can('v2_employee_tasks') ? 1 : 0) + (can('v2_action_center') ? 1 : 0);
+            return (
+              <div className={`grid grid-cols-1 ${mainCount > 1 ? 'lg:grid-cols-2' : ''} gap-4`}>
+                {can('v2_employee_tasks') && <V2EmployeeTasks tasks={employee?.tasks} />}
+                {can('v2_action_center') && (
+                  <V2ActionCenter items={actionCenter} layoutVariant={layoutVariant} refresh={refresh} />
+                )}
+              </div>
+            );
+          }
+
+          // Only side panels allowed
+          return (
+            <div className="grid grid-cols-1 gap-4">
+              {can('v2_team_attendance_grid') && <V2TeamAttendanceGrid teamGrid={teamGrid} />}
+            </div>
+          );
+        })()}
       </div>
     );
   }

@@ -29,6 +29,7 @@ const TaskDetailPage = () => {
   const [titleInput, setTitleInput] = useState("");
   const [editingDesc, setEditingDesc] = useState(false);
   const [descInput, setDescInput] = useState("");
+  const [estHoursInput, setEstHoursInput] = useState("");
 
   // UI state
   const [showAssignDropdown, setShowAssignDropdown] = useState(false);
@@ -88,6 +89,7 @@ const TaskDetailPage = () => {
       setTask(taskData);
       setTitleInput(taskData.title || "");
       setDescInput(taskData.userStory || "");
+      setEstHoursInput(taskData.estimatedHours != null ? String(taskData.estimatedHours) : "");
       if (taskData.commentsThread) fetchComments(taskData.commentsThread);
     } catch (e) {
       console.error(e);
@@ -98,7 +100,6 @@ const TaskDetailPage = () => {
   };
 
   // Silent refresh — re-fetches task without triggering loading spinner
-  // Used after timer events so the page doesn't flash/reload
   const silentRefreshTask = async () => {
     try {
       const populateFields = {
@@ -146,6 +147,13 @@ const TaskDetailPage = () => {
     } catch (e) {
       console.error(e);
       toast.error("Update failed");
+    }
+  };
+
+  const saveEstHours = async () => {
+    const val = estHoursInput.trim() === "" ? null : parseFloat(estHoursInput);
+    if (val !== (task?.estimatedHours ?? null)) {
+      await handleUpdate("estimatedHours", val);
     }
   };
 
@@ -710,23 +718,45 @@ const TaskDetailPage = () => {
 
             {/* ── Estimated Hours & Complexity ── */}
             <div>
-              <label className="text-[10px] font-bold text-ink-subtle uppercase tracking-wider mb-2 block">Estimated Hours</label>
-              <input
-                type="number"
-                min="0"
-                step="0.5"
-                value={task.estimatedHours ?? ''}
-                onChange={(e) => {
-                  const val = e.target.value === '' ? null : parseFloat(e.target.value);
-                  setTask(prev => ({ ...prev, estimatedHours: val }));
-                }}
-                onBlur={(e) => {
-                  const val = e.target.value === '' ? null : parseFloat(e.target.value);
-                  if (val !== (task.estimatedHours ?? null)) handleUpdate('estimatedHours', val);
-                }}
-                placeholder="e.g. 4"
-                className="w-full bg-white hover:bg-slate-100 border border-slate-200 rounded-tracker-md px-3 py-2 text-xs font-semibold text-ink focus:outline-none focus:border-indigo-500 shadow-xs"
-              />
+              <label className="text-[10px] font-bold text-ink-subtle uppercase tracking-wider mb-2 flex items-center justify-between">
+                <span>Estimated Hours</span>
+                {estHoursInput.trim() !== String(task?.estimatedHours ?? '') && (
+                  <span className="text-[9px] font-bold text-brand uppercase animate-pulse">Unsaved</span>
+                )}
+              </label>
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.5"
+                    value={estHoursInput}
+                    onChange={(e) => setEstHoursInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') saveEstHours();
+                    }}
+                    placeholder="e.g. 4"
+                    className="w-full bg-white hover:bg-slate-100 border border-slate-200 rounded-tracker-md pl-3 pr-8 py-2 text-xs font-bold text-ink focus:outline-none focus:border-indigo-500 shadow-xs"
+                  />
+                  <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-ink-subtle pointer-events-none">
+                    hrs
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={saveEstHours}
+                  className={`px-3 py-2 rounded-tracker-md text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-xs border ${
+                    estHoursInput.trim() !== String(task?.estimatedHours ?? '')
+                      ? 'bg-brand text-white border-brand hover:bg-brand-dark'
+                      : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400'
+                  }`}
+                  title="Save Estimated Hours"
+                >
+                  <Check size={14} className="stroke-[3]" />
+                  <span>Save</span>
+                </button>
+              </div>
             </div>
 
             <div>

@@ -88,7 +88,7 @@ const Menu = () => {
   };
 
   return (
-    <div className="p-6 space-y-6 bg-canvas-muted dark:bg-canvas min-h-full">
+    <div className="p-1 space-y-4 bg-canvas min-h-full">
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-2xl font-bold text-ink">Menu Management</h1>
@@ -106,16 +106,14 @@ const Menu = () => {
         )}
       </div>
 
-      <div className="tracker-card overflow-hidden">
-        <TableGenerator
-          data={sidebarData}
-          customRender={customRender}
-          onEdit={hasCapability("Sidebar:edit") ? (row) => navigate(entityFormPath(basePath, row._id)) : undefined}
-          onDelete={hasCapability("Sidebar:delete") ? handleDelete : undefined}
-          hiddenColumns={["_id", "__v", "createdAt", "updatedAt", "routes", "allowedDepartments", "allowedDesignations", "isParent", "hasChildren", "isDeleted", "resourceId"]}
-          loading={loading}
-        />
-      </div>
+      <TableGenerator
+        data={sidebarData}
+        customRender={customRender}
+        onEdit={hasCapability("Sidebar:edit") ? (row) => navigate(entityFormPath(basePath, row._id)) : undefined}
+        onDelete={hasCapability("Sidebar:delete") ? handleDelete : undefined}
+        hiddenColumns={["_id", "__v", "createdAt", "updatedAt", "routes", "allowedDepartments", "allowedDesignations", "isParent", "hasChildren", "isDeleted", "resourceId"]}
+        loading={loading}
+      />
     </div>
   );
 };

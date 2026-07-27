@@ -255,7 +255,7 @@
 
   .lmx-content {
     @apply flex-1 overflow-y-auto bg-canvas w-full;
-    padding: clamp(10px, 2vw, 16px) clamp(12px, 2.5vw, 20px);
+    padding: clamp(8px, 1.5vw, 14px) clamp(10px, 2vw, 16px);
   }
 
   /* Full-bleed pages (e.g. Feeds) inside lmx-content */
@@ -289,9 +289,8 @@
 
   .tracker-card,
   .lmx-section-card {
-    @apply bg-surface border border-hairline rounded-[14px] overflow-hidden;
+    @apply bg-surface border border-hairline rounded-[12px] overflow-hidden;
     box-shadow: var(--tracker-shadow-card);
-    border-left: 4px solid var(--module-accent);
   }
 
   .tracker-card-plain {
@@ -795,32 +794,31 @@
   .pay-stat-card {
     background-color: var(--tracker-surface);
     border: 1px solid var(--tracker-border);
-    border-left: 4px solid var(--module-payroll);
-    border-radius: 14px;
+    border-radius: 12px;
     overflow: hidden;
     box-shadow: var(--tracker-shadow-card);
-    padding: 1.25rem;
+    padding: 0.875rem 1rem;
   }
 
   .pay-stat-card__label {
-    font-size: 11px;
-    font-weight: 600;
+    font-size: 10px;
+    font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.4px;
-    margin-bottom: 0.25rem;
+    margin-bottom: 0.2rem;
     color: var(--pay-ink-label);
   }
 
   .pay-stat-card__value {
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.01em;
-    font-weight: 600;
-    font-size: 26px;
+    font-weight: 700;
+    font-size: 20px;
     color: var(--pay-ink-net);
   }
 
   .pay-stat-card__sub {
-    font-size: 12px;
+    font-size: 11px;
     margin-top: 0.125rem;
     color: var(--pay-ink-muted);
   }

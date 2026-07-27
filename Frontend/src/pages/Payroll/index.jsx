@@ -37,24 +37,18 @@ export default function PayrollPage() {
   );
 
   return (
-    <div className="space-y-6" data-module="payroll">
-      <div className="flex items-start justify-between flex-wrap gap-3">
+    <div className="space-y-4" data-module="payroll">
+      <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <p className="lmx-page-eyebrow mb-1">PAYROLL</p>
-          <h1 className="text-[28px] font-semibold text-ink flex items-center gap-2.5 tracking-tight">
-            <BadgeDollarSign size={22} style={{ color: "var(--module-payroll)" }} />
+          <p className="lmx-page-eyebrow mb-0.5">PAYROLL</p>
+          <h1 className="text-[22px] font-bold text-ink flex items-center gap-2 tracking-tight">
+            <BadgeDollarSign size={20} style={{ color: "var(--module-payroll)" }} />
             Payroll Management
           </h1>
-          <p className="text-sm text-ink-muted mt-0.5">
+          <p className="text-xs text-ink-muted mt-0.5">
             {isHR ? "Manage salary structures, runs, and payslips" : "View your monthly payslips"}
           </p>
         </div>
-        {isHR && (
-          <Link to="/Payroll/dashboard"
-            className="inline-flex items-center gap-2 px-4 py-2 text-[13px] font-medium bg-surface border border-hairline rounded-[8px] hover:bg-surface-1 transition text-ink cursor-pointer">
-            <BarChart3 className="h-4 w-4" /> Dashboard
-          </Link>
-        )}
       </div>
 
       <div className="lmx-tab-bar">

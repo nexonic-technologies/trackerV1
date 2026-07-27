@@ -10,7 +10,8 @@ export const useUserProfile = () => {
 
   useEffect(() => {
     const fetchUserProfile = async () => {
-      if (!user?.id) {
+      const targetId = user?.id || user?._id || user?.userId || user?.employeeId;
+      if (!targetId) {
         // console.log('No user ID available');
         setLoading(false);
         return;
@@ -21,7 +22,7 @@ export const useUserProfile = () => {
           'professionalInfo.role': 'name'
         };
 
-        const response = await axiosInstance.post(`/populate/read/employees/${user.id}`, {
+        const response = await axiosInstance.post(`/populate/read/employees/${targetId}`, {
           populateFields
         });
         const employee = response.data.data;
@@ -43,7 +44,7 @@ export const useUserProfile = () => {
     };
 
     fetchUserProfile();
-  }, [user?.id]);
+  }, [user?.id, user?._id, user?.userId, user?.employeeId]);
 
   return { profileImage, roleName, loading };
 };

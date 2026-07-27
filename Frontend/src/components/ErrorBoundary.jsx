@@ -29,24 +29,75 @@ export class ErrorBoundary extends React.Component {
         return this.props.fallback;
       }
 
-      // Default fallback UI
+      // Premium fallback UI — centered, no harsh borders, calming design
       return (
-        <div className="flex flex-col items-center justify-center min-h-[400px] p-6 text-center bg-canvas rounded-tracker-lg border border-danger-light">
-          <div className="w-16 h-16 mb-4 text-danger opacity-80">
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
+        <div className="flex items-center justify-center w-full min-h-[70vh] px-4">
+          <div className="flex flex-col items-center text-center max-w-md w-full">
+
+            {/* Animated pulsing icon container */}
+            <div className="relative mb-6">
+              <div className="absolute inset-0 rounded-full bg-amber-400/20 dark:bg-amber-500/10 blur-xl animate-pulse" />
+              <div className="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-orange-950/30 flex items-center justify-center shadow-sm">
+                <svg
+                  className="w-8 h-8 text-amber-500 dark:text-amber-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={1.5}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            {/* Heading */}
+            <h2 className="text-lg font-semibold text-ink mb-2 tracking-tight">
+              Something went wrong
+            </h2>
+
+            {/* Description */}
+            <p className="text-sm text-ink-muted leading-relaxed mb-8 max-w-sm">
+              We hit an unexpected issue loading this section. A quick refresh usually fixes it.
+            </p>
+
+            {/* Actions */}
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => window.location.reload()}
+                className="tracker-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-tracker-md shadow-sm transition-all duration-200 hover:shadow-md active:scale-[0.97]"
+              >
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182" />
+                </svg>
+                Refresh Page
+              </button>
+
+              <button
+                onClick={() => {
+                  this.setState({ hasError: false, error: null });
+                }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-ink-subtle bg-surface hover:bg-surface-1/60 border border-hairline rounded-tracker-md transition-all duration-200 active:scale-[0.97]"
+              >
+                Try Again
+              </button>
+            </div>
+
+            {/* Subtle error hint — only in dev */}
+            {process.env.NODE_ENV === 'development' && this.state.error && (
+              <details className="mt-8 w-full text-left">
+                <summary className="text-[11px] text-ink-muted/60 cursor-pointer hover:text-ink-muted transition-colors select-none">
+                  Technical details
+                </summary>
+                <pre className="mt-2 p-3 text-[10px] text-ink-muted bg-surface-1/40 rounded-tracker-md overflow-x-auto leading-relaxed font-mono whitespace-pre-wrap break-words max-h-32 overflow-y-auto">
+                  {this.state.error?.message || 'Unknown error'}
+                </pre>
+              </details>
+            )}
           </div>
-          <h2 className="text-xl font-semibold text-ink mb-2">Oops, something went wrong</h2>
-          <p className="text-ink-subtle mb-6 max-w-md">
-            We've encountered an unexpected error. You can try refreshing the page or contact support if the problem persists.
-          </p>
-          <button
-            onClick={() => window.location.reload()}
-            className="tracker-btn-primary"
-          >
-            Refresh Page
-          </button>
         </div>
       );
     }

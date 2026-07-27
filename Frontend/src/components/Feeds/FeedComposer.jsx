@@ -194,22 +194,64 @@ export default function FeedComposer({
 
   if (!expanded) {
     return (
-      <button
-        type="button"
-        onClick={onExpand}
-        className="tracker-card-plain w-full p-3 flex items-center gap-3 text-left hover:border-[var(--module-accent)] transition-all duration-200 group"
-      >
-        <ProfileImage
-          profileImage={user?.basicInfo?.profileImage}
-          firstName={user?.basicInfo?.firstName}
-          lastName={user?.basicInfo?.lastName}
-          size="sm"
-          className="!w-10 !h-10 shrink-0"
-        />
-        <span className="flex-1 rounded-tracker-md border border-hairline px-4 py-2.5 text-sm text-ink-subtle bg-surface-1 group-hover:bg-surface group-hover:border-[var(--module-accent)] transition-all">
-          Share an update, question, or announcement…
-        </span>
-      </button>
+      <div className="bg-surface rounded-2xl border border-hairline shadow-xs p-4 sm:p-5 space-y-3.5 transition-all">
+        <div className="flex items-center gap-3">
+          <ProfileImage
+            profileImage={user?.basicInfo?.profileImage}
+            firstName={user?.basicInfo?.firstName}
+            lastName={user?.basicInfo?.lastName}
+            size="sm"
+            className="!w-10 !h-10 rounded-full border border-hairline-soft shrink-0"
+          />
+          <button
+            type="button"
+            onClick={onExpand}
+            className="flex-1 text-left px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800/40 hover:bg-surface-1 border border-hairline-soft text-ink-subtle text-xs sm:text-sm font-medium transition-colors shadow-xs"
+          >
+            What's on your mind, {displayName(user).split(' ')[0]}?
+          </button>
+        </div>
+
+        <div className="flex items-center justify-start pt-2.5 border-t border-hairline-soft flex-wrap gap-2">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <button
+              type="button"
+              onClick={() => { setPostType('Update'); onExpand(); }}
+              className="px-3 py-1.5 rounded-lg text-xs font-bold text-ink-muted hover:text-brand hover:bg-brand/10 transition-colors flex items-center gap-1.5 cursor-pointer"
+            >
+              <span className="h-2 w-2 rounded-full bg-blue-500" />
+              <span>Post Update</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => { setPostType('Announcement'); onExpand(); }}
+              className="px-3 py-1.5 rounded-lg text-xs font-bold text-amber-700 dark:text-amber-400 hover:bg-amber-500/10 transition-colors flex items-center gap-1.5 cursor-pointer"
+            >
+              <MdOutlineCampaign className="text-amber-500" size={16} />
+              <span>Announcement</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => { setPostType('Question'); onExpand(); }}
+              className="px-3 py-1.5 rounded-lg text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/10 transition-colors flex items-center gap-1.5 cursor-pointer"
+            >
+              <span className="h-2 w-2 rounded-full bg-indigo-500" />
+              <span>Ask Question</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => { setPostType('Poll'); onExpand(); }}
+              className="px-3 py-1.5 rounded-lg text-xs font-bold text-purple-600 dark:text-purple-400 hover:bg-purple-500/10 transition-colors flex items-center gap-1.5 cursor-pointer"
+            >
+              <span className="h-2 w-2 rounded-full bg-purple-500" />
+              <span>Create Poll</span>
+            </button>
+          </div>
+        </div>
+      </div>
     );
   }
 
@@ -257,19 +299,41 @@ export default function FeedComposer({
           />
         </div>
 
-        <div className="lmx-feed-composer__type-tabs shrink-0" role="tablist" aria-label="Post type">
-          {allowedPostTypes.map(({ id, label }) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={postType === id}
-              onClick={() => setPostType(id)}
-              className={postType === id ? 'lmx-feed-composer__type-tab--active' : 'lmx-feed-composer__type-tab'}
-            >
-              {label}
-            </button>
-          ))}
+        <div className="flex items-center gap-1.5 p-1 bg-surface-1 rounded-xl border border-hairline-soft shrink-0" role="tablist">
+          {allowedPostTypes.map(({ id, label }) => {
+            const isSelected = postType === id;
+            let activeColorClass = 'bg-brand text-white shadow-xs font-extrabold';
+            let icon = <span className={`h-2 w-2 rounded-full ${isSelected ? 'bg-white' : 'bg-blue-500'}`} />;
+
+            if (id === 'Announcement') {
+              icon = <MdOutlineCampaign size={14} className={isSelected ? 'text-white' : 'text-amber-500'} />;
+              if (isSelected) activeColorClass = 'bg-amber-500 text-white shadow-xs font-extrabold';
+            } else if (id === 'Question') {
+              icon = <span className={`h-2 w-2 rounded-full ${isSelected ? 'bg-white' : 'bg-indigo-500'}`} />;
+              if (isSelected) activeColorClass = 'bg-indigo-600 text-white shadow-xs font-extrabold';
+            } else if (id === 'Poll') {
+              icon = <span className={`h-2 w-2 rounded-full ${isSelected ? 'bg-white' : 'bg-purple-500'}`} />;
+              if (isSelected) activeColorClass = 'bg-purple-600 text-white shadow-xs font-extrabold';
+            }
+
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setPostType(id)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                  isSelected
+                    ? activeColorClass
+                    : 'text-ink-muted hover:text-ink hover:bg-surface'
+                }`}
+              >
+                {icon}
+                <span>{label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 

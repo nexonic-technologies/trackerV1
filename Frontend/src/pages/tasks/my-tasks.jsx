@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import KanbanBoard from "@components/Common/KambanBoard";
 import GanttView from "@components/Tasks/GanttView";
 import TaskSkeleton from "@components/Common/TaskSkeleton";
+import FilterDropdown from "@components/Common/FilterDropdown";
 import { User, Plus, Search, X, ChevronDown, SlidersHorizontal, LayoutGrid, CalendarDays, Download } from "lucide-react";
 
 const STATUS_COLS = [
@@ -21,25 +22,6 @@ const PRIORITY_COLS = [
   { id: "High", title: "High" },
   { id: "Weekly Priority", title: "Weekly Priority" },
 ];
-
-const FilterSelect = ({ label, value, onChange, options }) => (
-  <div className="relative">
-    <select
-      value={value || ""}
-      onChange={e => onChange(e.target.value || null)}
-      className="appearance-none lmx-input py-1.5 pl-3 pr-7 text-[12px] cursor-pointer min-w-[120px]"
-      style={value ? {
-        borderColor: "var(--module-project)",
-        color: "var(--module-project)",
-        background: "var(--module-project-light)"
-      } : {}}
-    >
-      <option value="">{label}</option>
-      {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-    </select>
-    <ChevronDown size={11} className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-ink-subtle" />
-  </div>
-);
 
 const PRIORITIES = ["Low", "Medium", "High", "Weekly Priority"];
 const STATUSES = ["Backlogs", "To Do", "In Progress", "In Review", "Approved", "Completed"];
@@ -60,6 +42,7 @@ const MyTasks = () => {
   const [search, setSearch] = useState("");
   const [fStatus, setFStatus] = useState(null);
   const [fPriority, setFPriority] = useState(null);
+  const [fCategory, setFCategory] = useState(null);
   const [fAssignee, setFAssignee] = useState(null);
   const [fDateFrom, setFDateFrom] = useState("");
   const [fDateTo, setFDateTo] = useState("");
@@ -138,6 +121,11 @@ const MyTasks = () => {
     }
   };
 
+  const categoryOptions = useMemo(() =>
+    [...new Set(allTasks.map(t => t.projectTypeId?.name).filter(Boolean))].map(n => ({ value: n, label: n })),
+    [allTasks]
+  );
+
   const filteredTasks = useMemo(() => {
     let d = allTasks;
     if (search) {
@@ -149,22 +137,26 @@ const MyTasks = () => {
     }
     if (fStatus) d = d.filter(t => t.status === fStatus);
     if (fPriority) d = d.filter(t => t.priorityLevel === fPriority);
+    if (fCategory) d = d.filter(t => t.projectTypeId?.name === fCategory);
     if (fAssignee) d = d.filter(t => t.assignedTo?.some(a => String(a._id || a) === fAssignee));
     if (fDateFrom) d = d.filter(t => t.createdAt && new Date(t.createdAt) >= new Date(fDateFrom));
     if (fDateTo) d = d.filter(t => t.createdAt && new Date(t.createdAt) <= new Date(fDateTo + "T23:59:59"));
     return d;
-  }, [allTasks, search, fStatus, fPriority, fAssignee, fDateFrom, fDateTo]);
+  }, [allTasks, search, fStatus, fPriority, fCategory, fAssignee, fDateFrom, fDateTo]);
 
-  const activeFilters = [fStatus, fPriority, fAssignee, fDateFrom, fDateTo].filter(Boolean).length;
+  const activeFilters = [fStatus, fPriority, fCategory, fAssignee, fDateFrom, fDateTo].filter(Boolean).length;
 
   const clearFilters = () => {
-    setSearch(""); setFStatus(null); setFPriority(null);
+    setSearch(""); setFStatus(null); setFPriority(null); setFCategory(null);
     setFAssignee(null); setFDateFrom(""); setFDateTo("");
   };
 
   const assigneeOptions = employees.map(e => ({
     value: e._id,
     label: `${e.basicInfo?.firstName || ""} ${e.basicInfo?.lastName || ""}`.trim(),
+    profileImage: e.basicInfo?.profileImage,
+    firstName: e.basicInfo?.firstName,
+    lastName: e.basicInfo?.lastName,
   }));
 
   if (loading) return <TaskSkeleton />;
@@ -251,6 +243,17 @@ const MyTasks = () => {
             )}
           </button>
 
+          {/* Quick Filters (Category & Priority) placed inline in main bar */}
+          <FilterDropdown
+            label="Category" value={fCategory} onChange={setFCategory}
+            options={categoryOptions} accentColor="var(--module-project)"
+          />
+          <FilterDropdown
+            label="Priority" value={fPriority} onChange={setFPriority}
+            options={PRIORITIES.map(p => ({ value: p, label: p }))}
+            type="status" accentColor="var(--module-project)"
+          />
+
           {activeFilters > 0 && (
             <button onClick={clearFilters}
               className="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-tracker-md bg-[var(--tracker-danger-light)] text-[var(--tracker-danger)]">
@@ -267,17 +270,23 @@ const MyTasks = () => {
 
         {showFilters && (
           <div className="flex flex-wrap gap-2 pt-1 border-t border-hairline-soft">
-            <FilterSelect
+            <FilterDropdown
               label="All Statuses" value={fStatus} onChange={setFStatus}
               options={STATUSES.map(s => ({ value: s, label: s }))}
+              type="status" accentColor="var(--module-project)"
             />
-            <FilterSelect
+            <FilterDropdown
               label="All Priorities" value={fPriority} onChange={setFPriority}
               options={PRIORITIES.map(p => ({ value: p, label: p }))}
+              type="status" accentColor="var(--module-project)"
             />
-            <FilterSelect
+            <FilterDropdown
+              label="All Categories" value={fCategory} onChange={setFCategory}
+              options={categoryOptions} accentColor="var(--module-project)"
+            />
+            <FilterDropdown
               label="All Assignees" value={fAssignee} onChange={setFAssignee}
-              options={assigneeOptions}
+              options={assigneeOptions} type="member" accentColor="var(--module-project)"
             />
             <div className="flex items-center gap-1.5">
               <label className="text-[11px] text-ink-muted font-semibold">From</label>
@@ -312,6 +321,7 @@ const MyTasks = () => {
             taskTypes={taskTypes}
             showClientFilter={false}
             showFollowerFilter={false}
+            hideHeader={true}
             onNewTask={() => navigate("/tasks/form")}
           />
         ) : (
