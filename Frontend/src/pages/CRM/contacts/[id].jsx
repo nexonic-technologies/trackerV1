@@ -53,6 +53,11 @@ export default function ClientDetail() {
   const [submittingMeeting, setSubmittingMeeting] = useState(false);
 
   const fetchAllData = useCallback(async () => {
+    if (!id || id === "create" || id === "new" || !/^[0-9a-fA-F]{24}$/.test(id)) {
+      setLoading(false);
+      navigate("/crm/contacts?create=true", { replace: true });
+      return;
+    }
     try {
       const [clientRes, activitiesRes, meetingsRes, quotationsRes, oasRes, paymentsRes] = await Promise.all([
         readDetailed("clients", { id }),
@@ -77,7 +82,7 @@ export default function ClientDetail() {
     } finally {
       setLoading(false);
     }
-  }, [id, readDetailed]);
+  }, [id, readDetailed, navigate]);
 
   useEffect(() => {
     if (id) {

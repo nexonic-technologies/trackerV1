@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Calendar, Clock, Home, Award, Briefcase, FileText,
-  AlertCircle, ChevronRight, Check, X, ShieldAlert, Users
+  AlertCircle, ChevronRight, Check, X, ShieldAlert, Users, Zap
 } from 'lucide-react';
 import { useGenericAPI } from '../../../components/useGenericAPI';
 import toast from 'react-hot-toast';
@@ -35,10 +35,21 @@ export default function V2ActionCenter({ items = [], layoutVariant = 'manager', 
   const navigate = useNavigate();
   const [busyId, setBusyId] = useState(null);
 
-  // Set appropriate section title
-  let sectionTitle = '⚡ Action Center';
-  if (layoutVariant === 'executive') sectionTitle = '⚡ Escalations & Risks';
-  if (layoutVariant === 'md') sectionTitle = '🚨 Requires Your Attention';
+  // Set appropriate section title & icon
+  let sectionTitle = 'Action Center';
+  let IconHeader = Zap;
+  let iconBg = 'bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400';
+
+  if (layoutVariant === 'executive') {
+    sectionTitle = 'Escalations & Risks';
+    IconHeader = AlertCircle;
+    iconBg = 'bg-rose-50 text-rose-600 dark:bg-rose-950/40 dark:text-rose-400';
+  }
+  if (layoutVariant === 'md') {
+    sectionTitle = 'Requires Your Attention';
+    IconHeader = ShieldAlert;
+    iconBg = 'bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400';
+  }
 
   const handleApproveDeny = async (item, action) => {
     if (busyId) return;
@@ -84,22 +95,29 @@ export default function V2ActionCenter({ items = [], layoutVariant = 'manager', 
 
   if (!items || items.length === 0) {
     return (
-      <section className="lmx-section-card p-5 text-center py-10">
-        <Users className="h-8 w-8 text-ink-subtle mx-auto mb-2" />
-        <h4 className="text-sm font-semibold text-ink">All Clear!</h4>
-        <p className="text-xs text-ink-muted mt-1">No items require your attention right now.</p>
+      <section className="bg-surface rounded-2xl shadow-xs border border-hairline-soft p-6 text-center py-10 flex flex-col items-center justify-center">
+        <div className="p-3 rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950/30 dark:text-emerald-400 mb-3">
+          <Check className="h-6 w-6 stroke-[2.5]" />
+        </div>
+        <h4 className="text-sm font-bold text-ink">All Action Items Cleared</h4>
+        <p className="text-xs text-ink-muted mt-1 max-w-xs">
+          No pending leave approvals, overdue tasks, or escalated tickets require your attention right now.
+        </p>
       </section>
     );
   }
 
   return (
-    <section className="lmx-section-card p-4 sm:p-5 flex flex-col justify-between">
-      <div className="flex items-center justify-between mb-4 border-b border-hairline-soft pb-2">
-        <div className="flex items-center gap-2">
-          <h3 className="text-sm font-semibold text-ink tracking-tight uppercase">
+    <section className="bg-surface rounded-2xl shadow-xs border border-hairline-soft p-4 sm:p-5 flex flex-col justify-between">
+      <div className="flex items-center justify-between mb-3 border-b border-hairline-soft pb-2.5">
+        <div className="flex items-center gap-2.5">
+          <div className={`p-1.5 rounded-md ${iconBg}`}>
+            <IconHeader className="h-4 w-4" />
+          </div>
+          <h3 className="text-xs font-bold text-ink tracking-wider uppercase">
             {sectionTitle}
           </h3>
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-100 text-gray-700 dark:bg-zinc-800 dark:text-zinc-300">
+          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 dark:bg-zinc-800 dark:text-zinc-300">
             {items.length}
           </span>
         </div>

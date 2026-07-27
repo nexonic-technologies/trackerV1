@@ -171,7 +171,7 @@ export default function CRMIndex() {
           <button onClick={fetchData} className="p-2 hover:bg-surface-1 rounded-full transition cursor-pointer">
             <RefreshCw className="h-4 w-4 text-ink-subtle" />
           </button>
-          <Link to="/crm/contacts/create" className="flex items-center gap-1.5 px-3 py-1.5 tracker-btn-accent text-[12px] font-semibold cursor-pointer">
+          <Link to="/crm/contacts?create=true" className="flex items-center gap-1.5 px-3 py-1.5 tracker-btn-accent text-[12px] font-semibold cursor-pointer">
             <Plus className="h-4 w-4" /> Add Lead
           </Link>
         </div>
@@ -215,53 +215,53 @@ export default function CRMIndex() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
             {/* Quick Actions */}
-            <div className="bg-surface rounded-tracker-card border border-hairline p-5 shadow-sm space-y-3">
-              <h3 className="text-[14px] font-medium text-ink">Quick Links</h3>
-              <div className="grid grid-cols-1 gap-2.5">
-                <Link to="/crm/contacts" className="flex items-center justify-between p-3 bg-surface-1 hover:bg-accent/5 border border-hairline-soft rounded-[8px] transition group">
+            <div className="bg-surface rounded-tracker-card border border-hairline p-4 shadow-sm space-y-2.5">
+              <h3 className="text-[13px] font-semibold text-ink">Quick Links</h3>
+              <div className="grid grid-cols-1 gap-2">
+                <Link to="/crm/contacts" className="flex items-center justify-between p-2.5 bg-surface-1 hover:bg-accent/5 border border-hairline-soft rounded-[8px] transition group">
                   <div className="flex items-center gap-2.5">
-                    <div className="h-8 w-8 rounded-full bg-blue-100 dark:bg-blue-950/30 flex items-center justify-center text-blue-600 dark:text-blue-400">
-                      <Users className="h-4.5 w-4.5" />
+                    <div className="h-7 w-7 rounded-full bg-blue-100 dark:bg-blue-950/30 flex items-center justify-center text-blue-600 dark:text-blue-400">
+                      <Users className="h-4 w-4" />
                     </div>
                     <div>
                       <p className="text-[12px] font-semibold text-ink leading-tight">Manage Contacts</p>
                       <p className="text-[10px] text-ink-tertiary mt-0.5">Directory of clients and leads</p>
                     </div>
                   </div>
-                  <ArrowRight className="h-4 w-4 text-ink-tertiary group-hover:translate-x-1 transition" />
+                  <ArrowRight className="h-3.5 w-3.5 text-ink-tertiary group-hover:translate-x-1 transition" />
                 </Link>
 
-                <Link to="/crm/calendar" className="flex items-center justify-between p-3 bg-surface-1 hover:bg-accent/5 border border-hairline-soft rounded-[8px] transition group">
+                <Link to="/crm/calendar" className="flex items-center justify-between p-2.5 bg-surface-1 hover:bg-accent/5 border border-hairline-soft rounded-[8px] transition group">
                   <div className="flex items-center gap-2.5">
-                    <div className="h-8 w-8 rounded-full bg-purple-100 dark:bg-purple-950/30 flex items-center justify-center text-purple-600 dark:text-purple-400">
-                      <Calendar className="h-4.5 w-4.5" />
+                    <div className="h-7 w-7 rounded-full bg-purple-100 dark:bg-purple-950/30 flex items-center justify-center text-purple-600 dark:text-purple-400">
+                      <Calendar className="h-4 w-4" />
                     </div>
                     <div>
                       <p className="text-[12px] font-semibold text-ink leading-tight">Marketing Calendar</p>
                       <p className="text-[10px] text-ink-tertiary mt-0.5">Schedule and join client meetings</p>
                     </div>
                   </div>
-                  <ArrowRight className="h-4 w-4 text-ink-tertiary group-hover:translate-x-1 transition" />
+                  <ArrowRight className="h-3.5 w-3.5 text-ink-tertiary group-hover:translate-x-1 transition" />
                 </Link>
 
-                <Link to="/crm/oa" className="flex items-center justify-between p-3 bg-surface-1 hover:bg-accent/5 border border-hairline-soft rounded-[8px] transition group">
+                <Link to="/crm/oa" className="flex items-center justify-between p-2.5 bg-surface-1 hover:bg-accent/5 border border-hairline-soft rounded-[8px] transition group">
                   <div className="flex items-center gap-2.5">
-                    <div className="h-8 w-8 rounded-full bg-emerald-100 dark:bg-emerald-950/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-                      <Award className="h-4.5 w-4.5" />
+                    <div className="h-7 w-7 rounded-full bg-emerald-100 dark:bg-emerald-950/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                      <Award className="h-4 w-4" />
                     </div>
                     <div>
                       <p className="text-[12px] font-semibold text-ink leading-tight">Order Acknowledgments</p>
                       <p className="text-[10px] text-ink-tertiary mt-0.5">Approved contracts & activation states</p>
                     </div>
                   </div>
-                  <ArrowRight className="h-4 w-4 text-ink-tertiary group-hover:translate-x-1 transition" />
+                  <ArrowRight className="h-3.5 w-3.5 text-ink-tertiary group-hover:translate-x-1 transition" />
                 </Link>
               </div>
             </div>
 
             {/* Upcoming / Recent Meetings */}
-            <div className="lg:col-span-2 bg-surface rounded-tracker-card border border-hairline p-5 shadow-sm space-y-3">
-              <h3 className="text-[14px] font-medium text-ink">Upcoming or Recent Scheduled Events</h3>
+            <div className="lg:col-span-2 bg-surface rounded-tracker-card border border-hairline p-4 shadow-sm space-y-2.5">
+              <h3 className="text-[13px] font-semibold text-ink">Upcoming or Recent Scheduled Events</h3>
               <div className="space-y-2.5">
                 {meetings.slice(0, 4).map(meeting => (
                   <div key={meeting._id} className="flex items-start justify-between p-3 bg-surface-1/50 border border-hairline-soft rounded-[8px]">

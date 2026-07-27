@@ -25,6 +25,26 @@ const NavigationLoader = memo(() => {
 
   useEffect(() => {
     if (location.pathname !== prevPathname.current) {
+      if (window.__navStartTime) {
+        const routeName = window.__targetRoute || location.pathname;
+        const startTime = window.__navStartTime;
+
+        // Log render time after DOM paint
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            const elapsed = (performance.now() - startTime).toFixed(2);
+            console.log(
+              `%c⏱️ [Navigation Logger] %c"${routeName}" %cfully rendered in %c${elapsed} ms`,
+              "color: #8B5CF6; font-weight: bold;",
+              "color: #0EA5E9; font-weight: bold;",
+              "color: #64748B;",
+              "color: #10B981; font-weight: bold;"
+            );
+            delete window.__navStartTime;
+            delete window.__targetRoute;
+          }, 0);
+        });
+      }
       prevPathname.current = location.pathname;
       setIsNavigating(true);
       const timer = setTimeout(() => setIsNavigating(false), 300);

@@ -35,18 +35,15 @@ const COLOR_MAP = {
 };
 
 function useAnimatedCounter(target, duration = 800) {
-  const [display, setDisplay] = useState(0);
-  const prevRef = useRef(0);
+  const isNumber = typeof target === "number" && !isNaN(target);
+  const [display, setDisplay] = useState(isNumber ? target : 0);
+  const prevRef = useRef(isNumber ? target : 0);
 
   useEffect(() => {
-    const numTarget = typeof target === "number" ? target : parseInt(target, 10);
-    if (isNaN(numTarget)) {
-      setDisplay(target); // non-numeric, just set directly
-      return;
-    }
+    if (!isNumber) return;
 
     const start = prevRef.current;
-    const diff = numTarget - start;
+    const diff = target - start;
     if (diff === 0) return;
 
     const startTime = performance.now();
@@ -63,15 +60,15 @@ function useAnimatedCounter(target, duration = 800) {
       if (progress < 1) {
         raf = requestAnimationFrame(tick);
       } else {
-        prevRef.current = numTarget;
+        prevRef.current = target;
       }
     };
 
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [target, duration]);
+  }, [target, duration, isNumber]);
 
-  return display;
+  return isNumber ? display : target;
 }
 
 export default function StatCard({
@@ -94,7 +91,7 @@ export default function StatCard({
       className={`${STAT_CARD.root} ${className}`}
     >
       <div className="relative z-10">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between mb-1.5">
           <div className={STAT_CARD.iconWrap}>
             <Icon className={STAT_CARD.icon} />
           </div>

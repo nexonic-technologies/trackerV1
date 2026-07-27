@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import axiosInstance from '@api/axiosInstance';
 
 const ProfileImage = ({
@@ -12,6 +12,10 @@ const ProfileImage = ({
 }) => {
   const [imageError, setImageError] = useState(false);
 
+  useEffect(() => {
+    setImageError(false);
+  }, [profileImage]);
+
   const sizes = {
     xs: 'w-8 h-8 text-xs',
     sm: 'w-12 h-12 text-sm',
@@ -22,22 +26,33 @@ const ProfileImage = ({
 
   const getImageUrl = (imagePath) => {
     if (!imagePath) return null;
-    const baseUrl = axiosInstance.defaults.baseURL.replace('/api', '');
+    const rawBaseUrl = axiosInstance.defaults.baseURL || '';
+    const baseUrl = rawBaseUrl.replace(/\/api\/?$/, '');
 
-    if (typeof imagePath === 'string' && imagePath.startsWith('http')) return imagePath;
-
-    if (typeof imagePath === 'string' && imagePath.includes('serve/')) {
-      return `${baseUrl}/api/files/${imagePath}`;
+    if (typeof imagePath === 'string') {
+      if (imagePath.startsWith('http://') || imagePath.startsWith('https://')) {
+        return imagePath;
+      }
+      if (imagePath.startsWith('/api/')) {
+        return `${baseUrl}${imagePath}`;
+      }
+      if (imagePath.startsWith('/')) {
+        return `${baseUrl}${imagePath}`;
+      }
+      if (imagePath.includes('serve/')) {
+        return `${baseUrl}/api/files/${imagePath.replace(/^\/+/, '')}`;
+      }
+      const filename = imagePath.split('/').pop();
+      return `${baseUrl}/api/files/render/profile/${filename}`;
     }
 
-    const filename = typeof imagePath === 'string' ? imagePath.split('/').pop() : imagePath;
-    return `${baseUrl}/api/files/render/profile/${filename}`;
+    return null;
   };
 
   const getInitials = () => {
     const first = firstName?.[0] || '';
     const last = lastName?.[0] || '';
-    return (first + last).toUpperCase();
+    return (first + last).toUpperCase() || 'U';
   };
 
   const sizeClass = px ? '' : sizes[size];

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import axiosInstance from "@api/axiosInstance";
 import TableGenerator from "@components/Common/TableGenerator";
 import FloatingCard from "@components/Common/FloatingCard";
@@ -275,9 +276,15 @@ const CRMContacts = () => {
     }
   };
 
+  const [searchParams] = useSearchParams();
+
   useEffect(() => {
     fetchContacts();
-  }, []);
+    if (searchParams.get("create") === "true" || searchParams.get("new") === "true") {
+      setSelectedContact(null);
+      setFormOpen(true);
+    }
+  }, [searchParams]);
 
   const handleContactSubmit = async (formData) => {
     try {

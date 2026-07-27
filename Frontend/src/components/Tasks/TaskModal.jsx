@@ -20,12 +20,12 @@ const TaskModal = ({ task, onClose, onUpdate }) => {
   const dropdownRef = useRef(null);
 
   useEffect(() => {
-    if (task) {
+    if (task?._id) {
       fetchTaskWithPopulation();
       fetchComments();
       fetchEmployees();
     }
-  }, [task]);
+  }, [task?._id]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {

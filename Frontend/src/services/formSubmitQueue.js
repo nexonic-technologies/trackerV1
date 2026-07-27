@@ -48,3 +48,8 @@ export function enqueueFormSubmit(job) {
 export function getQueueLength() {
   return queue.length;
 }
+
+export default {
+  enqueueFormSubmit,
+  getQueueLength,
+};

@@ -542,14 +542,47 @@ export default function PostCard({ post, onRefresh, onEditDraft }) {
         )}
 
         {/* REACTION SUMMARY BAR */}
-        {!localPost.isDraft && reactionEmojis.length > 0 && (
-          <div className="flex items-center gap-2 mb-3">
+        {!localPost.isDraft && localPost.reactions?.length > 0 && (
+          <div
+            className="flex items-center gap-2 mb-2 relative cursor-pointer w-fit"
+            onMouseEnter={() => setShowReactions(true)}
+            onMouseLeave={() => setShowReactions(false)}
+          >
             <div className="flex -space-x-1">
-              {reactionEmojis.slice(0, 4).map(e => (
-                <span key={e} className="text-base">{e}</span>
+              {reactionEmojis.slice(0, 4).map((e, idx) => (
+                <span key={idx} className="text-base leading-none">{e}</span>
               ))}
             </div>
-            <span className="text-xs text-gray-500">{localPost.reactions.length} reaction{localPost.reactions.length !== 1 ? 's' : ''}</span>
+            <span className="text-xs font-medium text-ink-subtle hover:text-[var(--module-accent)] hover:underline">
+              {localPost.reactions.length} {localPost.reactions.length === 1 ? 'reaction' : 'reactions'}
+            </span>
+
+            {/* Reaction Details Hover Tooltip */}
+            {showReactions && (
+              <div className="absolute bottom-full left-0 mb-2 w-52 bg-gray-900 text-white rounded-xl shadow-xl p-3 z-30 text-xs cursor-default">
+                <div className="font-bold mb-2 border-b border-gray-700 pb-1.5 text-[11px] uppercase tracking-wider text-gray-400">Reactions</div>
+                <div className="max-h-36 overflow-y-auto space-y-1.5 scrollbar-hide">
+                  {localPost.reactions.map((r, idx) => (
+                    <div key={idx} className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 truncate">
+                        <ProfileImage
+                          profileImage={r.employee?.basicInfo?.profileImage}
+                          firstName={r.employee?.basicInfo?.firstName}
+                          lastName={r.employee?.basicInfo?.lastName}
+                          size="xs"
+                          className="!w-5 !h-5 text-[8px] shrink-0"
+                        />
+                        <span className="truncate text-[11px]">{r.employee?.basicInfo?.firstName || 'User'}</span>
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        <span className="text-sm">{r.reactionType}</span>
+                        {r.createdAt && <span className="text-[9px] text-gray-500">{dayjs(r.createdAt).fromNow(true)}</span>}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -592,7 +625,7 @@ export default function PostCard({ post, onRefresh, onEditDraft }) {
                     <button
                       key={emoji}
                       onClick={() => handleReact(emoji)}
-                      className="text-xl md:text-2xl hover:scale-125 transition-transform p-0.5"
+                      className="text-xl md:text-2xl hover:scale-125 transition-transform p-0.5 cursor-pointer"
                     >
                       {emoji}
                     </button>
@@ -600,51 +633,15 @@ export default function PostCard({ post, onRefresh, onEditDraft }) {
                 </div>
                 <button
                   onClick={() => handleReact(myReaction ? myReaction.reactionType : '👍')}
-                  className={`flex items-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg transition-all ${hasReacted
+                  className={`flex items-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg transition-all cursor-pointer ${hasReacted
                     ? 'text-[var(--module-accent)] font-semibold bg-[var(--module-accent-light)] hover:opacity-90'
                     : 'hover:bg-surface-1 hover:text-[var(--module-accent)]'
                   }`}
                 >
-                  {myReaction ? <span className="text-lg leading-none">{myReaction.reactionType}</span> : <FiThumbsUp className="text-base" />}
-                  <span className="hidden sm:inline text-xs">{myReaction ? myReaction.reactionType : 'Like'}</span>
+                  {myReaction ? <span className="text-base leading-none">{myReaction.reactionType}</span> : <FiThumbsUp className="text-base" />}
+                  <span className="hidden sm:inline text-xs">{myReaction ? ({ '👍': 'Like', '❤️': 'Love', '😂': 'Haha', '😮': 'Wow', '😢': 'Sad', '😡': 'Angry' }[myReaction.reactionType] || 'Liked') : 'Like'}</span>
                 </button>
               </div>
-
-              {/* Reaction Count & Tooltip */}
-              {localPost.reactions?.length > 0 && (
-                <div
-                  className="relative cursor-pointer"
-                  onMouseEnter={() => setShowReactions(true)}
-                  onMouseLeave={() => setShowReactions(false)}
-                >
-                  <span className="text-xs text-[var(--module-accent)] font-semibold hover:underline">{localPost.reactions.length}</span>
-                  {showReactions && (
-                    <div className="absolute bottom-full left-0 mb-2 w-52 bg-gray-900 text-white rounded-xl shadow-xl p-3 z-10 text-xs cursor-default">
-                      <div className="font-bold mb-2 border-b border-gray-700 pb-1.5 text-[11px] uppercase tracking-wider text-gray-400">Reactions</div>
-                      <div className="max-h-36 overflow-y-auto space-y-1.5 scrollbar-hide">
-                        {localPost.reactions.map((r, idx) => (
-                          <div key={idx} className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-2 truncate">
-                              <ProfileImage
-                                profileImage={r.employee?.basicInfo?.profileImage}
-                                firstName={r.employee?.basicInfo?.firstName}
-                                lastName={r.employee?.basicInfo?.lastName}
-                                size="xs"
-                                className="!w-5 !h-5 text-[8px] shrink-0"
-                              />
-                              <span className="truncate text-[11px]">{r.employee?.basicInfo?.firstName || 'User'}</span>
-                            </div>
-                            <div className="flex items-center gap-1 shrink-0">
-                              <span className="text-sm">{r.reactionType}</span>
-                              {r.createdAt && <span className="text-[9px] text-gray-500">{dayjs(r.createdAt).fromNow(true)}</span>}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
             </div>
 
             {/* Comment Button */}

@@ -224,8 +224,8 @@ const TableGenerator = ({
 
   return (
     <div
-      className="bg-surface rounded-[14px] border border-hairline"
-      style={{ fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif", boxShadow: "0 1px 3px rgba(108,61,232,0.06), 0 1px 2px rgba(0,0,0,0.04)" }}
+      className="bg-surface rounded-lg border border-hairline-soft overflow-hidden"
+      style={{ fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif" }}
     >
       {/* ── Toolbar ── */}
       <div className="px-5 py-3.5 border-b border-hairline flex items-center justify-between gap-3 flex-wrap">

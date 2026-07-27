@@ -7,9 +7,10 @@ import useGenericAPI from '../../components/useGenericAPI';
 import { FiSearch, FiStar, FiAtSign, FiFileText, FiHash, FiUsers, FiFilter, FiLoader, FiPlus, FiX, FiPaperclip, FiMenu, FiChevronDown, FiChevronRight, FiRefreshCw, FiEdit2 } from 'react-icons/fi';
 import { MdOutlineDynamicFeed, MdOutlineCampaign } from 'react-icons/md';
 import { Dialog } from '@mui/material';
-import { useAuth } from '../../context/authProvider';
+import { useAuth } from '@context/authProvider';
 import toast from 'react-hot-toast';
-import ProfileImage from '../../components/Common/ProfileImage';
+import ProfileImage from '@components/Common/ProfileImage';
+import FilterDropdown from '@components/Common/FilterDropdown';
 
 dayjs.extend(relativeTime);
 
@@ -42,7 +43,7 @@ export default function Feeds() {
   const [pollOptions, setPollOptions] = useState(['', '']);
 
   // Collapse states
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [groupsExpanded, setGroupsExpanded] = useState(true);
   const [channelsExpanded, setChannelsExpanded] = useState(true);
@@ -711,68 +712,89 @@ export default function Feeds() {
       </div>
 
       <div className="flex-1 flex flex-col h-full overflow-hidden min-w-0">
-        <header className="lmx-topbar !relative shrink-0 gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            {/* Hamburger for collapsed sidebar or mobile */}
-            {(!sidebarOpen || true) && (
-              <button
-                onClick={() => {
-                  if (window.innerWidth < 768) {
-                    setMobileSidebarOpen(true);
-                  } else {
-                    setSidebarOpen(true);
-                  }
-                }}
-                className={`tracker-btn-ghost !p-2 shrink-0 ${sidebarOpen ? 'md:hidden' : ''}`}
-              >
-                <FiMenu className="text-lg" />
-              </button>
+        <header className="px-4 py-3 bg-surface border-b border-hairline-soft shrink-0 flex items-center justify-between gap-2.5 flex-nowrap overflow-x-auto scrollbar-hide w-full">
+          {/* Left Title & Sidebar Toggle */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              onClick={() => {
+                if (window.innerWidth < 768) {
+                  setMobileSidebarOpen(true);
+                } else {
+                  setSidebarOpen(!sidebarOpen);
+                }
+              }}
+              className="p-1.5 rounded-lg bg-surface-1 hover:bg-slate-200/50 dark:hover:bg-zinc-800 text-ink-subtle hover:text-ink transition-colors cursor-pointer shrink-0"
+              title="Channels & Groups Sidebar"
+            >
+              <FiMenu className="text-base" />
+            </button>
+            {activeNav === 'Feeds' && (
+              <h1 className="text-sm sm:text-base font-bold text-ink tracking-tight whitespace-nowrap">
+                Feeds
+              </h1>
             )}
-            <h1 className="text-lg md:text-xl font-semibold text-ink truncate">
-              {activeNav}
-            </h1>
+            {activeNav !== 'Feeds' && (
+              <h1 className="text-sm sm:text-base font-bold text-ink tracking-tight whitespace-nowrap">
+                {activeNav}
+              </h1>
+            )}
           </div>
 
-          <div className="flex items-center gap-2 md:gap-3 shrink-0">
-            <div className="hidden lg:flex lmx-tab-bar !mb-0 !p-1">
-              {['All', 'Update', 'Announcement', 'Question'].map(tab => (
+          {/* Right Controls in ONE SINGLE LINE (flex-nowrap) */}
+          <div className="flex items-center gap-2 flex-nowrap shrink-0">
+            {/* Filter Pills */}
+            <div className="flex items-center gap-0.5 bg-surface-1 p-0.5 rounded-lg border border-hairline-soft flex-nowrap shrink-0">
+              {[
+                { id: 'All', label: 'All' },
+                { id: 'Announcement', label: '📢 Announcements' },
+                { id: 'Update', label: '💡 Updates' },
+                { id: 'Question', label: '❓ Questions' }
+              ].map(tab => (
                 <button
-                  key={tab}
-                  onClick={() => setActiveTab(tab)}
-                  className={activeTab === tab ? 'lmx-tab-active' : 'lmx-tab'}
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-2.5 py-1 text-[11px] font-bold rounded-md transition-colors cursor-pointer whitespace-nowrap ${activeTab === tab.id
+                    ? 'bg-surface text-brand shadow-xs font-black'
+                    : 'text-ink-muted hover:text-ink'
+                    }`}
                 >
-                  {tab}
+                  {tab.label}
                 </button>
               ))}
             </div>
 
-            <div className="relative">
-              <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-subtle text-sm" />
+            {/* Search Input */}
+            <div className="relative w-32 sm:w-36 lg:w-44 shrink-0">
+              <FiSearch className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-subtle text-[11px]" />
               <input
                 type="text"
                 placeholder="Search..."
                 value={searchText}
                 onChange={e => handlePostSearch(e.target.value)}
-                className="lmx-input pl-9 py-1.5 w-32 md:w-48"
+                className="w-full pl-7 pr-2.5 py-1 bg-surface border border-hairline rounded-lg text-[11px] font-semibold focus:ring-2 ring-brand/20 outline-none"
               />
             </div>
 
-            <div className="flex items-center gap-1 bg-surface-1 border border-hairline rounded-tracker-md p-1">
-              <select
+            {/* Sort Dropdown & Refresh */}
+            <div className="flex items-center gap-1 shrink-0">
+              <FilterDropdown
+                label="Sort Order"
                 value={sortOrder}
-                onChange={(e) => setSortOrder(e.target.value)}
-                className="bg-transparent text-sm text-ink-muted font-medium cursor-pointer outline-none pl-2 pr-1"
-              >
-                <option value="-createdAt">Newest First</option>
-                <option value="createdAt">Oldest First</option>
-              </select>
-              <div className="w-px h-4 bg-hairline mx-1" />
+                onChange={(val) => setSortOrder(val || '-createdAt')}
+                options={[
+                  { value: '-createdAt', label: 'Newest First' },
+                  { value: 'createdAt', label: 'Oldest First' },
+                ]}
+                searchable={false}
+                type="default"
+                className="!min-w-[125px] !py-1 !text-[11px]"
+              />
               <button
                 onClick={() => { fetchPosts(); toast.success("Refreshed!"); }}
-                className="tracker-btn-ghost !p-1.5"
+                className="p-1.5 rounded-md bg-surface hover:bg-surface-1 border border-hairline text-ink-subtle hover:text-brand transition-colors cursor-pointer shrink-0"
                 title="Refresh feed"
               >
-                <FiRefreshCw className={`text-base ${loading ? 'animate-spin' : ''}`} />
+                <FiRefreshCw className={`text-xs ${loading ? 'animate-spin' : ''}`} />
               </button>
             </div>
           </div>
