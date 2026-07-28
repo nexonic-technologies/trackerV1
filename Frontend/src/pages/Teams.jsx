@@ -211,34 +211,69 @@ export default function Teams() {
     );
   };
 
-  const handleSendMessage = () => {
-    if (!messageText.trim() || !chatMember) return;
+  // Fetch messages history when chat member changes
+  useEffect(() => {
+    if (!chatMember || !user?.id) return;
+    const conversationId = [user.id, chatMember._id].sort().join('_');
+    
+    const fetchHistory = async () => {
+      try {
+        const res = await axiosInstance.post('/populate/read/teammessages', {
+          filter: { conversationId },
+          sort: { createdAt: 1 },
+          limit: 200
+        });
+        if (res.data?.data) {
+          const formatted = res.data.data.map(m => ({
+            sender: (m.sender?._id || m.sender) === user.id ? "me" : "them",
+            text: m.message,
+            time: new Date(m.createdAt || m.sentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            status: m.status
+          }));
+          setChats(prev => ({ ...prev, [chatMember._id]: formatted }));
+        }
+      } catch (err) {
+        console.error("Failed to fetch chat history:", err);
+      }
+    };
+
+    fetchHistory();
+  }, [chatMember, user?.id]);
+
+  const handleSendMessage = async () => {
+    if (!messageText.trim() || !chatMember || !user?.id) return;
     
     const memberId = chatMember._id;
-    const newMsg = {
+    const conversationId = [user.id, memberId].sort().join('_');
+    const textToSend = messageText.trim();
+    setMessageText("");
+
+    const optimisticMsg = {
       sender: "me",
-      text: messageText,
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      text: textToSend,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      status: "sending"
     };
 
     setChats(prev => ({
       ...prev,
-      [memberId]: [...(prev[memberId] || []), newMsg]
+      [memberId]: [...(prev[memberId] || []), optimisticMsg]
     }));
-    setMessageText("");
 
-    // Live Auto Reply after 1 second
-    setTimeout(() => {
-      const reply = {
-        sender: "them",
-        text: `Hey! Thanks for messaging. I am currently focusing on my tasks. I will get back to you shortly!`,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      };
-      setChats(prev => ({
-        ...prev,
-        [memberId]: [...(prev[memberId] || []), reply]
-      }));
-    }, 1000);
+    try {
+      await axiosInstance.post('/populate/create/teammessages', {
+        conversationId,
+        sender: user.id,
+        recipient: memberId,
+        message: textToSend,
+        type: 'text',
+        status: 'sent',
+        sentAt: new Date().toISOString()
+      });
+    } catch (err) {
+      console.error("Failed to persist direct message:", err);
+      toast.error("Failed to send message");
+    }
   };
 
   if (loading) return <PageLoader />;
@@ -340,10 +375,15 @@ export default function Teams() {
                           <Phone className="h-3 w-3 text-indigo-500" /> Call
                         </button>
                         <button 
-                          onClick={() => setChatMember(member)}
-                          className="flex-1 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-[6px] flex items-center justify-center gap-1 text-[11px] cursor-pointer"
+                          onClick={() => !isMe && setChatMember(member)}
+                          disabled={isMe}
+                          className={`flex-1 py-1.5 rounded-[6px] flex items-center justify-center gap-1 text-[11px] transition ${
+                            isMe 
+                              ? "bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed border border-hairline" 
+                              : "bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer"
+                          }`}
                         >
-                          <MessageSquare className="h-3 w-3" /> Chat
+                          <MessageSquare className="h-3 w-3" /> {isMe ? "Your Profile" : "Chat"}
                         </button>
                       </div>
                     </div>

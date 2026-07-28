@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/stat_card.dart';
 import '../../core/widgets/cached_avatar.dart';
 import '../../core/utils/location_helper.dart';
+import 'executive_mis_widget.dart';
 
 class HomeTab extends StatefulWidget {
   const HomeTab({super.key});
@@ -22,7 +23,6 @@ class _HomeTabState extends State<HomeTab> {
   bool _actionBusy = false;
 
   List<Map<String, dynamic>> _pendingApprovals = [];
-  bool _loadingApprovals = false;
 
   String _localDate([DateTime? d]) {
     final date = d ?? DateTime.now();
@@ -42,7 +42,6 @@ class _HomeTabState extends State<HomeTab> {
     final userId = context.read<AuthProvider>().user?.id;
     if (userId == null) return;
 
-    setState(() => _loadingApprovals = true);
     try {
       final query = {
         'filter': {'managerId': userId, 'status': 'Pending'},
@@ -60,7 +59,7 @@ class _HomeTabState extends State<HomeTab> {
     } catch (e) {
       debugPrint("Error fetching pending approvals: $e");
     } finally {
-      if (mounted) setState(() => _loadingApprovals = false);
+      // no-op
     }
   }
 
@@ -340,7 +339,10 @@ class _HomeTabState extends State<HomeTab> {
 
             const SizedBox(height: AppSpacing.lg),
 
-            // ─── KPI Stats Row ───────────────────────────────────────────────
+            // Executive MIS Cockpit Card
+            const ExecutiveMisWidget(),
+
+            const SizedBox(height: AppSpacing.lg),
             Row(
               children: [
                 Expanded(

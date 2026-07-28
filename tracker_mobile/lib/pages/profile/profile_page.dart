@@ -5,6 +5,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/navigation_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/cached_avatar.dart';
+import '../../services/api.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -130,6 +131,20 @@ class _ProfilePageState extends State<ProfilePage> {
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                           color: AppColors.brandSolid,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: () => _showEditProfileModal(context, user, isDark),
+                      icon: const Icon(Icons.edit_outlined, size: 16),
+                      label: const Text('Edit Profile'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.brandSolid,
+                        side: const BorderSide(color: AppColors.brandSolid),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
                         ),
                       ),
                     ),
@@ -391,15 +406,98 @@ class _ProfilePageState extends State<ProfilePage> {
       ],
     );
   }
-}
 
-// Simple extension helper for OutlinedButton
-extension _OutlinedButtonExtension on OutlinedButton {
-  Widget onPressed(VoidCallback callback) {
-    return OutlinedButton(
-      style: style,
-      onPressed: callback,
-      child: child ?? const Text('Logout'),
+  void _showEditProfileModal(BuildContext context, dynamic user, bool isDark) {
+    final nameController = TextEditingController(text: user?.name ?? '');
+    final emailController = TextEditingController(text: user?.workEmail ?? '');
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: isDark ? AppColors.darkSurface0 : Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (modalContext) {
+        return Padding(
+          padding: EdgeInsets.only(
+            top: 24,
+            left: 24,
+            right: 24,
+            bottom: MediaQuery.of(modalContext).viewInsets.bottom + 24,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Edit Profile',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? AppColors.darkInk : AppColors.ink,
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: nameController,
+                decoration: const InputDecoration(
+                  labelText: 'Display Name',
+                  isDense: true,
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: emailController,
+                decoration: const InputDecoration(
+                  labelText: 'Work Email',
+                  isDense: true,
+                ),
+                keyboardType: TextInputType.emailAddress,
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.brandSolid,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                  onPressed: () async {
+                    try {
+                      final userId = user?.id;
+                      if (userId != null && userId.toString().isNotEmpty) {
+                        await ApiService().updateModel('employees', userId.toString(), {
+                          'name': nameController.text.trim(),
+                          'authInfo.workEmail': emailController.text.trim(),
+                        });
+                      }
+                      if (context.mounted) {
+                        context.read<AuthProvider>().checkAuthStatus();
+                        Navigator.pop(modalContext);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Profile updated successfully!')),
+                        );
+                      }
+                    } catch (e) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Failed to update profile')),
+                        );
+                      }
+                    }
+                  },
+                  child: const Text(
+                    'Save Changes',
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
+

@@ -1,9 +1,10 @@
 class ApiConfig {
-  static const String baseUrl = 'http://localhost:3000/api';
-  static const String socketUrl = 'http://localhost:3000';
+  static const String baseUrl = 'https://tracker-backend-qben.onrender.com/api';
+  static const String socketUrl = 'wss://tracker-backend-qben.onrender.com';
 
   // Auth endpoints
   static const String login = '/auth/login';
+  static const String googleLogin = '/auth/google';
   static const String logout = '/auth/logout';
   static const String storePushToken = '/auth/store-push-token';
   static const String getMe = '/auth/me';

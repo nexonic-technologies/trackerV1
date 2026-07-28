@@ -10,6 +10,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/api_config.dart';
 import '../../core/widgets/file_viewer.dart';
 import '../../core/widgets/shimmer_loading.dart';
+import 'ticket_chat_page.dart';
 
 class TicketsPage extends StatefulWidget {
   const TicketsPage({super.key});
@@ -228,7 +229,19 @@ class _TicketsPageState extends State<TicketsPage> {
       color: isDark ? AppColors.darkSurface0 : Colors.white,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () => _showTicketDetails(ticket, isDark),
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => TicketChatPage(
+                ticketId: tktId.toString(),
+                title: title.toString(),
+                initialStatus: status.toString(),
+                priority: priority.toString(),
+              ),
+            ),
+          );
+        },
         child: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Column(
@@ -402,26 +415,6 @@ class _TicketsPageState extends State<TicketsPage> {
     );
   }
 
-  void _showTicketDetails(Map<String, dynamic> ticket, bool isDark) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: isDark ? AppColors.darkSurface0 : Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) {
-        return _TicketDetailsSheet(
-          ticket: ticket,
-          isDark: isDark,
-          api: _api,
-          onStatusChanged: () {
-            _fetchTickets();
-          },
-        );
-      },
-    );
-  }
 }
 
 // ─── TICKET DETAILS & COMMENTS SUB-WIDGET ──────────────────────────────────

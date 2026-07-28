@@ -1,6 +1,6 @@
 import 'dart:math';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart' show MaterialPageRoute, Navigator;
+import 'package:flutter/material.dart' show MaterialPageRoute;
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -213,6 +213,23 @@ class ApiService {
       data: {
         'workEmail': email,
         'password': password,
+        'platform': platform,
+      },
+      options: Options(
+        headers: {
+          'x-device-uuid': deviceUuid,
+        },
+      ),
+    );
+  }
+
+  Future<Response> googleLogin(String idToken) async {
+    final deviceUuid = await getDeviceUuid();
+    final platform = kIsWeb ? 'web' : 'mobile';
+    return await dio.post(
+      ApiConfig.googleLogin,
+      data: {
+        'idToken': idToken,
         'platform': platform,
       },
       options: Options(

@@ -40,100 +40,65 @@ class AuthProvider extends ChangeNotifier {
 
     try {
       final token = await _apiService.getAccessToken();
-      if (token == null) {
+      if (token == null || token.isEmpty) {
         _isAuthenticated = false;
         _isLoading = false;
         notifyListeners();
         return;
       }
 
-      // Check if access token is expired
-      bool isExpired = false;
+      // Verify token directly against getMe endpoint
       try {
-        isExpired = JwtDecoder.isExpired(token);
-      } catch (_) {
-        isExpired = true;
-      }
+        final meResponse = await _apiService.getMe();
+        if (meResponse.statusCode == 200 || meResponse.statusCode == 304) {
+          if (meResponse.statusCode == 200 && meResponse.data != null && meResponse.data['user'] != null) {
+            final userMap = Map<String, dynamic>.from(meResponse.data['user']);
+            _user = UserModel.fromJson(userMap);
+          } else {
+            final decodedToken = JwtDecoder.decode(token);
+            _user = UserModel.fromJson(decodedToken);
+          }
+          _isAuthenticated = true;
 
-      if (isExpired) {
-        // Attempt refresh
-        final refreshed = await _apiService.refreshAuthTokens();
-        if (!refreshed) {
+          await fetchUserCapabilities();
+
+          final sessionId = await _apiService.getSessionId() ?? '';
+          _initializeServices(_user!.id, sessionId);
+        } else {
+          await _apiService.clearAuthData();
           _isAuthenticated = false;
           _user = null;
-          _isLoading = false;
-          notifyListeners();
-          return;
+          _capabilities.clear();
         }
-      }
+      } catch (e) {
+        bool isAuthError = false;
+        if (e is DioException) {
+          final statusCode = e.response?.statusCode;
+          if (statusCode == 401 || statusCode == 403) {
+            isAuthError = true;
+          }
+        }
 
-      // Read current token (might be new after refresh)
-      final activeToken = await _apiService.getAccessToken();
-      if (activeToken != null) {
-        try {
-          final meResponse = await _apiService.getMe();
-          if (meResponse.statusCode == 200 || meResponse.statusCode == 304) {
-            if (meResponse.statusCode == 200 && meResponse.data != null) {
-              final userMap = Map<String, dynamic>.from(meResponse.data['user']);
-              _user = UserModel.fromJson(userMap);
-            } else {
-              // 304 Not Modified: decode valid stored activeToken to populate user info
-              final decodedToken = JwtDecoder.decode(activeToken);
-              _user = UserModel.fromJson(decodedToken);
-            }
+        if (isAuthError) {
+          await _apiService.clearAuthData();
+          _isAuthenticated = false;
+          _user = null;
+          _capabilities.clear();
+        } else {
+          // Offline / Server down fallback: keep user authenticated using stored JWT token
+          try {
+            final decodedToken = JwtDecoder.decode(token);
+            _user = UserModel.fromJson(decodedToken);
             _isAuthenticated = true;
-
-            // Fetch capabilities context
-            await fetchUserCapabilities();
-
-            // Initialize background socket and push integrations
             final sessionId = await _apiService.getSessionId() ?? '';
             _initializeServices(_user!.id, sessionId);
-          } else {
+          } catch (_) {
             await _apiService.clearAuthData();
             _isAuthenticated = false;
             _user = null;
             _capabilities.clear();
           }
-        } catch (e, stackTrace) {
-          debugPrint("getMe API request or JSON parsing failed: $e\n$stackTrace");
-          // If the server explicitly responded with an Auth failure, reject it.
-          // Otherwise (e.g. server is down / network issue), fallback to local JWT decode.
-          bool isAuthError = false;
-          if (e is DioException) {
-            final statusCode = e.response?.statusCode;
-            if (statusCode == 401 || statusCode == 403 || statusCode == 404) {
-              isAuthError = true;
-            }
-          }
-
-          if (isAuthError) {
-            await _apiService.clearAuthData();
-            _isAuthenticated = false;
-            _user = null;
-          } else {
-            try {
-              final decodedToken = JwtDecoder.decode(activeToken);
-              _user = UserModel.fromJson(decodedToken);
-              _isAuthenticated = true;
-              
-              // Fetch capabilities context
-              await fetchUserCapabilities();
-
-              final sessionId = await _apiService.getSessionId() ?? '';
-              _initializeServices(_user!.id, sessionId);
-            } catch (err, localStack) {
-              debugPrint("Fallback local JWT decode/parsing failed: $err\n$localStack");
-              await _apiService.clearAuthData();
-              _isAuthenticated = false;
-              _user = null;
-              _capabilities.clear();
-            }
-          }
         }
-      } else {
-        _isAuthenticated = false;
-        _user = null;
       }
     } catch (e) {
       _isAuthenticated = false;
@@ -185,6 +150,50 @@ class AuthProvider extends ChangeNotifier {
         }
       }
       _errorMessage = "Login failed: Invalid server response";
+      return false;
+    } catch (e) {
+      _errorMessage = _parseError(e);
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  // --- Google Login Action ---
+  Future<bool> loginWithGoogle(String idToken) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final response = await _apiService.googleLogin(idToken);
+
+      if (response.statusCode == 200 && response.data != null) {
+        final data = response.data;
+        final accessToken = data['accessToken'];
+        final refreshToken = data['refreshToken'];
+        final sessionId = data['sessionId'];
+
+        if (accessToken != null && refreshToken != null) {
+          final decodedToken = JwtDecoder.decode(accessToken);
+          _user = UserModel.fromJson(decodedToken);
+
+          await _apiService.saveAuthData(
+            accessToken: accessToken,
+            refreshToken: refreshToken,
+            sessionId: sessionId ?? '',
+          );
+
+          _isAuthenticated = true;
+          _errorMessage = null;
+
+          await fetchUserCapabilities();
+          _initializeServices(_user!.id, sessionId ?? '');
+          return true;
+        }
+      }
+      _errorMessage = "Google login failed: Invalid server response";
       return false;
     } catch (e) {
       _errorMessage = _parseError(e);

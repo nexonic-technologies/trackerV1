@@ -158,6 +158,114 @@ io.on("connection", (socket) => {
     }
   });
 
+  // ─── 1-on-1 Direct Team Chat Sockets ─────────────────────────────────────────
+  socket.on("chat_send_message", async (data, ackCallback) => {
+    try {
+      const connection = activeConnections.get(socket.id);
+      const senderId = connection?.userId || data.senderId;
+      const { recipientId, message, type = 'text', attachments = [], replyTo } = data;
+
+      if (!senderId || !recipientId || senderId.toString() === recipientId.toString()) {
+        if (ackCallback) ackCallback({ error: "Invalid sender or recipient (cannot chat with yourself)" });
+        return;
+      }
+
+      const conversationId = [senderId.toString(), recipientId.toString()].sort().join('_');
+      const { default: models } = await import("./models/Collection.js");
+
+      // Save to MongoDB
+      const savedMessage = await models.teammessages.create({
+        conversationId,
+        sender: senderId,
+        recipient: recipientId,
+        message,
+        type,
+        attachments,
+        replyTo,
+        status: 'sent',
+        sentAt: new Date()
+      });
+
+      const populatedMsg = await models.teammessages
+        .findById(savedMessage._id)
+        .populate('sender', 'basicInfo.firstName basicInfo.lastName basicInfo.profileImage')
+        .populate('recipient', 'basicInfo.firstName basicInfo.lastName basicInfo.profileImage')
+        .lean();
+
+      // Broadcast real-time to recipient room
+      io.to(recipientId.toString()).emit("chat_message", populatedMsg);
+
+      // Trigger FCM notification if recipient is not connected
+      const isRecipientConnected = Array.from(activeConnections.values()).some(
+        c => c.userId?.toString() === recipientId.toString()
+      );
+
+      if (!isRecipientConnected) {
+        try {
+          const { default: NotificationDispatcher } = await import("./services/NotificationDispatcher.js");
+          await NotificationDispatcher.dispatch({
+            recipient: recipientId,
+            title: `New Message from ${populatedMsg.sender?.basicInfo?.firstName || 'Colleague'}`,
+            body: message.length > 80 ? `${message.substring(0, 80)}...` : message,
+            type: 'team_chat',
+            targetId: conversationId,
+          });
+        } catch (notifErr) {
+          console.warn("[ChatSocket] Push notification dispatch skipped:", notifErr.message);
+        }
+      }
+
+      if (ackCallback) ackCallback({ success: true, message: populatedMsg });
+    } catch (err) {
+      console.error("[ChatSocket] Error sending direct chat message:", err);
+      if (ackCallback) ackCallback({ error: "Failed to process chat message" });
+    }
+  });
+
+  socket.on("chat_typing", ({ conversationId, recipientId, isTyping }) => {
+    const connection = activeConnections.get(socket.id);
+    if (!connection?.userId || !recipientId) return;
+    io.to(recipientId.toString()).emit("chat_typing", {
+      conversationId,
+      senderId: connection.userId,
+      isTyping
+    });
+  });
+
+  socket.on("chat_mark_read", async ({ conversationId, messageIds }, ackCallback) => {
+    try {
+      const connection = activeConnections.get(socket.id);
+      if (!connection?.userId) return;
+
+      const { default: models } = await import("./models/Collection.js");
+      const readAt = new Date();
+
+      await models.teammessages.updateMany(
+        {
+          _id: { $in: messageIds },
+          recipient: connection.userId
+        },
+        {
+          $set: { status: 'read', readAt }
+        }
+      );
+
+      // Notify sender that messages were read
+      const sampleMsg = await models.teammessages.findOne({ _id: { $in: messageIds } }).lean();
+      if (sampleMsg?.sender) {
+        io.to(sampleMsg.sender.toString()).emit("chat_read_receipt", {
+          conversationId,
+          messageIds,
+          readAt
+        });
+      }
+
+      if (ackCallback) ackCallback({ success: true });
+    } catch (err) {
+      console.error("[ChatSocket] Error marking messages read:", err);
+    }
+  });
+
   socket.on('activity', () => {
     const connection = activeConnections.get(socket.id);
     if (connection) connection.lastActivity = Date.now();

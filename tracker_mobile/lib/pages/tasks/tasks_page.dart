@@ -122,15 +122,10 @@ class _TasksPageState extends State<TasksPage> {
   }
 
   void _showCreateTaskModal(bool isDark) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: isDark ? AppColors.darkSurface0 : Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) {
-        return _CreateTaskSheet(
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => _CreateTaskSheet(
           isDark: isDark,
           clients: _clients,
           projectTypes: _projectTypes,
@@ -139,8 +134,8 @@ class _TasksPageState extends State<TasksPage> {
           onTaskCreated: () {
             _fetchTasks();
           },
-        );
-      },
+        ),
+      ),
     );
   }
 
@@ -730,21 +725,60 @@ class _TasksPageState extends State<TasksPage> {
                       ),
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: statusColor.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      status,
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        color: statusColor,
+                  PopupMenuButton<String>(
+                    padding: EdgeInsets.zero,
+                    tooltip: 'Change Status',
+                    onSelected: (newStatus) {
+                      final taskId = task['_id']?.toString();
+                      if (taskId != null) {
+                        _updateTaskStatus(taskId, newStatus);
+                      }
+                    },
+                    itemBuilder: (context) =>
+                        [
+                              'Backlogs',
+                              'To Do',
+                              'In Progress',
+                              'In Review',
+                              'Completed',
+                            ]
+                            .map(
+                              (st) => PopupMenuItem(
+                                value: st,
+                                child: Text(
+                                  st,
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                              ),
+                            )
+                            .toList(),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: statusColor.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            status,
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: statusColor,
+                            ),
+                          ),
+                          const SizedBox(width: 2),
+                          Icon(
+                            Icons.arrow_drop_down,
+                            size: 14,
+                            color: statusColor,
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -805,23 +839,18 @@ class _TasksPageState extends State<TasksPage> {
   }
 
   void _showTaskDetails(Map<String, dynamic> task, bool isDark) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: isDark ? AppColors.darkSurface0 : Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) {
-        return _TaskDetailsSheet(
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => _TaskDetailsSheet(
           task: task,
           isDark: isDark,
           api: _api,
           onTaskUpdated: () {
             _fetchTasks();
           },
-        );
-      },
+        ),
+      ),
     );
   }
 }
@@ -862,30 +891,16 @@ class _CreateTaskSheetState extends State<_CreateTaskSheet> {
   @override
   Widget build(BuildContext context) {
     final isDark = widget.isDark;
-    return Padding(
-      padding: EdgeInsets.only(
-        top: 20,
-        left: 20,
-        right: 20,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 30,
-      ),
-      child: SingleChildScrollView(
+    return Scaffold(
+      backgroundColor: isDark ? AppColors.darkCanvas : AppColors.canvas,
+      appBar: AppBar(title: const Text('Create New Task'), elevation: 0),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
         child: Form(
           key: _formKey,
           child: Column(
-            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Create New Task',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: isDark ? AppColors.darkInk : AppColors.ink,
-                ),
-              ),
-              const SizedBox(height: 16),
-
               // Title
               TextFormField(
                 controller: _titleController,
@@ -1112,8 +1127,21 @@ class _TaskDetailsSheetState extends State<_TaskDetailsSheet> {
     _following = followersList.contains(userId);
     _attachments = List<String>.from(widget.task['attachments'] ?? []);
 
-    _fetchCommentsThread();
+    _loadCacheAndFetchComments();
     _fetchMilestones();
+  }
+
+  Future<void> _loadCacheAndFetchComments() async {
+    final taskId = widget.task['_id']?.toString() ?? '';
+    if (taskId.isNotEmpty) {
+      final cached = await LocalCache().get('cached_comments_task_$taskId');
+      if (cached is Map && mounted) {
+        setState(() {
+          _commentsThreadDoc = Map<String, dynamic>.from(cached);
+        });
+      }
+    }
+    _fetchCommentsThread(isSilent: _commentsThreadDoc != null);
   }
 
   Future<void> _fetchMilestones() async {
@@ -1128,7 +1156,6 @@ class _TaskDetailsSheetState extends State<_TaskDetailsSheet> {
       if (res.statusCode == 200 && res.data != null) {
         setState(() {
           _milestones = List<Map<String, dynamic>>.from(res.data['data'] ?? []);
-          // Auto select if assigned
           if (widget.task['milestoneId'] != null) {
             _selectedMilestone = _milestones.firstWhere(
               (m) => m['_id'] == widget.task['milestoneId'],
@@ -1145,8 +1172,8 @@ class _TaskDetailsSheetState extends State<_TaskDetailsSheet> {
     }
   }
 
-  Future<void> _fetchCommentsThread() async {
-    setState(() => _loadingComments = true);
+  Future<void> _fetchCommentsThread({bool isSilent = false}) async {
+    if (!isSilent) setState(() => _loadingComments = true);
     try {
       final query = {
         'filter': {'taskId': widget.task['_id']},
@@ -1155,16 +1182,21 @@ class _TaskDetailsSheetState extends State<_TaskDetailsSheet> {
       final res = await widget.api.readModel('commentsthreads', query: query);
       if (res.statusCode == 200 && res.data != null) {
         final List<dynamic> data = res.data['data'] ?? [];
-        if (data.isNotEmpty) {
+        if (data.isNotEmpty && mounted) {
+          final thread = Map<String, dynamic>.from(data.first);
           setState(() {
-            _commentsThreadDoc = Map<String, dynamic>.from(data.first);
+            _commentsThreadDoc = thread;
           });
+          final taskId = widget.task['_id']?.toString() ?? '';
+          if (taskId.isNotEmpty) {
+            LocalCache().set('cached_comments_task_$taskId', thread);
+          }
         }
       }
     } catch (e) {
       debugPrint("Error fetching task comments thread: $e");
     } finally {
-      setState(() => _loadingComments = false);
+      if (mounted) setState(() => _loadingComments = false);
     }
   }
 
@@ -1340,127 +1372,170 @@ class _TaskDetailsSheetState extends State<_TaskDetailsSheet> {
 
     final userId = context.read<AuthProvider>().user?.id;
 
-    return Padding(
-      padding: EdgeInsets.only(
-        top: 20,
-        left: 20,
-        right: 20,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 30,
-      ),
-      child: Container(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.85,
-        ),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header title with actions
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: _editingTask
-                        ? TextFormField(
-                            controller: _titleController,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: isDark ? AppColors.darkInk : AppColors.ink,
-                            ),
-                            decoration: const InputDecoration(
-                              isDense: true,
-                              labelText: 'Task Title',
-                            ),
-                          )
-                        : Text(
-                            task['title'] ?? 'Task details',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: isDark ? AppColors.darkInk : AppColors.ink,
-                            ),
+    return Scaffold(
+      backgroundColor: isDark ? AppColors.darkCanvas : AppColors.canvas,
+      appBar: AppBar(title: const Text('Task Details'), elevation: 0),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header title with actions
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: _editingTask
+                      ? TextFormField(
+                          controller: _titleController,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: isDark ? AppColors.darkInk : AppColors.ink,
                           ),
-                  ),
+                          decoration: const InputDecoration(
+                            isDense: true,
+                            labelText: 'Task Title',
+                          ),
+                        )
+                      : Text(
+                          task['title'] ?? 'Task details',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: isDark ? AppColors.darkInk : AppColors.ink,
+                          ),
+                        ),
+                ),
 
-                  // Actions Group
-                  Row(
-                    children: [
-                      IconButton(
-                        icon: Icon(
-                          _following
-                              ? Icons.star_rounded
-                              : Icons.star_outline_rounded,
-                          color: _following
-                              ? Colors.amber
-                              : (isDark
-                                    ? AppColors.darkInkSubtle
-                                    : AppColors.inkSubtle),
-                        ),
-                        onPressed: _toggleFollow,
+                // Actions Group
+                Row(
+                  children: [
+                    IconButton(
+                      icon: Icon(
+                        _following
+                            ? Icons.star_rounded
+                            : Icons.star_outline_rounded,
+                        color: _following
+                            ? Colors.amber
+                            : (isDark
+                                  ? AppColors.darkInkSubtle
+                                  : AppColors.inkSubtle),
                       ),
-                      IconButton(
-                        icon: Icon(
-                          _editingTask
-                              ? Icons.check_circle_outline_rounded
-                              : Icons.edit_rounded,
-                          color: isDark ? AppColors.darkInk : AppColors.ink,
+                      onPressed: _toggleFollow,
+                    ),
+                    IconButton(
+                      icon: Icon(
+                        _editingTask
+                            ? Icons.check_circle_outline_rounded
+                            : Icons.edit_rounded,
+                        color: isDark ? AppColors.darkInk : AppColors.ink,
+                      ),
+                      onPressed: () {
+                        if (_editingTask) {
+                          _saveTaskDetails();
+                        } else {
+                          setState(() => _editingTask = true);
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+
+            // Redirect Link to tickets if linked
+            if (task['linkedTicketId'] != null) ...[
+              InkWell(
+                onTap: () {
+                  Navigator.of(context).pop();
+                  context.read<NavigationProvider>().navigateTo(
+                    NavPage.tickets,
+                  );
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.blue.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.link_rounded, size: 14, color: Colors.blue),
+                      SizedBox(width: 6),
+                      Text(
+                        'Linked Ticket (Click to view tickets)',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.blue,
                         ),
-                        onPressed: () {
-                          if (_editingTask) {
-                            _saveTaskDetails();
-                          } else {
-                            setState(() => _editingTask = true);
-                          }
-                        },
                       ),
                     ],
                   ),
-                ],
+                ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
+            ],
 
-              // Redirect Link to tickets if linked
-              if (task['linkedTicketId'] != null) ...[
-                InkWell(
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    context.read<NavigationProvider>().navigateTo(
-                      NavPage.tickets,
-                    );
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
+            // Description / User Story
+            Text(
+              'Description / User Story',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                color: isDark ? AppColors.darkInkSubtle : AppColors.inkSubtle,
+              ),
+            ),
+            const SizedBox(height: 4),
+            _editingTask
+                ? TextFormField(
+                    controller: _descController,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: isDark ? AppColors.darkInk : AppColors.ink,
                     ),
-                    decoration: BoxDecoration(
-                      color: Colors.blue.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.link_rounded, size: 14, color: Colors.blue),
-                        SizedBox(width: 6),
-                        Text(
-                          'Linked Ticket (Click to view tickets)',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.blue,
-                          ),
-                        ),
-                      ],
+                    maxLines: 3,
+                    decoration: const InputDecoration(isDense: true),
+                  )
+                : Text(
+                    task['userStory'] ?? 'No description provided.',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: isDark ? AppColors.darkInk : AppColors.ink,
                     ),
                   ),
-                ),
-                const SizedBox(height: 12),
-              ],
+            const SizedBox(height: 16),
 
-              // Description / User Story
+            // Milestone Selector
+            if (_editingTask) ...[
+              DropdownButtonFormField<Map<String, dynamic>>(
+                decoration: const InputDecoration(
+                  labelText: 'Milestone',
+                  isDense: true,
+                ),
+                initialValue: _selectedMilestone,
+                dropdownColor: isDark ? AppColors.darkSurface1 : Colors.white,
+                style: TextStyle(
+                  color: isDark ? AppColors.darkInk : AppColors.ink,
+                ),
+                items: _milestones.map((m) {
+                  return DropdownMenuItem<Map<String, dynamic>>(
+                    value: m,
+                    child: Text(m['name'] ?? 'Unknown Milestone'),
+                  );
+                }).toList(),
+                onChanged: (val) => setState(() => _selectedMilestone = val),
+              ),
+              const SizedBox(height: 12),
+            ] else if (task['milestoneId'] != null) ...[
               Text(
-                'Description / User Story',
+                'Milestone',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
@@ -1468,49 +1543,59 @@ class _TaskDetailsSheetState extends State<_TaskDetailsSheet> {
                 ),
               ),
               const SizedBox(height: 4),
-              _editingTask
-                  ? TextFormField(
-                      controller: _descController,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: isDark ? AppColors.darkInk : AppColors.ink,
-                      ),
-                      maxLines: 3,
-                      decoration: const InputDecoration(isDense: true),
-                    )
-                  : Text(
-                      task['userStory'] ?? 'No description provided.',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: isDark ? AppColors.darkInk : AppColors.ink,
-                      ),
-                    ),
+              Text(
+                _selectedMilestone?['name'] ?? 'Assigned Milestone',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: isDark ? AppColors.darkInk : AppColors.ink,
+                ),
+              ),
               const SizedBox(height: 16),
+            ],
 
-              // Milestone Selector
-              if (_editingTask) ...[
-                DropdownButtonFormField<Map<String, dynamic>>(
-                  decoration: const InputDecoration(
-                    labelText: 'Milestone',
-                    isDense: true,
-                  ),
-                  initialValue: _selectedMilestone,
-                  dropdownColor: isDark ? AppColors.darkSurface1 : Colors.white,
-                  style: TextStyle(
-                    color: isDark ? AppColors.darkInk : AppColors.ink,
-                  ),
-                  items: _milestones.map((m) {
-                    return DropdownMenuItem<Map<String, dynamic>>(
-                      value: m,
-                      child: Text(m['name'] ?? 'Unknown Milestone'),
+            // Delivery Maturity Stage Dropdown
+            Text(
+              'Delivery Stage',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                color: isDark ? AppColors.darkInkSubtle : AppColors.inkSubtle,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children:
+                  [
+                    'Development',
+                    'QAT',
+                    'Review',
+                    'Deployment',
+                    'Delivery',
+                  ].map((stage) {
+                    final isCurrent = task['deliveryStage'] == stage;
+                    return ChoiceChip(
+                      label: Text(stage, style: const TextStyle(fontSize: 11)),
+                      selected: isCurrent,
+                      selectedColor: AppColors.projectAccent,
+                      onSelected: (selected) {
+                        if (selected) {
+                          _updateDeliveryStage(stage);
+                        }
+                      },
                     );
                   }).toList(),
-                  onChanged: (val) => setState(() => _selectedMilestone = val),
-                ),
-                const SizedBox(height: 12),
-              ] else if (task['milestoneId'] != null) ...[
+            ),
+            const SizedBox(height: 20),
+
+            // Attachments
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
                 Text(
-                  'Milestone',
+                  'Attachments',
                   style: TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
@@ -1519,299 +1604,225 @@ class _TaskDetailsSheetState extends State<_TaskDetailsSheet> {
                         : AppColors.inkSubtle,
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  _selectedMilestone?['name'] ?? 'Assigned Milestone',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: isDark ? AppColors.darkInk : AppColors.ink,
-                  ),
+                IconButton(
+                  icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
+                  onPressed: _addAttachment,
                 ),
-                const SizedBox(height: 16),
               ],
-
-              // Delivery Maturity Stage Dropdown
-              Text(
-                'Delivery Stage',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  color: isDark ? AppColors.darkInkSubtle : AppColors.inkSubtle,
-                ),
-              ),
-              const SizedBox(height: 6),
+            ),
+            if (_attachments.isNotEmpty)
               Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children:
-                    [
-                      'Development',
-                      'QAT',
-                      'Review',
-                      'Deployment',
-                      'Delivery',
-                    ].map((stage) {
-                      final isCurrent = task['deliveryStage'] == stage;
-                      return ChoiceChip(
-                        label: Text(
-                          stage,
-                          style: const TextStyle(fontSize: 11),
+                spacing: 8,
+                children: _attachments.map((a) {
+                  return InputChip(
+                    label: Text(a, style: const TextStyle(fontSize: 10)),
+                    onPressed: () {
+                      final url = a.startsWith('http')
+                          ? a
+                          : '${ApiConfig.baseUrl}/files/serve/$a';
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              FileViewerPage(fileUrl: url, fileName: a),
                         ),
-                        selected: isCurrent,
-                        selectedColor: AppColors.projectAccent,
-                        onSelected: (selected) {
-                          if (selected) {
-                            _updateDeliveryStage(stage);
-                          }
-                        },
                       );
-                    }).toList(),
+                    },
+                    onDeleted: () {
+                      setState(() {
+                        _attachments.remove(a);
+                      });
+                      _saveTaskDetails();
+                    },
+                  );
+                }).toList(),
+              )
+            else
+              const Text(
+                'No files attached.',
+                style: TextStyle(fontSize: 11, color: Colors.grey),
               ),
-              const SizedBox(height: 20),
+            const SizedBox(height: 20),
 
-              // Attachments
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Attachments',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: isDark
-                          ? AppColors.darkInkSubtle
-                          : AppColors.inkSubtle,
+            // Comments List
+            Text(
+              'Comments Thread',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: isDark ? AppColors.darkInkSubtle : AppColors.inkSubtle,
+              ),
+            ),
+            const SizedBox(height: 8),
+
+            _loadingComments
+                ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
+                : comments.isEmpty
+                ? const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12.0),
+                    child: Text(
+                      'No comments yet.',
+                      style: TextStyle(fontSize: 12, color: Colors.grey),
                     ),
-                  ),
-                  IconButton(
-                    icon: const Icon(
-                      Icons.add_circle_outline_rounded,
-                      size: 18,
-                    ),
-                    onPressed: _addAttachment,
-                  ),
-                ],
-              ),
-              if (_attachments.isNotEmpty)
-                Wrap(
-                  spacing: 8,
-                  children: _attachments.map((a) {
-                    return InputChip(
-                      label: Text(a, style: const TextStyle(fontSize: 10)),
-                      onPressed: () {
-                        final url = a.startsWith('http')
-                            ? a
-                            : '${ApiConfig.baseUrl}/files/serve/$a';
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                FileViewerPage(fileUrl: url, fileName: a),
-                          ),
-                        );
-                      },
-                      onDeleted: () {
-                        setState(() {
-                          _attachments.remove(a);
-                        });
-                        _saveTaskDetails();
-                      },
-                    );
-                  }).toList(),
-                )
-              else
-                const Text(
-                  'No files attached.',
-                  style: TextStyle(fontSize: 11, color: Colors.grey),
-                ),
-              const SizedBox(height: 20),
+                  )
+                : ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: comments.length,
+                    itemBuilder: (context, idx) {
+                      final c = comments[idx];
+                      final msg = c['message'] ?? '';
+                      final cBy = c['commentedBy'];
+                      final isMe = cBy == userId;
 
-              // Comments List
-              Text(
-                'Comments Thread',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: isDark ? AppColors.darkInkSubtle : AppColors.inkSubtle,
-                ),
-              ),
-              const SizedBox(height: 8),
+                      // 5 minutes time limit check for edit capabilities
+                      DateTime? cDate;
+                      if (c['createdAt'] != null) {
+                        cDate = DateTime.tryParse(c['createdAt']);
+                      }
+                      final isEditable =
+                          isMe &&
+                          cDate != null &&
+                          DateTime.now().difference(cDate.toLocal()).inMinutes <
+                              5;
 
-              _loadingComments
-                  ? const Center(
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : comments.isEmpty
-                  ? const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 12.0),
-                      child: Text(
-                        'No comments yet.',
-                        style: TextStyle(fontSize: 12, color: Colors.grey),
-                      ),
-                    )
-                  : ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: comments.length,
-                      itemBuilder: (context, idx) {
-                        final c = comments[idx];
-                        final msg = c['message'] ?? '';
-                        final cBy = c['commentedBy'];
-                        final isMe = cBy == userId;
-
-                        // 5 minutes time limit check for edit capabilities
-                        DateTime? cDate;
-                        if (c['createdAt'] != null) {
-                          cDate = DateTime.tryParse(c['createdAt']);
-                        }
-                        final isEditable =
-                            isMe &&
-                            cDate != null &&
-                            DateTime.now()
-                                    .difference(cDate.toLocal())
-                                    .inMinutes <
-                                5;
-
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 8.0),
-                          child: Column(
-                            crossAxisAlignment: isMe
-                                ? CrossAxisAlignment.end
-                                : CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 8,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: isMe
-                                      ? AppColors.projectAccent.withValues(
-                                          alpha: 0.1,
-                                        )
-                                      : (isDark
-                                            ? AppColors.darkSurface1
-                                            : Colors.grey[100]),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: _editingCommentId == c['_id']
-                                    ? Row(
-                                        children: [
-                                          Expanded(
-                                            child: TextField(
-                                              controller:
-                                                  _editCommentController,
-                                              style: const TextStyle(
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                          ),
-                                          IconButton(
-                                            icon: const Icon(
-                                              Icons.check,
-                                              size: 16,
-                                            ),
-                                            onPressed: () => _updateComment(
-                                              c['_id'],
-                                              _editCommentController.text,
-                                            ),
-                                          ),
-                                        ],
-                                      )
-                                    : Text(
-                                        msg,
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: isDark
-                                              ? AppColors.darkInk
-                                              : AppColors.ink,
-                                        ),
-                                      ),
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 8.0),
+                        child: Column(
+                          crossAxisAlignment: isMe
+                              ? CrossAxisAlignment.end
+                              : CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 8,
                               ),
-                              if (isEditable && _editingCommentId != c['_id'])
-                                TextButton(
-                                  style: TextButton.styleFrom(
-                                    padding: EdgeInsets.zero,
-                                    minimumSize: const Size(40, 20),
-                                    tapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
-                                  ),
-                                  onPressed: () {
-                                    setState(() {
-                                      _editingCommentId = c['_id'];
-                                      _editCommentController.text = msg;
-                                    });
-                                  },
-                                  child: const Text(
-                                    'Edit (5m limit)',
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      color: Colors.blue,
+                              decoration: BoxDecoration(
+                                color: isMe
+                                    ? AppColors.projectAccent.withValues(
+                                        alpha: 0.1,
+                                      )
+                                    : (isDark
+                                          ? AppColors.darkSurface1
+                                          : Colors.grey[100]),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: _editingCommentId == c['_id']
+                                  ? Row(
+                                      children: [
+                                        Expanded(
+                                          child: TextField(
+                                            controller: _editCommentController,
+                                            style: const TextStyle(
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        ),
+                                        IconButton(
+                                          icon: const Icon(
+                                            Icons.check,
+                                            size: 16,
+                                          ),
+                                          onPressed: () => _updateComment(
+                                            c['_id'],
+                                            _editCommentController.text,
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                  : Text(
+                                      msg,
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: isDark
+                                            ? AppColors.darkInk
+                                            : AppColors.ink,
+                                      ),
                                     ),
+                            ),
+                            if (isEditable && _editingCommentId != c['_id'])
+                              TextButton(
+                                style: TextButton.styleFrom(
+                                  padding: EdgeInsets.zero,
+                                  minimumSize: const Size(40, 20),
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
+                                onPressed: () {
+                                  setState(() {
+                                    _editingCommentId = c['_id'];
+                                    _editCommentController.text = msg;
+                                  });
+                                },
+                                child: const Text(
+                                  'Edit (5m limit)',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: Colors.blue,
                                   ),
                                 ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-              const SizedBox(height: 12),
+                              ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+            const SizedBox(height: 12),
 
-              // Post Comment Box
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: _commentController,
-                      decoration: InputDecoration(
-                        hintText: 'Type a reply...',
-                        hintStyle: TextStyle(
-                          color: isDark
-                              ? AppColors.darkInkSubtle
-                              : AppColors.inkSubtle,
-                          fontSize: 13,
-                        ),
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 10,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(
-                            color: isDark
-                                ? AppColors.darkBorder
-                                : AppColors.border,
-                          ),
-                        ),
-                      ),
-                      style: TextStyle(
-                        color: isDark ? AppColors.darkInk : AppColors.ink,
+            // Post Comment Box
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _commentController,
+                    decoration: InputDecoration(
+                      hintText: 'Type a reply...',
+                      hintStyle: TextStyle(
+                        color: isDark
+                            ? AppColors.darkInkSubtle
+                            : AppColors.inkSubtle,
                         fontSize: 13,
                       ),
+                      isDense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 10,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide(
+                          color: isDark
+                              ? AppColors.darkBorder
+                              : AppColors.border,
+                        ),
+                      ),
+                    ),
+                    style: TextStyle(
+                      color: isDark ? AppColors.darkInk : AppColors.ink,
+                      fontSize: 13,
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  _submittingComment
-                      ? const SizedBox(
-                          width: 36,
-                          height: 36,
-                          child: Padding(
-                            padding: EdgeInsets.all(8.0),
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          ),
-                        )
-                      : IconButton(
-                          onPressed: () => _postComment(),
-                          icon: const Icon(
-                            Icons.send_rounded,
-                            color: AppColors.projectAccent,
-                          ),
+                ),
+                const SizedBox(width: 8),
+                _submittingComment
+                    ? const SizedBox(
+                        width: 36,
+                        height: 36,
+                        child: Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: CircularProgressIndicator(strokeWidth: 2),
                         ),
-                ],
-              ),
-            ],
-          ),
+                      )
+                    : IconButton(
+                        onPressed: () => _postComment(),
+                        icon: const Icon(
+                          Icons.send_rounded,
+                          color: AppColors.projectAccent,
+                        ),
+                      ),
+              ],
+            ),
+          ],
         ),
       ),
     );

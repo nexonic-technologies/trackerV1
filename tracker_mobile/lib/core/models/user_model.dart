@@ -29,37 +29,79 @@ class UserModel {
     if (val == null) return null;
     if (val is String) return val;
     if (val is Map) {
-      final nameOrId = val['name'] ?? val['id'] ?? val['_id'];
-      if (nameOrId != null) return nameOrId.toString();
+      final nameOrTitle = val['name'] ??
+          val['departmentName'] ??
+          val['roleName'] ??
+          val['title'] ??
+          val['label'] ??
+          val['id'] ??
+          val['_id'];
+      if (nameOrTitle != null) return nameOrTitle.toString();
     }
     return val.toString();
   }
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
-    // Check nested basicInfo object (employees schema structure)
-    String? imgUrl = _safeString(json['profileImage']);
-    if (imgUrl == null && json['basicInfo'] is Map) {
-      imgUrl = _safeString(json['basicInfo']['profileImage']);
+    Map<String, dynamic> bInfo = {};
+    if (json['basicInfo'] is Map) {
+      bInfo = Map<String, dynamic>.from(json['basicInfo']);
     }
 
+    Map<String, dynamic> pInfo = {};
+    if (json['professionalInfo'] is Map) {
+      pInfo = Map<String, dynamic>.from(json['professionalInfo']);
+    }
+
+    Map<String, dynamic> aInfo = {};
+    if (json['authInfo'] is Map) {
+      aInfo = Map<String, dynamic>.from(json['authInfo']);
+    }
+
+    // 1. Work Email (Resolved primarily from authInfo.workEmail)
+    String? resolvedEmail = _safeString(aInfo['workEmail']) ??
+        _safeString(json['workEmail']) ??
+        _safeString(bInfo['workEmail']) ??
+        _safeString(bInfo['email']) ??
+        _safeString(json['email']);
+
+    // 2. Department (Resolved from professionalInfo.department or top-level department)
+    String? resolvedDept = _safeString(pInfo['department']) ??
+        _safeString(json['department']) ??
+        _safeString(bInfo['department']);
+
+    // 3. Role (Resolved from professionalInfo.role, userType, or top-level role)
+    String? resolvedRole = _safeString(pInfo['role']) ??
+        _safeString(json['role']) ??
+        _safeString(json['userType']) ??
+        _safeString(bInfo['role']);
+
+    // 4. Designation (Resolved from professionalInfo.designation or top-level designation)
+    String? resolvedDesignation = _safeString(pInfo['designation']) ??
+        _safeString(json['designation']) ??
+        _safeString(bInfo['designation']);
+
+    // 5. Name (Resolved from basicInfo.firstName + lastName or top-level name)
+    String resolvedName = _safeString(json['name']) ?? '';
+    if (resolvedName.isEmpty && (bInfo['firstName'] != null || bInfo['lastName'] != null)) {
+      resolvedName = '${bInfo['firstName'] ?? ''} ${bInfo['lastName'] ?? ''}'.trim();
+    }
+
+    // 6. Profile Image
+    String? imgUrl = _safeString(json['profileImage']) ?? _safeString(bInfo['profileImage']);
+
     return UserModel(
-  id: _safeString(json['id'] ?? json['_id']) ?? '',
-  name: _safeString(json['name']) ?? '',
-  role: _safeString(json['role']),
-  department: _safeString(json['department']),
-  designation: _safeString(json['designation']),
-  managerId: _safeString(json['managerId'] ?? json['reportingManager']),
-  profileImage: imgUrl,
-  platform: _safeString(json['platform']) ?? 'mobile',
-  userType: _safeString(json['userType']),
-  clientId: _safeString(json['clientId']),
-  workEmail: _safeString(
-    json['workEmail'] ??
-    json['email'] ??
-    (json['basicInfo'] is Map ? json['basicInfo']['workEmail'] : null) ??
-    (json['basicInfo'] is Map ? json['basicInfo']['email'] : null),
-  ),
-);
+      id: _safeString(json['id'] ?? json['_id']) ?? '',
+      name: resolvedName.isNotEmpty ? resolvedName : 'Employee',
+      role: resolvedRole,
+      department: resolvedDept,
+      designation: resolvedDesignation,
+      managerId: _safeString(pInfo['reportingManager'] ?? json['managerId']),
+      profileImage: imgUrl,
+      platform: _safeString(json['platform']) ?? 'mobile',
+      userType: _safeString(json['userType']),
+      clientId: _safeString(json['clientId']),
+      workEmail: resolvedEmail,
+    );
   }
 
   Map<String, dynamic> toJson() {

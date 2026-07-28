@@ -2,14 +2,31 @@ import 'package:flutter/material.dart';
 
 // ─── NavigationProvider ───────────────────────────────────────────────────────
 // Manages:
-//   1. The currently active page index (drawer navigation)
-//   2. The app ThemeMode (light / dark)
+//   1. 5-Tab Core Bottom Navigation (home, work, crm, inbox, profile)
+//   2. Active Sub-module Navigation within tabs
+//   3. The app ThemeMode (light / dark)
 
-enum NavPage { dashboard, attendance, activity, tasks, tickets, profile, payroll, feeds, teams }
+enum NavPage {
+  // 5 Main Navigation Tabs
+  home,
+  work,
+  crm,
+  inbox,
+  profile,
+
+  // Direct Sub-Module Routes
+  attendance,
+  activity,
+  tasks,
+  tickets,
+  payroll,
+  feeds,
+  teams,
+}
 
 class NavigationProvider extends ChangeNotifier {
   static final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
-  NavPage _currentPage = NavPage.dashboard;
+  NavPage _currentPage = NavPage.home;
   ThemeMode _themeMode = ThemeMode.light;
 
   NavPage get currentPage => _currentPage;
@@ -18,8 +35,16 @@ class NavigationProvider extends ChangeNotifier {
 
   String get pageTitle {
     switch (_currentPage) {
-      case NavPage.dashboard:
-        return 'Dashboard';
+      case NavPage.home:
+        return 'Home';
+      case NavPage.work:
+        return 'Work Hub';
+      case NavPage.crm:
+        return 'CRM & Field Ops';
+      case NavPage.inbox:
+        return 'Action Inbox';
+      case NavPage.profile:
+        return 'My Profile';
       case NavPage.attendance:
         return 'Attendance';
       case NavPage.activity:
@@ -28,8 +53,6 @@ class NavigationProvider extends ChangeNotifier {
         return 'Tasks';
       case NavPage.tickets:
         return 'Tickets';
-      case NavPage.profile:
-        return 'My Profile';
       case NavPage.payroll:
         return 'My Payslips';
       case NavPage.feeds:
@@ -50,3 +73,4 @@ class NavigationProvider extends ChangeNotifier {
     notifyListeners();
   }
 }
+

@@ -141,3 +141,27 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# IDE & OS configurations
+.idea/
+.vscode/
+*.swp
+*.DS_Store
+Thumbs.db
+
+# Flutter & Mobile Build Artifacts
+**/build/
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/.pub-cache/
+**/.pub/
+**/ephemeral/
+*.flutter-plugins*
+
+# Local environment secret files
+.env
+.env.local
+.env.*.local
+*.secret
+
