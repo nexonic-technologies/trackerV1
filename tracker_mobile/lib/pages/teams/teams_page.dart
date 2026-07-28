@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/api.dart';
+import '../../services/chat_service.dart';
 import '../../core/theme/app_theme.dart';
 
 class TeamsPage extends StatefulWidget {
@@ -20,9 +21,6 @@ class _TeamsPageState extends State<TeamsPage> {
   List<dynamic> _attendances = [];
   String _viewMode = 'grid'; // 'grid' or 'tree'
   String _selectedDept = 'all';
-
-  // Chat memory simulation { memberId: [ { sender, text, time } ] }
-  final Map<String, List<Map<String, String>>> _chats = {};
 
   @override
   void initState() {
@@ -523,6 +521,10 @@ class _TeamsPageState extends State<TeamsPage> {
     dynamic member,
     bool isDark,
   ) {
+    final currentUserId = context.read<AuthProvider>().user?.id;
+    final memberId = member['_id']?.toString() ?? member['id']?.toString();
+    final isMe = memberId != null && memberId == currentUserId;
+
     final name =
         '${member['basicInfo']?['firstName'] ?? ""} ${member['basicInfo']?['lastName'] ?? ""}'
             .trim();
@@ -541,7 +543,7 @@ class _TeamsPageState extends State<TeamsPage> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                name,
+                '$name ${isMe ? "(You)" : ""}',
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
@@ -574,16 +576,22 @@ class _TeamsPageState extends State<TeamsPage> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: ElevatedButton.icon(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        _openChatScreen(context, member, isDark);
-                      },
-                      icon: const Icon(Icons.chat_bubble_rounded),
-                      label: const Text('Direct Chat'),
+                      onPressed: isMe
+                          ? null
+                          : () {
+                              Navigator.pop(context);
+                              _openChatScreen(context, member, isDark);
+                            },
+                      icon: Icon(
+                        isMe ? Icons.person_rounded : Icons.chat_bubble_rounded,
+                      ),
+                      label: Text(isMe ? 'Your Profile' : 'Direct Chat'),
                       style: ElevatedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        backgroundColor: AppColors.hrAccent,
-                        foregroundColor: Colors.white,
+                        backgroundColor: isMe
+                            ? Colors.grey[300]
+                            : AppColors.hrAccent,
+                        foregroundColor: isMe ? Colors.grey[700] : Colors.white,
                       ),
                     ),
                   ),
@@ -662,224 +670,379 @@ class _TeamsPageState extends State<TeamsPage> {
 
   // Interactive direct chat simulator route page
   void _openChatScreen(BuildContext context, dynamic member, bool isDark) {
-    final name =
-        '${member['basicInfo']?['firstName'] ?? ""} ${member['basicInfo']?['lastName'] ?? ""}'
-            .trim();
-    final memberId = member['_id'] as String;
+    final currentUserId = context.read<AuthProvider>().user?.id;
+    final memberId = (member['_id'] ?? member['id'])?.toString();
+
+    if (memberId == null ||
+        currentUserId == null ||
+        memberId == currentUserId) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Cannot initiate chat with yourself.')),
+      );
+      return;
+    }
 
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => StatefulBuilder(
-          builder: (context, setState) {
-            final msgs = _chats[memberId] ?? [];
-            final controller = TextEditingController();
-
-            return Scaffold(
-              backgroundColor: isDark ? AppColors.darkCanvas : AppColors.canvas,
-              appBar: AppBar(
-                backgroundColor: isDark ? AppColors.darkSurface0 : Colors.white,
-                foregroundColor: isDark ? Colors.white : Colors.black,
-                elevation: 0.5,
-                title: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      name,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const Text(
-                      'Direct Message Loop',
-                      style: TextStyle(fontSize: 10, color: Colors.grey),
-                    ),
-                  ],
-                ),
-              ),
-              body: Column(
-                children: [
-                  Expanded(
-                    child: ListView.builder(
-                      padding: const EdgeInsets.all(16),
-                      itemCount: msgs.length,
-                      itemBuilder: (context, index) {
-                        final msg = msgs[index];
-                        final isMe = msg['sender'] == 'me';
-
-                        return Align(
-                          alignment: isMe
-                              ? Alignment.centerRight
-                              : Alignment.centerLeft,
-                          child: Container(
-                            margin: const EdgeInsets.only(bottom: 12),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 10,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isMe
-                                  ? AppColors.hrAccent
-                                  : (isDark
-                                        ? AppColors.darkSurface0
-                                        : Colors.white),
-                              border: isMe
-                                  ? null
-                                  : Border.all(
-                                      color: isDark
-                                          ? AppColors.darkBorder
-                                          : Colors.grey.shade200,
-                                    ),
-                              borderRadius: BorderRadius.only(
-                                topLeft: const Radius.circular(12),
-                                topRight: const Radius.circular(12),
-                                bottomLeft: isMe
-                                    ? const Radius.circular(12)
-                                    : Radius.zero,
-                                bottomRight: isMe
-                                    ? Radius.zero
-                                    : const Radius.circular(12),
-                              ),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: isMe
-                                  ? CrossAxisAlignment.end
-                                  : CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  msg['text']!,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: isMe
-                                        ? Colors.white
-                                        : (isDark
-                                              ? Colors.white
-                                              : Colors.black),
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  msg['time']!,
-                                  style: TextStyle(
-                                    fontSize: 8,
-                                    color: isMe ? Colors.white70 : Colors.grey,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-
-                  // Chat Input Bar
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isDark ? AppColors.darkSurface0 : Colors.white,
-                      border: Border(
-                        top: BorderSide(
-                          color: isDark
-                              ? AppColors.darkBorder
-                              : Colors.grey.shade200,
-                        ),
-                      ),
-                    ),
-                    child: SafeArea(
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: TextField(
-                              controller: controller,
-                              style: TextStyle(
-                                color: isDark ? Colors.white : Colors.black,
-                                fontSize: 13,
-                              ),
-                              decoration: InputDecoration(
-                                hintText: 'Type a message...',
-                                hintStyle: const TextStyle(
-                                  color: Colors.grey,
-                                  fontSize: 13,
-                                ),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(20),
-                                  borderSide: BorderSide.none,
-                                ),
-                                filled: true,
-                                fillColor: isDark
-                                    ? AppColors.darkSurface1
-                                    : Colors.grey.shade100,
-                                contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 8,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          IconButton(
-                            icon: Icon(
-                              Icons.send_rounded,
-                              color: AppColors.hrAccent,
-                            ),
-                            onPressed: () {
-                              final txt = controller.text.trim();
-                              if (txt.isEmpty) return;
-
-                              final now = DateTime.now();
-                              final timeStr =
-                                  '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
-
-                              final myMsg = {
-                                'sender': 'me',
-                                'text': txt,
-                                'time': timeStr,
-                              };
-
-                              setState(() {
-                                msgs.add(myMsg);
-                                _chats[memberId] = msgs;
-                              });
-
-                              // Trigger simulation reply
-                              Timer(const Duration(seconds: 1), () {
-                                final replyMsg = {
-                                  'sender': 'them',
-                                  'text':
-                                      'Hey! Thanks for messaging. I am currently focusing on my tasks. I will get back to you shortly!',
-                                  'time':
-                                      '${DateTime.now().hour.padLeft(2, '0')}:${DateTime.now().minute.padLeft(2, '0')}',
-                                };
-                                if (mounted) {
-                                  setState(() {
-                                    msgs.add(replyMsg);
-                                    _chats[memberId] = msgs;
-                                  });
-                                }
-                              });
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
+        builder: (context) => DirectChatScreen(
+          member: member,
+          currentUserId: currentUserId,
+          isDark: isDark,
         ),
       ),
     );
   }
 }
 
-// Quick int helper helper for DateTime padding formatting
-extension on int {
-  String padLeft(int width, String padding) =>
-      toString().padLeft(width, padding);
+class DirectChatScreen extends StatefulWidget {
+  final dynamic member;
+  final String currentUserId;
+  final bool isDark;
+
+  const DirectChatScreen({
+    super.key,
+    required this.member,
+    required this.currentUserId,
+    required this.isDark,
+  });
+
+  @override
+  State<DirectChatScreen> createState() => _DirectChatScreenState();
+}
+
+class _DirectChatScreenState extends State<DirectChatScreen> {
+  final TextEditingController _controller = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
+  final ChatService _chatService = ChatService();
+  bool _loading = true;
+  List<ChatMessageModel> _messages = [];
+  String _conversationId = '';
+
+  @override
+  void initState() {
+    super.initState();
+    final recipientId =
+        (widget.member['_id'] ?? widget.member['id'])?.toString() ?? '';
+    _conversationId = ChatService.getConversationId(
+      widget.currentUserId,
+      recipientId,
+    );
+    _initChat();
+  }
+
+  Future<void> _initChat() async {
+    // Load local draft
+    final draft = await _chatService.loadDraft(_conversationId);
+    if (draft.isNotEmpty && mounted) {
+      _controller.text = draft;
+    }
+
+    // Fetch initial chat history
+    final history = await _chatService.fetchHistory(_conversationId);
+    if (mounted) {
+      setState(() {
+        _messages = history;
+        _loading = false;
+      });
+      _scrollToBottom();
+      _chatService.markMessagesAsRead(_conversationId, widget.currentUserId);
+    }
+  }
+
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
+  Future<void> _handleSendMessage() async {
+    final text = _controller.text.trim();
+    if (text.isEmpty) return;
+
+    final recipientId =
+        (widget.member['_id'] ?? widget.member['id'])?.toString() ?? '';
+
+    // Clear draft & controller
+    _controller.clear();
+    _chatService.saveDraft(_conversationId, '');
+
+    // 1. Optimistic UI insertion
+    final tempId = DateTime.now().millisecondsSinceEpoch.toString();
+    final optimisticMsg = ChatMessageModel(
+      id: tempId,
+      conversationId: _conversationId,
+      senderId: widget.currentUserId,
+      recipientId: recipientId,
+      message: text,
+      status: 'sending',
+      sentAt: DateTime.now(),
+    );
+
+    setState(() {
+      _messages.add(optimisticMsg);
+    });
+    _scrollToBottom();
+
+    // 2. Server Persistence
+    final sentMsg = await _chatService.sendMessage(
+      senderId: widget.currentUserId,
+      recipientId: recipientId,
+      message: text,
+    );
+
+    if (sentMsg != null && mounted) {
+      setState(() {
+        final idx = _messages.indexWhere((m) => m.id == tempId);
+        if (idx != -1) {
+          _messages[idx] = sentMsg;
+        }
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final memberName =
+        '${widget.member['basicInfo']?['firstName'] ?? ""} ${widget.member['basicInfo']?['lastName'] ?? ""}'
+            .trim();
+    final designation =
+        widget.member['professionalInfo']?['designation']?['title'] ??
+        'Team Member';
+    final isDark = widget.isDark;
+
+    return Scaffold(
+      backgroundColor: isDark ? AppColors.darkCanvas : AppColors.canvas,
+      appBar: AppBar(
+        backgroundColor: isDark ? AppColors.darkSurface0 : Colors.white,
+        foregroundColor: isDark ? Colors.white : Colors.black,
+        elevation: 0.5,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              memberName,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+            ),
+            Text(
+              designation,
+              style: const TextStyle(fontSize: 10, color: Colors.grey),
+            ),
+          ],
+        ),
+      ),
+      body: Column(
+        children: [
+          // Timeline Messages List
+          Expanded(
+            child: _loading
+                ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
+                : _messages.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.chat_bubble_outline_rounded,
+                          size: 44,
+                          color: Colors.grey.shade400,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          'No messages yet with $memberName.',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: Colors.grey,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Type a message below to start chatting!',
+                          style: TextStyle(fontSize: 11, color: Colors.grey),
+                        ),
+                      ],
+                    ),
+                  )
+                : ListView.builder(
+                    controller: _scrollController,
+                    padding: const EdgeInsets.all(16),
+                    itemCount: _messages.length,
+                    itemBuilder: (context, index) {
+                      final msg = _messages[index];
+                      final isMe = msg.senderId == widget.currentUserId;
+                      final timeStr =
+                          '${msg.sentAt.hour.toString().padLeft(2, '0')}:${msg.sentAt.minute.toString().padLeft(2, '0')}';
+
+                      Widget statusIcon;
+                      if (msg.status == 'sending') {
+                        statusIcon = const Icon(
+                          Icons.access_time_rounded,
+                          size: 11,
+                          color: Colors.white70,
+                        );
+                      } else if (msg.status == 'read') {
+                        statusIcon = const Icon(
+                          Icons.done_all_rounded,
+                          size: 13,
+                          color: Colors.lightBlueAccent,
+                        );
+                      } else if (msg.status == 'delivered') {
+                        statusIcon = const Icon(
+                          Icons.done_all_rounded,
+                          size: 13,
+                          color: Colors.white70,
+                        );
+                      } else {
+                        statusIcon = const Icon(
+                          Icons.check_rounded,
+                          size: 13,
+                          color: Colors.white70,
+                        );
+                      }
+
+                      return Align(
+                        alignment: isMe
+                            ? Alignment.centerRight
+                            : Alignment.centerLeft,
+                        child: Container(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
+                          constraints: BoxConstraints(
+                            maxWidth: MediaQuery.of(context).size.width * 0.75,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isMe
+                                ? AppColors.hrAccent
+                                : (isDark
+                                      ? AppColors.darkSurface0
+                                      : Colors.white),
+                            border: isMe
+                                ? null
+                                : Border.all(
+                                    color: isDark
+                                        ? AppColors.darkBorder
+                                        : Colors.grey.shade200,
+                                  ),
+                            borderRadius: BorderRadius.only(
+                              topLeft: const Radius.circular(14),
+                              topRight: const Radius.circular(14),
+                              bottomLeft: isMe
+                                  ? const Radius.circular(14)
+                                  : Radius.zero,
+                              bottomRight: isMe
+                                  ? Radius.zero
+                                  : const Radius.circular(14),
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: isMe
+                                ? CrossAxisAlignment.end
+                                : CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                msg.message,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: isMe
+                                      ? Colors.white
+                                      : (isDark ? Colors.white : Colors.black),
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    timeStr,
+                                    style: TextStyle(
+                                      fontSize: 9,
+                                      color: isMe
+                                          ? Colors.white70
+                                          : Colors.grey,
+                                    ),
+                                  ),
+                                  if (isMe) ...[
+                                    const SizedBox(width: 4),
+                                    statusIcon,
+                                  ],
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
+
+          // Message Input Bar
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: isDark ? AppColors.darkSurface0 : Colors.white,
+              border: Border(
+                top: BorderSide(
+                  color: isDark ? AppColors.darkBorder : Colors.grey.shade200,
+                ),
+              ),
+            ),
+            child: SafeArea(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _controller,
+                      onChanged: (val) {
+                        _chatService.saveDraft(_conversationId, val);
+                      },
+                      style: TextStyle(
+                        color: isDark ? Colors.white : Colors.black,
+                        fontSize: 13,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: 'Type a message...',
+                        hintStyle: const TextStyle(
+                          color: Colors.grey,
+                          fontSize: 13,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          borderSide: BorderSide.none,
+                        ),
+                        filled: true,
+                        fillColor: isDark
+                            ? AppColors.darkSurface1
+                            : Colors.grey.shade100,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    icon: const Icon(
+                      Icons.send_rounded,
+                      color: AppColors.hrAccent,
+                    ),
+                    onPressed: _handleSendMessage,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

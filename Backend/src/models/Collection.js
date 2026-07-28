@@ -16,7 +16,8 @@ import roles from "./Role.js";
 import notifications from "./notification.js";
 import leaves from "./Leave.js"
 import tasks from "./Tasks.js"
-import commentsthreads from "./CommentsThreads.js"
+import commentsthreads from "./CommentsThreads.js";
+import teammessages from "./TeamMessage.js";
 import session from "./Session.js";
 import todos from "./Todo.js";
 import auditlog from "./AuditLog.js";
@@ -133,6 +134,7 @@ const models = {
   leaves,
   tasks,
   commentsthreads,
+  teammessages,
   session,
   todos,
   auditlog,

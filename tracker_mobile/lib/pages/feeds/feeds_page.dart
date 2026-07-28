@@ -58,7 +58,7 @@ class _FeedsPageState extends State<FeedsPage> {
         'sort': {'createdAt': -1},
         'populateFields': {
           'author':
-              'basicInfo.firstName,basicInfo.lastName,basicInfo.profileImage',
+              'basicInfo.firstName,basicInfo.lastName,basicInfo.profileImage,professionalInfo.department',
         },
       };
 
@@ -203,6 +203,9 @@ class _FeedsPageState extends State<FeedsPage> {
     if (type == 'Question') typeColor = Colors.orange;
     if (type == 'Update') typeColor = Colors.blue;
 
+    final authorDeptObj = author is Map && author['professionalInfo'] != null ? author['professionalInfo']['department'] : null;
+    final authorDept = authorDeptObj is Map ? (authorDeptObj['name'] ?? authorDeptObj['departmentName'] ?? '') : '';
+
     return Card(
       elevation: 0,
       margin: const EdgeInsets.only(bottom: 16),
@@ -239,7 +242,7 @@ class _FeedsPageState extends State<FeedsPage> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            authorName,
+                            '$authorName${authorDept.toString().isNotEmpty ? ' • ${authorDept.toString()}' : ''}',
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
