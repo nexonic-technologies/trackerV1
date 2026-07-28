@@ -8,6 +8,7 @@ class ApiConfig {
   static const String logout = '/auth/logout';
   static const String storePushToken = '/auth/store-push-token';
   static const String getMe = '/auth/me';
+  static const String refreshToken = '/auth/refresh';
 
   // Populate/CRUD endpoints
   static const String readTickets = '/populate/read/tickets';
