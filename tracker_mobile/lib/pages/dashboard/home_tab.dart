@@ -324,7 +324,7 @@ class _HomeTabState extends State<HomeTab> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          user?.department ?? user?.userType ?? 'Employee',
+                          user?.designation ?? user?.department ?? user?.role ?? 'Employee',
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.8),
                             fontSize: 13,

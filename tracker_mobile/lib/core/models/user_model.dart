@@ -27,18 +27,28 @@ class UserModel {
 
   static String? _safeString(dynamic val) {
     if (val == null) return null;
-    if (val is String) return val;
+    if (val is String) {
+      final trimmed = val.trim();
+      // Filter out raw unpopulated 24-hex Mongo ObjectIDs
+      if (RegExp(r'^[0-9a-fA-F]{24}$').hasMatch(trimmed)) {
+        return null;
+      }
+      return val;
+    }
     if (val is Map) {
       final nameOrTitle = val['name'] ??
           val['departmentName'] ??
           val['roleName'] ??
           val['title'] ??
-          val['label'] ??
-          val['id'] ??
-          val['_id'];
-      if (nameOrTitle != null) return nameOrTitle.toString();
+          val['label'];
+      if (nameOrTitle != null) {
+        final str = nameOrTitle.toString().trim();
+        if (!RegExp(r'^[0-9a-fA-F]{24}$').hasMatch(str)) {
+          return str;
+        }
+      }
     }
-    return val.toString();
+    return null;
   }
 
   factory UserModel.fromJson(Map<String, dynamic> json) {

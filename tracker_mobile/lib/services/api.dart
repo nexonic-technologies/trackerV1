@@ -172,7 +172,7 @@ class ApiService {
       final deviceUuid = await getDeviceUuid();
 
       final response = await dio.post(
-        ApiConfig.storePushToken.replaceAll('/auth/store-push-token', '/auth/refresh'), // Fallback URL builder
+        ApiConfig.refreshToken,
         data: {'refreshToken': refreshToken},
         options: Options(
           headers: {
