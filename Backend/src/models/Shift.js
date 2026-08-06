@@ -4,8 +4,9 @@ const shiftSchema = new mongoose.Schema({
   name: { type: String, required: true, unique: true },
   startTime: { type: String, required: true }, // Format: "09:00"
   endTime: { type: String, required: true },   // Format: "18:00"
+  crossesMidnight: { type: Boolean, default: false },
   breakDuration: { type: Number, default: 60 }, // Minutes
-  workingHours: { type: Number, required: true },
+  workingHours: { type: Number, required: true, default: 8.0 },
   isActive: { type: Boolean, default: true },
   description: { type: String },
   allowedLateness: { type: Number, default: 15 }, // Minutes
@@ -14,6 +15,11 @@ const shiftSchema = new mongoose.Schema({
     type: String, 
     enum: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] 
   }],
+  alternateWeeklyOff: {
+    type: String,
+    enum: ['None', 'SecondFourthSaturday', 'FirstThirdSaturday'],
+    default: 'None'
+  },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'Employee', required: true }
 }, {
   timestamps: true

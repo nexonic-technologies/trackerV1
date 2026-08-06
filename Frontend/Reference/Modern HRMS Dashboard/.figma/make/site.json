@@ -1,0 +1,10 @@
+{
+  "description": "Streamlines HR management with an intuitive dashboard offering employee data, attendance, and performance insights for efficient workforce oversight.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

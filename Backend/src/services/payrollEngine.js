@@ -52,7 +52,7 @@ export async function computeWorkingDays(month, year, weeklyOff = ['Saturday', '
   const { default: Holiday } = await import('../models/Holiday.js');
 
   const start = new Date(year, month - 1, 1);
-  const end   = new Date(year, month, 0);
+  const end = new Date(year, month, 0);
   const totalDays = end.getDate();
 
   // Collect all dates in month
@@ -79,8 +79,8 @@ export async function computeWorkingDays(month, year, weeklyOff = ['Saturday', '
 
 export async function computeAttendanceSummary(employeeId, month, year) {
   const { default: Attendance } = await import('../models/Attendance.js');
-  const { default: Leave }      = await import('../models/Leave.js');
-  const { Shift }               = await import('../models/Shift.js');
+  const { default: Leave } = await import('../models/Leave.js');
+  const { Shift } = await import('../models/Shift.js');
 
   // Get employee's shift for weeklyOff config
   const shiftAssignment = await (await import('../models/Shift.js'))
@@ -95,7 +95,7 @@ export async function computeAttendanceSummary(employeeId, month, year) {
   const { workingDays } = await computeWorkingDays(month, year, weeklyOff);
 
   const start = new Date(year, month - 1, 1);
-  const end   = new Date(year, month, 0);
+  const end = new Date(year, month, 0);
   end.setHours(23, 59, 59, 999);
 
   const [attendances, leaves] = await Promise.all([
@@ -104,21 +104,38 @@ export async function computeAttendanceSummary(employeeId, month, year) {
       employeeId,
       status: 'Approved',
       startDate: { $lte: end },
-      endDate:   { $gte: start }
+      endDate: { $gte: start }
     }).lean()
   ]);
 
   let presentDays = 0;
   let overtimeHours = 0;
+  let fineDeductions = 0;
+  let snapshotLopDays = 0;
 
   for (const a of attendances) {
-    if (['Present', 'Work From Home', 'Late Entry'].includes(a.status)) {
-      presentDays += 1;
-    } else if (a.status === 'Half Day') {
-      presentDays += 0.5;
-    }
-    if (a.workHours && a.workHours > shiftWorkingHours) {
-      overtimeHours += a.workHours - shiftWorkingHours;
+    const res = a.snapshot?.result;
+
+    if (res) {
+      // Consume frozen snapshot values directly
+      if (res.status === 'Half Day') {
+        presentDays += 0.5;
+      } else if (['Present', 'Work From Home', 'Late Entry', 'Check-Out'].includes(res.status)) {
+        presentDays += 1;
+      }
+      snapshotLopDays += (res.lopDays || 0);
+      overtimeHours += (((res.payableOvertimeMinutes != null ? res.payableOvertimeMinutes : res.overtimeMinutes) || 0) / 60);
+      fineDeductions += (res.fineAmount || 0);
+    } else {
+      // Fallback for legacy attendance records without snapshot
+      if (['Present', 'Work From Home', 'Late Entry', 'Check-Out'].includes(a.status)) {
+        presentDays += 1;
+      } else if (a.status === 'Half Day') {
+        presentDays += 0.5;
+      }
+      if (a.workHours && a.workHours > shiftWorkingHours) {
+        overtimeHours += a.workHours - shiftWorkingHours;
+      }
     }
   }
 
@@ -126,14 +143,23 @@ export async function computeAttendanceSummary(employeeId, month, year) {
   let leaveDays = 0;
   for (const leave of leaves) {
     const leaveStart = new Date(Math.max(new Date(leave.startDate), start));
-    const leaveEnd   = new Date(Math.min(new Date(leave.endDate), end));
+    const leaveEnd = new Date(Math.min(new Date(leave.endDate), end));
     const days = Math.ceil((leaveEnd - leaveStart) / (1000 * 60 * 60 * 24)) + 1;
     leaveDays += Math.max(0, days);
   }
 
-  const lopDays = Math.max(0, workingDays - presentDays - leaveDays);
+  const lopDays = snapshotLopDays > 0
+    ? snapshotLopDays
+    : Math.max(0, workingDays - presentDays - leaveDays);
 
-  return { workingDays, presentDays, leaveDays, lopDays, overtimeHours: Math.round(overtimeHours * 100) / 100 };
+  return {
+    workingDays,
+    presentDays,
+    leaveDays,
+    lopDays,
+    overtimeHours: Math.round(overtimeHours * 100) / 100,
+    fineDeductions: Math.round(fineDeductions * 100) / 100
+  };
 }
 
 // ─── resolveBasicAmount ───────────────────────────────────────────────────────
@@ -202,17 +228,16 @@ export function computeSalary(attendanceSummary, structure) {
       } else if (entry.type === 'percentage_of_basic') {
         earned = (basicMonthly * entry.amount / 100) * earnedRatio;
       } else {
-        // variable — full amount, no proration
         earned = entry.amount;
       }
     } else {
-      // non-proratable (Bonus, one-time)
       earned = entry.amount;
     }
     earnedBreakdown[entry.name] = Math.round(earned * 100) / 100;
   }
 
-  const overtimePay = Math.round(overtimeHours * (structure.overtimeRate || 0) * 100) / 100;
+  const hourlyRate = (basicMonthly > 0 && workingDays > 0) ? (basicMonthly / (workingDays * 8)) : 0;
+  const overtimePay = Math.round((overtimeHours * hourlyRate) * 100) / 100;
   const grossSalary = Math.round(
     (Object.values(earnedBreakdown).reduce((s, v) => s + v, 0) + overtimePay) * 100
   ) / 100;
@@ -234,28 +259,32 @@ export function computeSalary(attendanceSummary, structure) {
       deducted = resolveStatutory(entry.name, grossSalary, basicEarned, structure);
     }
     deductionBreakdown[entry.name] = Math.round(deducted * 100) / 100;
+    if (attendanceSummary.fineDeductions > 0) {
+      deductionBreakdown['Attendance Fine'] = attendanceSummary.fineDeductions;
+    }
+
+    const totalDeductions = Object.values(deductionBreakdown).reduce((s, v) => s + v, 0);
+    const netSalary = Math.round((grossSalary - totalDeductions) * 100) / 100;
+
+    const { pfEmployerContribution, esiEmployerContribution } = computeEmployerContributions(
+      grossSalary, basicEarned, structure
+    );
+
+    return {
+      earnedBreakdown, deductionBreakdown, grossSalary, netSalary,
+      lopDays, overtimePay, fineDeductions: attendanceSummary.fineDeductions || 0,
+      pfEmployerContribution, esiEmployerContribution
+    };
   }
-
-  const totalDeductions = Object.values(deductionBreakdown).reduce((s, v) => s + v, 0);
-  const netSalary = Math.round((grossSalary - totalDeductions) * 100) / 100;
-
-  const { pfEmployerContribution, esiEmployerContribution } = computeEmployerContributions(
-    grossSalary, basicEarned, structure
-  );
-
-  return {
-    earnedBreakdown, deductionBreakdown, grossSalary, netSalary,
-    lopDays, overtimePay, pfEmployerContribution, esiEmployerContribution
-  };
 }
 
 // ─── computePayrollPayload (computes but does NOT save to DB) ─────────────────
 
 export async function computePayrollPayload(employeeId, month, year, processedBy, runId) {
   const payrollDate = lastDayOfMonth(month, year);
-  const structure   = await resolveStructure(employeeId, payrollDate);
-  const summary     = await computeAttendanceSummary(employeeId, month, year);
-  const computed    = computeSalary(summary, structure);
+  const structure = await resolveStructure(employeeId, payrollDate);
+  const summary = await computeAttendanceSummary(employeeId, month, year);
+  const computed = computeSalary(summary, structure);
 
   // Resolve departmentId from Employee — stamped once at compute time
   // so department-level payroll reports never require a join
@@ -266,25 +295,25 @@ export async function computePayrollPayload(employeeId, month, year, processedBy
   return {
     employeeId,
     month: Number(month),
-    year:  Number(year),
+    year: Number(year),
     departmentId,
-    salaryStructureId:       structure._id,
-    payrollRunId:            runId || null,
-    workingDays:             summary.workingDays,
-    presentDays:             summary.presentDays,
-    leaveDays:               summary.leaveDays,
-    lopDays:                 computed.lopDays,
-    overtimeHours:           summary.overtimeHours,
-    overtimePay:             computed.overtimePay,
-    earnedBreakdown:         computed.earnedBreakdown,
-    deductionBreakdown:      computed.deductionBreakdown,
-    pfEmployerContribution:  computed.pfEmployerContribution,
+    salaryStructureId: structure._id,
+    payrollRunId: runId || null,
+    workingDays: summary.workingDays,
+    presentDays: summary.presentDays,
+    leaveDays: summary.leaveDays,
+    lopDays: computed.lopDays,
+    overtimeHours: summary.overtimeHours,
+    overtimePay: computed.overtimePay,
+    earnedBreakdown: computed.earnedBreakdown,
+    deductionBreakdown: computed.deductionBreakdown,
+    pfEmployerContribution: computed.pfEmployerContribution,
     esiEmployerContribution: computed.esiEmployerContribution,
-    grossSalary:             computed.grossSalary,
-    netSalary:               computed.netSalary,
-    status:                  'Processed',
-    processedBy:             processedBy || null,
-    processedAt:             new Date()
+    grossSalary: computed.grossSalary,
+    netSalary: computed.netSalary,
+    status: 'Processed',
+    processedBy: processedBy || null,
+    processedAt: new Date()
   };
 }
 
@@ -338,7 +367,7 @@ export async function finalizeRun(runId, grossContribution, netContribution, pay
   const { default: PayrollRun } = await import('../models/PayrollRun.js');
 
   const update = {
-    $inc:  { processedCount: 1, totalGross: grossContribution, totalNet: netContribution },
+    $inc: { processedCount: 1, totalGross: grossContribution, totalNet: netContribution },
     $push: { payrollIds: payrollId }
   };
 
@@ -347,7 +376,7 @@ export async function finalizeRun(runId, grossContribution, netContribution, pay
 
   if (run.processedCount + run.failedCount >= run.totalEmployees) {
     await PayrollRun.findByIdAndUpdate(runId, {
-      $set:  { status: 'Computed' },
+      $set: { status: 'Computed' },
       $push: { payrollAuditEvents: { event: 'computed', timestamp: new Date() } }
     });
   }
@@ -367,7 +396,7 @@ export async function finalizeRunOnFailure(runId) {
 
   if (run.processedCount + run.failedCount >= run.totalEmployees) {
     await PayrollRun.findByIdAndUpdate(runId, {
-      $set:  { status: 'Computed' },
+      $set: { status: 'Computed' },
       $push: { payrollAuditEvents: { event: 'computed_with_failures', timestamp: new Date() } }
     });
   }
