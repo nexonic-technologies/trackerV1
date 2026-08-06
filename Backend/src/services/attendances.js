@@ -1,6 +1,57 @@
 import Attendance from "../models/Attendance.js";
 import { sendNotification } from "../utils/notificationService.js";
 import { generateNotification } from "../middlewares/notificationMessagePrasher.js";
+import { calculate } from './business/calculate.js';
+import resolvePolicy from './business/attendance/resolvePolicy.js';
+import holiday from './business/attendance/holiday.js';
+import leave from './business/attendance/leave.js';
+import permission from './business/attendance/permission.js';
+import workHours from './business/time/workHours.js';
+import status from './business/attendance/status.js';
+import overtime from './business/time/overtime.js';
+import fine from './business/attendance/fine.js';
+import { buildAttendanceSnapshot } from './business/attendance/snapshot.js';
+
+// Explicit Business Calculation Handler Pipeline for Attendance
+const ATTENDANCE_HANDLERS = [
+  resolvePolicy,
+  holiday,
+  leave,
+  permission,
+  workHours,
+  status,
+  overtime,
+  fine
+];
+
+/**
+ * Pure calculation entry point for Attendance.
+ * Supports both database writes and dryRun sandbox evaluations.
+ */
+export async function calculateAttendance(context, options = { save: true }) {
+  const resultState = await calculate({
+    context,
+    handlers: ATTENDANCE_HANDLERS
+  });
+
+  const snapshot = buildAttendanceSnapshot(resultState);
+
+  const fields = {
+    status: resultState.status,
+    workHours: resultState.workHours || 0,
+    overtimeHours: resultState.overtimeHours || 0,
+    policyId: resultState.policy?._id,
+    policyVersion: resultState.policy?.version || 1,
+    shiftId: resultState.shift?._id,
+    snapshot
+  };
+
+  if (!options.save) {
+    return { ...context, ...fields };
+  }
+
+  return fields;
+}
 
 /**
  * Synchronizes Time Tracker session activity back to the Attendance record.
@@ -102,6 +153,16 @@ export async function syncAttendanceForTimeTracker(userId, startTime, endTime, s
   }
 }
 
+const parseIsoDate = (val) => {
+  if (!val) return new Date();
+  if (val instanceof Date) return val;
+  let str = val.toString().trim();
+  if (str.includes('T') && !str.endsWith('Z') && !/[+-]\d{2}:\d{2}$/.test(str)) {
+    str += 'Z';
+  }
+  return new Date(str);
+};
+
 /**
  * Attendance Service
  * Handles create + update lifecycle
@@ -112,62 +173,47 @@ export default function attendances() {
     beforeCreate: async (ctx) => {
       const { body, user } = ctx;
       const userId = user?.id;
-      const designation = undefined;
-      const today = new Date();
-      const isSunday = today.getDay() === 0;
-      const isSaturday = today.getDay() === 6;
 
-      let isAlternative = false;
-
-      // Check alternate Saturday logic
-      if (isSaturday) {
-        const lastWeek = new Date(today);
-        lastWeek.setDate(today.getDate() - 7);
-        const lastWeekIso = lastWeek.toISOString().split("T")[0];
-
-        const lastSatAttendance = await Attendance.findOne({
-          employee: userId,
-          checkIn: {
-            $gte: new Date(`${lastWeekIso}T00:00:00Z`),
-            $lte: new Date(`${lastWeekIso}T23:59:59Z`),
-          },
-        });
-
-        isAlternative = !!lastSatAttendance;
+      // Field normalization & fallback support for mobile clients
+      if (!body.employee || (typeof body.employee === 'string' && body.employee.trim() === '')) {
+        body.employee = (body.employeeId && body.employeeId.trim() !== '') ? body.employeeId : userId;
       }
+      delete body.employeeId;
 
-      const isAgent = body.employeeModel === "agents";
+      if (!body.date) {
+        body.date = body.dateStr ? parseIsoDate(body.dateStr) : new Date();
+      }
+      delete body.dateStr;
 
-      // Sunday OR Developer & alt Saturday → set request workflow (Employees only)
-      if (
-        !isAgent &&
-        (isSunday || (designation?.toLowerCase() === "developer" && isAlternative))
-      ) {
-        body.request = body.status;
-        body.status = "Pending";
-      } else {
-        // Normal attendance logic
-        if (!isAgent && body.workType === "fixed") {
-          const checkIn = new Date(body.checkIn);
-          // Convert to IST offset (+5.5 hours) for timezone-independent local check
-          const istTime = new Date(checkIn.getTime() + (330 * 60 * 1000));
-          const checkInMinutes = istTime.getUTCHours() * 60 + istTime.getUTCMinutes();
-          const cutOff = 10 * 60 + 20; // 10:20 AM
-          body.status = checkInMinutes > cutOff ? "Late Entry" : "Present";
-        } else {
-          body.status = "Present";
-        }
+      if (!body.location && (body.checkInLatitude != null || body.checkInLongitude != null)) {
+        body.location = {
+          latitude: body.checkInLatitude,
+          longitude: body.checkInLongitude
+        };
       }
 
       // Initialize punches array on first check-in of the day
       if (body.checkIn) {
         body.punches = [{
-          checkIn: new Date(body.checkIn),
+          checkIn: parseIsoDate(body.checkIn),
           location: body.location
         }];
       }
 
+      // Execute Dynamic Business Calculation Pipeline
+      const calculatedFields = await calculateAttendance({
+        employeeId: body.employee || userId,
+        date: body.date,
+        checkIn: body.checkIn ? parseIsoDate(body.checkIn) : null,
+        checkOut: body.checkOut ? parseIsoDate(body.checkOut) : null,
+        punches: body.punches || [],
+        body
+      }, { save: true });
+
+      Object.assign(body, calculatedFields);
+
       // Automatically resolve employeeName if not provided
+      const isAgent = body.employeeModel === "agents";
       if (!body.employeeName) {
         if (isAgent) {
           const { default: Agent } = await import("../models/Agent.js");
@@ -179,7 +225,7 @@ export default function attendances() {
           const { default: Employee } = await import("../models/Employee.js");
           const employee = await Employee.findById(body.employee || userId).lean();
           if (employee) {
-            body.employeeName = `${employee.basicInfo?.firstName} ${employee.basicInfo?.lastName}`;
+            body.employeeName = `${employee.basicInfo?.firstName || ''} ${employee.basicInfo?.lastName || ''}`.trim();
           }
         }
       }
@@ -293,7 +339,7 @@ export default function attendances() {
       const isCheckOut = !!body.checkOut;
 
       if (isCheckIn) {
-        const newCheckIn = new Date(body.checkIn);
+        const newCheckIn = parseIsoDate(body.checkIn);
         
         // Push a new punch block if last punch is closed, or punches are empty
         const lastPunch = punches[punches.length - 1];
@@ -305,84 +351,22 @@ export default function attendances() {
         }
         
         body.punches = punches;
-        body.checkIn = attendanceDoc.checkIn || newCheckIn; // keep first checkIn
-        body.checkOut = null; // reset checkOut to show active check-in
-
-        let totalMs = 0;
-        punches.forEach(p => {
-          if (p.checkIn && p.checkOut) {
-            totalMs += Math.max(0, new Date(p.checkOut) - new Date(p.checkIn));
-          }
-        });
-        body.workHours = Math.min(24, totalMs / (1000 * 60 * 60));
-
-        if (!attendanceDoc.checkIn) {
-          const istTime = new Date(newCheckIn.getTime() + (330 * 60 * 1000));
-          const checkInMinutes = istTime.getUTCHours() * 60 + istTime.getUTCMinutes();
-          const cutOff = 10 * 60 + 20; // 10:20 AM
-          body.status = checkInMinutes > cutOff ? "Late Entry" : "Present";
-        } else {
-          body.status = "Present";
-        }
-      } else if (isCheckOut) {
-        const newCheckOut = new Date(body.checkOut);
-        
-        if (punches.length === 0) {
-          punches.push({
-            checkIn: attendanceDoc.checkIn || newCheckOut,
-            checkOut: newCheckOut,
-            location: body.location
-          });
-        } else {
-          const lastPunch = punches[punches.length - 1];
-          if (!lastPunch.checkOut) {
-            lastPunch.checkOut = newCheckOut;
-            if (body.location) {
-              lastPunch.location = body.location;
-            }
-          } else {
-            lastPunch.checkOut = newCheckOut;
-          }
-        }
-
-        body.punches = punches;
         body.checkIn = attendanceDoc.checkIn || punches[0].checkIn;
         body.checkOut = newCheckOut;
-
-        let totalMs = 0;
-        punches.forEach(p => {
-          if (p.checkIn && p.checkOut) {
-            totalMs += Math.max(0, new Date(p.checkOut) - new Date(p.checkIn));
-          }
-        });
-        body.workHours = Math.min(24, totalMs / (1000 * 60 * 60));
-
-        // Resolve employee gender dynamically from Database
-        let isEarly = false;
-        if (attendanceDoc.employeeModel === "agents") {
-          isEarly = false; // Agents do not have early checkout constraints
-        } else {
-          const { default: Employee } = await import("../models/Employee.js");
-          const employee = await Employee.findById(attendanceDoc.employee).lean();
-          const isMale = employee?.basicInfo?.gender === "male";
-          
-          const workedMinutes = body.workHours * 60;
-          const femaleWorkingTime = workedMinutes >= 7.5 * 60;
-          const maleWorkingTime = workedMinutes >= 8.5 * 60;
-
-          // Convert check-out time to IST offset (+5.5 hours) for timezone-independent check
-          const checkOutIst = new Date(newCheckOut.getTime() + (330 * 60 * 1000));
-          const checkOutMinutes = checkOutIst.getUTCHours() * 60 + checkOutIst.getUTCMinutes();
-          const femaleCutOff = 18 * 60 + 30; // 6:30 PM
-          const maleCutOff = 19 * 60 + 30; // 7:30 PM
-
-          isEarly =
-            (!isMale && (!femaleWorkingTime || checkOutMinutes < femaleCutOff)) ||
-            (isMale && (!maleWorkingTime || checkOutMinutes < maleCutOff));
-        }
-
-        body.status = isEarly ? "Early check-out" : "Check-Out";
       }
+
+      // Execute Dynamic Business Calculation Pipeline
+      const calculatedFields = await calculateAttendance({
+        employeeId: attendanceDoc.employee,
+        date: attendanceDoc.date,
+        checkIn: body.checkIn || attendanceDoc.checkIn,
+        checkOut: body.checkOut || attendanceDoc.checkOut,
+        punches: body.punches || attendanceDoc.punches || [],
+        attendanceDoc,
+        body
+      }, { save: true });
+
+      Object.assign(body, calculatedFields);
 
       return body;
     },
@@ -412,53 +396,6 @@ export default function attendances() {
           await pauseActiveTimerOnCheckout(attendanceDoc.employee);
         } catch (err) {
           console.error('[AttendanceService] Failed to auto-pause time tracker on checkout:', err);
-        }
-
-        // ── Auto Half-Day + Overtime Detection ──────────────────────────────
-        // Only runs on checkout when workHours is finalized
-        if (attendanceDoc.workHours > 0) {
-          try {
-            const { default: models } = await import('../models/Collection.js');
-            const { Shift, ShiftAssignment } = await import('../models/Shift.js');
-
-            // Resolve shift config for this employee
-            const assignment = await ShiftAssignment.findOne({
-              employeeId: attendanceDoc.employee,
-              isActive: true
-            }).lean();
-            const shift = assignment ? await Shift.findById(assignment.shiftId).lean() : null;
-
-            const shiftWorkingHours = shift?.workingHours || 8;
-            const overtimeThresholdMins = shift?.overtimeThreshold || 480; // default 8 hrs
-
-            // Resolve attendance policy for half-day threshold
-            const policy = await models.attendancepolicies.findOne({ isActive: true }).lean();
-            const halfDayHours = policy?.halfDayHours || 4;
-            const fullDayHours = policy?.fullDayHours || 8;
-
-            const workedHours = attendanceDoc.workHours;
-            const patchFields = {};
-
-            // Auto Half-Day: worked more than minimum but less than half-day threshold
-            if (workedHours > 0 && workedHours < halfDayHours && attendanceDoc.status === 'Check-Out') {
-              patchFields.status = 'Half Day';
-              console.log(`[AttendanceService] Auto Half-Day: ${workedHours.toFixed(1)}h < ${halfDayHours}h threshold`);
-            }
-
-            // Overtime: worked beyond the shift's overtime threshold
-            const overtimeThresholdHrs = overtimeThresholdMins / 60;
-            if (workedHours > overtimeThresholdHrs) {
-              patchFields.overtimeHours = Math.round((workedHours - overtimeThresholdHrs) * 100) / 100;
-              console.log(`[AttendanceService] Overtime detected: ${patchFields.overtimeHours}h beyond ${overtimeThresholdHrs}h threshold`);
-            }
-
-            // Direct DB patch to avoid infinite hook loops
-            if (Object.keys(patchFields).length > 0) {
-              await Attendance.findByIdAndUpdate(docId, { $set: patchFields });
-            }
-          } catch (err) {
-            console.error('[AttendanceService] Auto Half-Day/Overtime detection error:', err.message);
-          }
         }
       }
 

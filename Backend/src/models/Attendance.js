@@ -36,6 +36,37 @@ const AttendanceSchema = new Schema({
   overtimeHours: { type: Number, min: 0, default: 0 }, // Auto-computed by afterUpdate hook
   employeeModel: { type: String, enum: ['employees', 'agents'], default: 'employees' },
 
+  // Policy & Shift References
+  policyId: { type: Schema.Types.ObjectId, ref: "attendancepolicies" },
+  policyVersion: { type: Number, default: 1 },
+  shiftId: { type: Schema.Types.ObjectId, ref: "Shift" },
+
+  // Frozen Context & Calculation Snapshot
+  snapshot: {
+    policy: {
+      id: { type: Schema.Types.ObjectId, ref: "attendancepolicies" },
+      name: { type: String },
+      version: { type: Number, default: 1 }
+    },
+    shift: {
+      id: { type: Schema.Types.ObjectId, ref: "Shift" },
+      name: { type: String },
+      startTime: { type: String },
+      endTime: { type: String }
+    },
+    result: {
+      status: { type: String },
+      workedMinutes: { type: Number, default: 0 },
+      lateMinutes: { type: Number, default: 0 },
+      earlyExitMinutes: { type: Number, default: 0 },
+      overtimeMinutes: { type: Number, default: 0 },
+      payableOvertimeMinutes: { type: Number, default: 0 },
+      fineAmount: { type: Number, default: 0 },
+      lopDays: { type: Number, default: 0 }
+    },
+    calculatedAt: { type: Date, default: Date.now }
+  },
+
   // ── Payroll Lock ─────────────────────────────────────────────────────────────
   // Stamped by payrollruns.js when PayrollRun status transitions to 'Paid'.
   // Once set, beforeUpdate blocks all edits (except _forceUnlock for HR override).

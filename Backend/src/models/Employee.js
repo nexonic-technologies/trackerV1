@@ -6,6 +6,7 @@ const EmployeeSchema = new Schema({
     firstName: { type: String, trim: true, index: true },
     lastName: { type: String, trim: true, index: true },
     dob: { type: Date },
+    /** Date of Anniversary (Wedding Anniversary) */
     doa: { type: Date },
     maritalStatus: { type: String, enum: ['Single', 'Married', 'Divorced', 'Widowed'] },
     gender: { type: String, enum: ['male', 'female', 'other'], index: true },
@@ -34,6 +35,12 @@ const EmployeeSchema = new Schema({
     probationPeriod: { type: String },
     confirmDate: { type: Date },
     leavePolicyOverride: { type: Schema.Types.ObjectId, ref: 'leavepolicies', index: true },
+    policyAssignments: [{
+      policy: { type: Schema.Types.ObjectId, ref: 'attendancepolicies', required: true },
+      shift: { type: Schema.Types.ObjectId, ref: 'Shift', required: true },
+      startDate: { type: Date, required: true },
+      endDate: { type: Date, default: null } // null = current active
+    }]
   },
   authInfo: {
     workEmail: { type: String, lowercase: true, trim: true, unique: true, validate: { validator: function (v) { return /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/.test(v); }, message: props => `${props.value} is not a valid email!` } },
@@ -52,13 +59,6 @@ const EmployeeSchema = new Schema({
     ifscCode: { type: String, validate: { validator: function (v) { return !v || /^[A-Z]{4}0[A-Z0-9]{6}$/.test(v); }, message: props => `${props.value} is not a valid IFSC code!` } },
   },
   salaryStructure: { type: Schema.Types.ObjectId, ref: 'salarystructures', default: null, index: true },
-  salaryDetails: {
-    package: { type: Number },
-    basic: { type: Number },
-    ctc: { type: Number },
-    allowances: { type: Number },
-    deductions: { type: Number }
-  },
   personalDocuments: {
     pan: {
       type: String,
