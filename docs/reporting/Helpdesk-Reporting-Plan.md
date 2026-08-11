@@ -191,7 +191,7 @@ By Priority → SLA compliance %, breach count.
 | SLA Met (Y/N) | ✓ |
 | Assigned To | ✓ |
 
-> **Note:** SLA target hours come from a configurable `SLAPolicy` — Critical: 4h / High: 8h / Medium: 24h / Low: 72h. These must be stored in GeneralSettings, not hardcoded.
+> **Note:** SLA target hours come from a configurable `SLAPolicy` — Critical: 4h / High: 8h / Medium: 24h / Low: 72h. These must be stored in general_settings, not hardcoded.
 
 #### Drill Down
 - "Breached" KPI → list of SLA-breached tickets
@@ -403,7 +403,7 @@ Excel, PDF
 | Time-bucket aggregation (daily/weekly/monthly) | HD-10 |
 
 ### SLA Policy Integration
-SLA targets (hours) must be read from `GeneralSettings.slaPolicy` (or a dedicated `SLAPolicy` config), not hardcoded. The `buildReport()` engine joins this config at query time to compute SLA compliance per ticket.
+SLA targets (hours) must be read from `general_settings.slaPolicy` (or a dedicated `SLAPolicy` config), not hardcoded. The `buildReport()` engine joins this config at query time to compute SLA compliance per ticket.
 
 ### API Design
 ```

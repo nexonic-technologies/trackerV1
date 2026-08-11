@@ -1,5 +1,7 @@
 import mongoose from 'mongoose';
-import Holiday from '../../../models/Holiday.js';
+import models from '../../../models/Collection.js';
+
+const Holiday = models.holidays;
 
 /**
  * Attendance Business Handler: holiday

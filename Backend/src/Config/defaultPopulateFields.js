@@ -28,42 +28,42 @@ export const DEFAULT_POPULATE_FIELDS = {
   agents: {
     'client': 'name'
   },
-  feedposts: {
+  feed_posts: {
     'author': 'basicInfo.firstName,basicInfo.lastName,basicInfo.profileImage,name',
     'group': 'name',
     'channel': 'name',
     'viewedBy.employee': 'basicInfo.firstName,basicInfo.lastName,basicInfo.profileImage',
     'reactions.employee': 'basicInfo.firstName,basicInfo.lastName,basicInfo.profileImage'
   },
-  feedcomments: {
+  feed_comments: {
     'author': 'basicInfo.firstName,basicInfo.lastName,basicInfo.profileImage,name',
     'postId': 'subject'
   },
-  feedgroups: {
+  feed_groups: {
     'createdBy': 'basicInfo.firstName,basicInfo.lastName,basicInfo.profileImage',
     'members': 'basicInfo.firstName,basicInfo.lastName'
   },
-  feedchannels: {
+  feed_channels: {
     'createdBy': 'basicInfo.firstName,basicInfo.lastName,basicInfo.profileImage',
     'groups': 'name'
   },
   payrolls: {
-    'employeeId':        'basicInfo.firstName,basicInfo.lastName,basicInfo.profileImage,professionalInfo.empId',
-    'processedBy':       'basicInfo.firstName,basicInfo.lastName',
-    'approvedBy':        'basicInfo.firstName,basicInfo.lastName',
+    'employeeId': 'basicInfo.firstName,basicInfo.lastName,basicInfo.profileImage,professionalInfo.empId',
+    'processedBy': 'basicInfo.firstName,basicInfo.lastName',
+    'approvedBy': 'basicInfo.firstName,basicInfo.lastName',
     'salaryStructureId': 'version,effectiveFrom,effectiveTo,ctc',
-    'payrollRunId':      'month,year,status'
+    'payrollRunId': 'month,year,status'
   },
-  salarystructures: {
+  salary_structures: {
     'employeeId': 'basicInfo.firstName,basicInfo.lastName,professionalInfo.empId,professionalInfo.department',
-    'createdBy':  'basicInfo.firstName,basicInfo.lastName'
+    'createdBy': 'basicInfo.firstName,basicInfo.lastName'
   },
-  payrollruns: {
+  payroll_runs: {
     'initiatedBy': 'basicInfo.firstName,basicInfo.lastName',
-    'approvedBy':  'basicInfo.firstName,basicInfo.lastName'
+    'approvedBy': 'basicInfo.firstName,basicInfo.lastName'
   },
   holidays: {},
-  wfhrequests: {
+  wfh_requests: {
     'employeeId': 'basicInfo.firstName,basicInfo.lastName,professionalInfo.empId',
     'departmentId': 'name',
     'managerId': 'basicInfo.firstName,basicInfo.lastName'

@@ -43,7 +43,24 @@ function sanitizeSingle({ body, allowed, forbidden }) {
     }
   }
 
-  return clone;
+  // 3) Normalize empty strings to null (prevents Mongoose BSON CastError on optional ObjectIds/Dates)
+  return cleanEmptyStrings(clone);
+}
+
+function cleanEmptyStrings(obj) {
+  if (obj === null || typeof obj !== "object") return obj;
+  if (Array.isArray(obj)) {
+    return obj.map(item => cleanEmptyStrings(item));
+  }
+  for (const key of Object.keys(obj)) {
+    const val = obj[key];
+    if (val === "") {
+      obj[key] = null;
+    } else if (val !== null && typeof val === "object") {
+      cleanEmptyStrings(val);
+    }
+  }
+  return obj;
 }
 
 

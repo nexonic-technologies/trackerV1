@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 
 const QuotationLineItemSchema = new mongoose.Schema({
   productId: { type: mongoose.Schema.Types.ObjectId, ref: 'products' },
-  projectTypeId: { type: mongoose.Schema.Types.ObjectId, ref: 'projecttypes' },
+  projectTypeId: { type: mongoose.Schema.Types.ObjectId, ref: 'project_types' },
   serviceProviderId: { type: mongoose.Schema.Types.ObjectId, ref: 'serviceproviders' },
   description: { type: String, trim: true },
   quantity: { type: Number, default: 1, min: 1 },

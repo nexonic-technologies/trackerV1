@@ -1,1 +1,12 @@
-{"nodes": [{"id": "e_loigmax_tracker_ref_docs_db_ref_accesspolicies_json", "label": "AccessPolicies.json", "file_type": "code", "source_file": "E:\\Loigmax\\Tracker\\Ref Docs\\DB Ref\\AccessPolicies.json", "source_location": "L1"}], "edges": []}
+{
+    "nodes": [
+        {
+            "id": "e_loigmax_tracker_ref_docs_db_ref_access_policies_json",
+            "label": "access_policies.json",
+            "file_type": "code",
+            "source_file": "E:\\Loigmax\\Tracker\\Ref Docs\\DB Ref\\access_policies.json",
+            "source_location": "L1"
+        }
+    ],
+    "edges": []
+}

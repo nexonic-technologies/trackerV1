@@ -1,7 +1,7 @@
 // models/ErrorLog.js
 import { Schema, model } from 'mongoose';
 
-const ErrorLogSchema = new Schema({
+const error_logsSchema = new Schema({
   message: { type: String },
   stack: { type: String },
   route: { type: String }, // API route or function name
@@ -9,4 +9,4 @@ const ErrorLogSchema = new Schema({
   level: { type: String, enum: ['Info', 'Warning', 'Error', 'Critical'], default: 'Error' }
 }, { timestamps: true });
 
-export default model('errorlogs', ErrorLogSchema);
+export default model('error_logs', error_logsSchema);

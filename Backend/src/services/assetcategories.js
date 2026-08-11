@@ -1,8 +1,9 @@
-// services/assetcategories.js
-// Service hooks for the assetcategories collection.
+// services/assets_categories.js
+// Service hooks for the assets_categories collection.
 // Loaded automatically by servicesCache.js — filename must match collection key in Collection.js.
 
 import models from '../models/Collection.js';
+
 
 export default function () {
   return {
@@ -23,7 +24,7 @@ export default function () {
 
       // 2. Duplicate code guard
       if (data.code) {
-        const existing = await models.assetcategories.findOne({
+        const existing = await models.assets_categories.findOne({
           code: data.code,
           isActive: true
         }).lean();
@@ -48,7 +49,7 @@ export default function () {
         data.code = data.code.toUpperCase().trim();
 
         // Check collision with any other document (exclude self)
-        const existing = await models.assetcategories.findOne({
+        const existing = await models.assets_categories.findOne({
           code: data.code,
           _id: { $ne: docId }
         }).lean();

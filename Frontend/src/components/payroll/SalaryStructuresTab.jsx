@@ -4,10 +4,10 @@ import toast from "react-hot-toast";
 import { Plus, X, Trash2, ChevronDown, ChevronRight, Loader2 } from "lucide-react";
 import ProfileImage from "@components/Common/ProfileImage";
 
-const EARNING_TYPES   = ["fixed", "variable", "percentage_of_basic"];
+const EARNING_TYPES = ["fixed", "variable", "percentage_of_basic"];
 const DEDUCTION_TYPES = ["fixed", "percentage_of_basic", "percentage_of_gross", "statutory"];
 
-const blankEarning   = () => ({ name: "", type: "fixed", amount: 0, taxable: true, isProratable: true });
+const blankEarning = () => ({ name: "", type: "fixed", amount: 0, taxable: true, isProratable: true });
 const blankDeduction = () => ({ name: "", type: "fixed", amount: 0, ceiling: "" });
 
 function fmt(n) { return (n || 0).toLocaleString("en-IN"); }
@@ -41,13 +41,13 @@ function computePreview(form) {
   return { gross: Math.round(grossPerMonth * 100) / 100, net: Math.round((grossPerMonth - totalDeductions) * 100) / 100 };
 }
 
-export default function SalaryStructuresTab() {
+export default function salary_structuresTab() {
   const [structures, setStructures] = useState([]);
-  const [employees, setEmployees]   = useState([]);
-  const [loading, setLoading]       = useState(true);
-  const [showForm, setShowForm]     = useState(false);
-  const [editEmp, setEditEmp]       = useState(null);
-  const [expanded, setExpanded]     = useState({});
+  const [employees, setEmployees] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [editEmp, setEditEmp] = useState(null);
+  const [expanded, setExpanded] = useState({});
 
   const fetchAll = useCallback(async () => {
     try {
@@ -97,8 +97,8 @@ export default function SalaryStructuresTab() {
       <div className="space-y-3">
         {Object.entries(grouped).map(([empKey, versions]) => {
           const current = versions[0];
-          const emp     = current.employeeId;
-          const isOpen  = expanded[empKey];
+          const emp = current.employeeId;
+          const isOpen = expanded[empKey];
 
           return (
             <div key={empKey} className="pay-card overflow-visible">
@@ -201,49 +201,49 @@ export default function SalaryStructuresTab() {
 
 function SalaryStructureForm({ employees, preselectedEmpId, onClose, onSaved }) {
   const [form, setForm] = useState({
-    employeeId:        preselectedEmpId || "",
-    ctc:               "",
-    effectiveFrom:     new Date().toISOString().slice(0, 10),
+    employeeId: preselectedEmpId || "",
+    ctc: "",
+    effectiveFrom: new Date().toISOString().slice(0, 10),
     pfEmployeePercent: 12,
-    pfCeiling:         15000,
-    esiApplicable:     true,
-    overtimeRate:      0,
-    earnings:   [
-      { name: "Basic",             type: "fixed", amount: 0, taxable: true,  isProratable: true },
-      { name: "HRA",               type: "fixed", amount: 0, taxable: true,  isProratable: true },
-      { name: "Transport",         type: "fixed", amount: 0, taxable: false, isProratable: true },
-      { name: "Medical",           type: "fixed", amount: 0, taxable: false, isProratable: true },
-      { name: "Special Allowance", type: "fixed", amount: 0, taxable: true,  isProratable: true },
+    pfCeiling: 15000,
+    esiApplicable: true,
+    overtimeRate: 0,
+    earnings: [
+      { name: "Basic", type: "fixed", amount: 0, taxable: true, isProratable: true },
+      { name: "HRA", type: "fixed", amount: 0, taxable: true, isProratable: true },
+      { name: "Transport", type: "fixed", amount: 0, taxable: false, isProratable: true },
+      { name: "Medical", type: "fixed", amount: 0, taxable: false, isProratable: true },
+      { name: "Special Allowance", type: "fixed", amount: 0, taxable: true, isProratable: true },
     ],
     deductions: [
-      { name: "PF Employee",  type: "statutory", amount: 12, ceiling: 15000 },
+      { name: "PF Employee", type: "statutory", amount: 12, ceiling: 15000 },
       { name: "ESI Employee", type: "statutory", amount: 0.75, ceiling: "" },
-      { name: "TDS",          type: "statutory", amount: 0, ceiling: "" },
+      { name: "TDS", type: "statutory", amount: 0, ceiling: "" },
     ]
   });
   const [submitting, setSubmitting] = useState(false);
 
   const preview = computePreview(form);
 
-  const setEarning  = (i, k, v) => setForm(f => { const e = [...f.earnings];  e[i] = { ...e[i], [k]: v }; return { ...f, earnings: e }; });
+  const setEarning = (i, k, v) => setForm(f => { const e = [...f.earnings]; e[i] = { ...e[i], [k]: v }; return { ...f, earnings: e }; });
   const setDeducton = (i, k, v) => setForm(f => { const d = [...f.deductions]; d[i] = { ...d[i], [k]: v }; return { ...f, deductions: d }; });
-  const addEarning   = () => setForm(f => ({ ...f, earnings:   [...f.earnings,   blankEarning()]   }));
+  const addEarning = () => setForm(f => ({ ...f, earnings: [...f.earnings, blankEarning()] }));
   const addDeduction = () => setForm(f => ({ ...f, deductions: [...f.deductions, blankDeduction()] }));
-  const removeEarning   = (i) => setForm(f => ({ ...f, earnings:   f.earnings.filter((_,x) => x !== i)   }));
-  const removeDeduction = (i) => setForm(f => ({ ...f, deductions: f.deductions.filter((_,x) => x !== i) }));
+  const removeEarning = (i) => setForm(f => ({ ...f, earnings: f.earnings.filter((_, x) => x !== i) }));
+  const removeDeduction = (i) => setForm(f => ({ ...f, deductions: f.deductions.filter((_, x) => x !== i) }));
 
   const handleSubmit = async () => {
     if (!form.employeeId) return toast.error("Select an employee");
-    if (!form.ctc)        return toast.error("CTC is required");
+    if (!form.ctc) return toast.error("CTC is required");
     try {
       setSubmitting(true);
       await PayrollService.createStructure({
         ...form,
-        ctc:               parseFloat(form.ctc),
+        ctc: parseFloat(form.ctc),
         pfEmployeePercent: parseFloat(form.pfEmployeePercent),
-        pfCeiling:         parseFloat(form.pfCeiling),
-        overtimeRate:      parseFloat(form.overtimeRate) || 0,
-        earnings:   form.earnings.map(e => ({ ...e, amount: parseFloat(e.amount) || 0 })),
+        pfCeiling: parseFloat(form.pfCeiling),
+        overtimeRate: parseFloat(form.overtimeRate) || 0,
+        earnings: form.earnings.map(e => ({ ...e, amount: parseFloat(e.amount) || 0 })),
         deductions: form.deductions.map(d => ({ ...d, amount: parseFloat(d.amount) || 0, ceiling: d.ceiling ? parseFloat(d.ceiling) : undefined }))
       });
       toast.success("Salary structure saved");

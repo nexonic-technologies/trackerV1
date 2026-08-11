@@ -27,16 +27,17 @@ export async function getEmployeeShiftSchedule(employeeId, startDate, daysAhead 
   let shiftConfig = DEFAULT_SHIFT;
 
   try {
-    const { default: models } = await import('../models/Collection.js');
+    const ShiftAssignment = getTenantModel('ShiftAssignment');
+    const Shift = getTenantModel('Shift');
 
     // Find the most recent active ShiftAssignment for this employee
-    const assignment = await models.shiftassignments
-      ?.findOne({ employeeId, isActive: true })
+    const assignment = ShiftAssignment ? await ShiftAssignment
+      .findOne({ employeeId, isActive: true })
       .sort({ startDate: -1 })
-      .lean();
+      .lean() : null;
 
-    if (assignment?.shiftId) {
-      const shift = await models.shifts?.findById(assignment.shiftId).lean();
+    if (assignment?.shiftId && Shift) {
+      const shift = await Shift.findById(assignment.shiftId).lean();
       if (shift?.startTime && shift?.endTime) {
         shiftConfig = {
           startTime:    shift.startTime,

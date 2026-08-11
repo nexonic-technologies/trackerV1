@@ -52,7 +52,7 @@ const Grn = () => {
 
   const fetchGrns = async () => {
     try {
-      const res = await axiosInstance.post("/populate/read/assetpurchases", {
+      const res = await axiosInstance.post("/populate/read/assets_purchases", {
         limit: 1000,
         populateFields: {
           vendorId: "name,gstIN,contactPerson,email,phone,address"
@@ -69,7 +69,7 @@ const Grn = () => {
 
   const fetchVendors = async () => {
     try {
-      const res = await axiosInstance.post("/populate/read/assetvendors", {
+      const res = await axiosInstance.post("/populate/read/assets_vendors", {
         filter: { status: "Active" },
         limit: 1000
       });
@@ -82,7 +82,7 @@ const Grn = () => {
 
   const fetchCategories = async () => {
     try {
-      const res = await axiosInstance.post("/populate/read/assetcategories", {
+      const res = await axiosInstance.post("/populate/read/assets_categories", {
         filter: { isActive: true },
         limit: 1000
       });
@@ -173,7 +173,7 @@ const Grn = () => {
       return;
     }
     try {
-      const res = await axiosInstance.post("/populate/create/assetvendors", {
+      const res = await axiosInstance.post("/populate/create/assets_vendors", {
         name: qvName.trim(),
         contactPerson: qvContact.trim() || undefined,
         gstIN: qvGst.trim().toUpperCase() || undefined,
@@ -181,11 +181,11 @@ const Grn = () => {
       });
       const newVendor = res.data?.data;
       toast.success("Vendor created successfully!");
-      
+
       // Update vendor lists and preselect
       await fetchVendors();
       setVendorId(newVendor._id);
-      
+
       // Reset Quick add form
       setQvName("");
       setQvContact("");
@@ -233,7 +233,7 @@ const Grn = () => {
     };
 
     try {
-      await axiosInstance.post("/populate/create/assetpurchases", payload);
+      await axiosInstance.post("/populate/create/assets_purchases", payload);
       toast.success("Purchase Order / GRN created successfully");
       fetchGrns();
       setAddModalOpen(false);
@@ -251,7 +251,7 @@ const Grn = () => {
     if (!window.confirm(actionText)) return;
 
     try {
-      await axiosInstance.put(`/populate/update/assetpurchases/${grn._id}`, { status: targetStatus });
+      await axiosInstance.put(`/populate/update/assets_purchases/${grn._id}`, { status: targetStatus });
       toast.success(`Purchase Order status updated to "${targetStatus}"`);
       if (targetStatus === "Received") {
         toast.success("Assets successfully generated and ledger updated!", { duration: 5000 });
@@ -682,7 +682,7 @@ const Grn = () => {
       {printModalOpen && selectedGrn && (
         <div className="fixed inset-0 tracker-overlay z-50 flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-white text-gray-900 rounded-lg max-w-4xl w-full p-8 shadow-tracker-overlay print-modal-content my-8 relative">
-            
+
             {/* Header controls inside modal - hidden during print */}
             <div className="absolute top-4 right-4 flex gap-2 print:hidden z-10">
               <button

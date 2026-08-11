@@ -17,7 +17,7 @@ const CURRENCIES = [
 ];
 
 const MODEL_CHOICES = [
-  'tasks', 'tickets', 'attendances', 'commentsthreads', 'feedposts', 'feedcomments', 'expenses', 'regularizations'
+  'tasks', 'tickets', 'attendances', 'comments_threads', 'feed_posts', 'feed_comments', 'expenses', 'regularizations'
 ];
 
 const TRIGGER_CHOICES = [
@@ -32,7 +32,7 @@ const NOTIF_TYPES = [
   'system', 'task', 'ticket', 'leave', 'comment', 'mention', 'reaction', 'post'
 ];
 
-export default function GeneralSettingsPage() {
+export default function general_settingsPage() {
   const [activeTab, setActiveTab] = useState('general');
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -89,7 +89,7 @@ export default function GeneralSettingsPage() {
 
   const fetchSettings = () => {
     setLoading(true);
-    axiosInstance.get('/populate/read/generalsettings')
+    axiosInstance.get('/populate/read/general_settings')
       .then(res => {
         const list = res.data?.data || [];
         if (list.length > 0) {
@@ -196,10 +196,10 @@ export default function GeneralSettingsPage() {
     try {
       const { _id, ...payload } = settings;
       if (settings._id) {
-        await axiosInstance.put(`/populate/update/generalsettings/${settings._id}`, payload);
+        await axiosInstance.put(`/populate/update/general_settings/${settings._id}`, payload);
         toast.success('General settings updated successfully');
       } else {
-        const res = await axiosInstance.post('/populate/create/generalsettings', payload);
+        const res = await axiosInstance.post('/populate/create/general_settings', payload);
         toast.success('General settings initialized');
         if (res.data?.data?._id) {
           setSettings(s => ({ ...s, _id: res.data.data._id }));
@@ -1199,7 +1199,7 @@ export default function GeneralSettingsPage() {
                                   return copy;
                                 });
                               }}
-                              placeholder="e.g. feedposts.groupMembers"
+                              placeholder="e.g. feed_posts.groupMembers"
                             />
                           </div>
                           <div>

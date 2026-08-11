@@ -7,7 +7,7 @@ const MyAssetsView = ({ employeeId }) => {
   const [loading, setLoading] = useState(true);
   const [selectedAlloc, setSelectedAlloc] = useState(null);
   const [returnModalOpen, setReturnModalOpen] = useState(false);
-  
+
   // Return Form State
   const [condition, setCondition] = useState("Good");
   const [notes, setNotes] = useState("");
@@ -62,7 +62,7 @@ const MyAssetsView = ({ employeeId }) => {
 
     setSubmitting(true);
     try {
-      await axiosInstance.put(`/populate/update/assetallocations/${selectedAlloc._id}`, {
+      await axiosInstance.put(`/populate/update/assets_allocations/${selectedAlloc._id}`, {
         status: "Returned",
         returnedCondition: condition,
         returnNotes: notes
@@ -122,7 +122,7 @@ const MyAssetsView = ({ employeeId }) => {
           {allocations.map((alloc) => {
             const asset = alloc.assetId || {};
             return (
-              <div 
+              <div
                 key={alloc._id}
                 className="bg-surface dark:bg-surface border border-gray-100 dark:border-white/[0.06] rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col justify-between overflow-hidden"
               >
@@ -216,11 +216,10 @@ const MyAssetsView = ({ employeeId }) => {
                       key={cond}
                       type="button"
                       onClick={() => setCondition(cond)}
-                      className={`py-2 px-1 text-xs font-semibold rounded-lg border text-center transition-all ${
-                        condition === cond
+                      className={`py-2 px-1 text-xs font-semibold rounded-lg border text-center transition-all ${condition === cond
                           ? "bg-indigo-500/10 border-indigo-500 text-indigo-600 dark:text-indigo-400"
                           : "bg-transparent border-gray-200 dark:border-white/[0.08] text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-white/[0.02]"
-                      }`}
+                        }`}
                     >
                       {cond}
                     </button>

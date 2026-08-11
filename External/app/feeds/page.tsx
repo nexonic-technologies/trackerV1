@@ -58,7 +58,7 @@ export default function FeedsPage() {
     setFetching(true);
     try {
       // 1. Fetch allowed external feed channels
-      const channelRes = await read('feedchannels', { sort: 'name' });
+      const channelRes = await read('feed_channels', { sort: 'name' });
       if (channelRes.success) {
         setChannels(channelRes.data || []);
       }
@@ -78,7 +78,7 @@ export default function FeedsPage() {
       if (channelId && channelId !== 'all') {
         filter.channels = channelId;
       }
-      const postsRes = await read('feedposts', {
+      const postsRes = await read('feed_posts', {
         filter,
         populateFields: 'author,channel',
         sort: '-createdAt'
@@ -116,7 +116,7 @@ export default function FeedsPage() {
     setPosts(prev => prev.map(p => p._id === post._id ? { ...p, pollOptions: updatedOptions } : p));
 
     try {
-      await update('feedposts', post._id, {
+      await update('feed_posts', post._id, {
         pollOptions: updatedOptions,
         voterModel: 'agents'
       });
@@ -130,7 +130,7 @@ export default function FeedsPage() {
 
   const fetchComments = async (postId: string) => {
     try {
-      const res = await read('feedcomments', {
+      const res = await read('feed_comments', {
         filter: { postId },
         sort: 'createdAt',
         populateFields: 'author'
@@ -156,7 +156,7 @@ export default function FeedsPage() {
     if (!text.trim()) return;
 
     try {
-      await create('feedcomments', {
+      await create('feed_comments', {
         postId,
         author: agentId,
         content: text,
@@ -164,10 +164,10 @@ export default function FeedsPage() {
       });
 
       setPosts(prev => prev.map(p => p._id === postId ? { ...p, commentsCount: (p.commentsCount || 0) + 1 } : p));
-      
+
       const post = posts.find(p => p._id === postId);
       if (post) {
-        await update('feedposts', postId, { commentsCount: (post.commentsCount || 0) + 1 });
+        await update('feed_posts', postId, { commentsCount: (post.commentsCount || 0) + 1 });
       }
 
       setNewCommentText(prev => ({ ...prev, [postId]: '' }));
@@ -245,7 +245,7 @@ export default function FeedsPage() {
       {/* Main Workspace Layout */}
       <div className="max-w-[1200px] mx-auto px-6 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          
+
           {/* Left Navigation: Feed Channels */}
           <div className="lg:col-span-1 space-y-4">
             <div className="p-4 border border-hairline bg-surface rounded-tracker-lg">
@@ -253,11 +253,10 @@ export default function FeedsPage() {
               <div className="space-y-1">
                 <button
                   onClick={() => handleChannelSelect('all')}
-                  className={`w-full text-left px-3 py-2 rounded-tracker-md text-[13px] font-semibold transition-all flex items-center justify-between ${
-                    selectedChannelId === 'all'
-                      ? 'bg-accent/10 text-accent font-bold'
-                      : 'hover:bg-surface-1 text-ink-muted'
-                  }`}
+                  className={`w-full text-left px-3 py-2 rounded-tracker-md text-[13px] font-semibold transition-all flex items-center justify-between ${selectedChannelId === 'all'
+                    ? 'bg-accent/10 text-accent font-bold'
+                    : 'hover:bg-surface-1 text-ink-muted'
+                    }`}
                 >
                   <span className="flex items-center gap-2">
                     <MdOutlineDynamicFeed className="text-base shrink-0" />
@@ -268,11 +267,10 @@ export default function FeedsPage() {
                   <button
                     key={chan._id}
                     onClick={() => handleChannelSelect(chan._id)}
-                    className={`w-full text-left px-3 py-2 rounded-tracker-md text-[13px] font-semibold transition-all flex items-center justify-between ${
-                      selectedChannelId === chan._id
-                        ? 'bg-accent/10 text-accent font-bold'
-                        : 'hover:bg-surface-1 text-ink-muted'
-                    }`}
+                    className={`w-full text-left px-3 py-2 rounded-tracker-md text-[13px] font-semibold transition-all flex items-center justify-between ${selectedChannelId === chan._id
+                      ? 'bg-accent/10 text-accent font-bold'
+                      : 'hover:bg-surface-1 text-ink-muted'
+                      }`}
                   >
                     <span className="flex items-center gap-2 truncate">
                       <FiHash className="text-base shrink-0" />
@@ -286,7 +284,7 @@ export default function FeedsPage() {
 
           {/* Right Column: Feed posts */}
           <div className="lg:col-span-3 space-y-4">
-            
+
             {/* Header info */}
             <div className="flex items-center justify-between">
               <div>
@@ -318,11 +316,10 @@ export default function FeedsPage() {
                   return (
                     <div
                       key={post._id}
-                      className={`p-5 border bg-surface rounded-tracker-lg transition-all ${
-                        isAnnouncement
-                          ? 'border-amber-400 bg-amber-500/5'
-                          : 'border-hairline hover:border-accent'
-                      }`}
+                      className={`p-5 border bg-surface rounded-tracker-lg transition-all ${isAnnouncement
+                        ? 'border-amber-400 bg-amber-500/5'
+                        : 'border-hairline hover:border-accent'
+                        }`}
                     >
                       {/* Post Header */}
                       <div className="flex justify-between items-start mb-3">
@@ -354,11 +351,10 @@ export default function FeedsPage() {
                           </div>
                         </div>
                         {post.postType && post.postType !== 'General' && (
-                          <span className={`text-[10px] px-2 py-0.5 rounded-full border font-semibold uppercase tracking-wider ${
-                            isAnnouncement
-                              ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20'
-                              : 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/20'
-                          }`}>
+                          <span className={`text-[10px] px-2 py-0.5 rounded-full border font-semibold uppercase tracking-wider ${isAnnouncement
+                            ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20'
+                            : 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 border-indigo-500/20'
+                            }`}>
                             {isAnnouncement ? '📢 Announcement' : post.postType}
                           </span>
                         )}
@@ -391,11 +387,10 @@ export default function FeedsPage() {
                                 key={idx}
                                 type="button"
                                 onClick={() => handleVote(post, idx)}
-                                className={`w-full text-left relative overflow-hidden p-2.5 rounded-tracker-md border transition-all flex items-center justify-between group ${
-                                  isUserChoice
-                                    ? 'border-accent bg-accent/5'
-                                    : 'border-hairline hover:bg-surface-1 hover:border-ink-subtle'
-                                }`}
+                                className={`w-full text-left relative overflow-hidden p-2.5 rounded-tracker-md border transition-all flex items-center justify-between group ${isUserChoice
+                                  ? 'border-accent bg-accent/5'
+                                  : 'border-hairline hover:bg-surface-1 hover:border-ink-subtle'
+                                  }`}
                               >
                                 {/* Progress overlay background */}
                                 <div
@@ -404,16 +399,14 @@ export default function FeedsPage() {
                                 />
 
                                 <div className="relative z-10 flex items-center gap-2 min-w-0 pointer-events-none">
-                                  <span className={`w-4.5 h-4.5 rounded-full border flex items-center justify-center shrink-0 text-[10px] font-bold ${
-                                    isUserChoice
-                                      ? 'border-accent bg-accent text-white'
-                                      : 'border-ink-subtle bg-white text-transparent'
-                                  }`}>
+                                  <span className={`w-4.5 h-4.5 rounded-full border flex items-center justify-center shrink-0 text-[10px] font-bold ${isUserChoice
+                                    ? 'border-accent bg-accent text-white'
+                                    : 'border-ink-subtle bg-white text-transparent'
+                                    }`}>
                                     {isUserChoice ? "✓" : ""}
                                   </span>
-                                  <span className={`text-xs font-semibold truncate ${
-                                    isUserChoice ? 'text-ink' : 'text-ink-muted group-hover:text-ink'
-                                  }`}>
+                                  <span className={`text-xs font-semibold truncate ${isUserChoice ? 'text-ink' : 'text-ink-muted group-hover:text-ink'
+                                    }`}>
                                     {option.optionText}
                                   </span>
                                 </div>

@@ -14,7 +14,7 @@ export default function isSelf(user, record, context = {}) {
     if (modelName === 'attendances') {
       return { filter: { employee: user.id } };
     }
-    if (modelName === 'dailyactivities') {
+    if (modelName === 'daily_activities') {
       return { filter: { user: user.id } };
     }
     if (modelName === 'leaves') {

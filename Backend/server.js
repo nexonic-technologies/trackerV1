@@ -7,9 +7,6 @@ import memoryMonitor from "./src/utils/memoryMonitor.js";
 dotenv.config();
 const PORT = process.env.PORT || 3000;
 
-// Memory optimization flags (must be set before app loads, but noted here for clarity)
-process.env.NODE_OPTIONS = '--max-old-space-size=4096 --expose-gc';
-
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 const getLocalIP = () => {
   const nets = os.networkInterfaces();
@@ -46,7 +43,7 @@ async function startServer() {
 
       try {
         await getPublicIP();
-      } catch (_) {}
+      } catch (_) { }
 
       memoryMonitor.startMonitoring(30000);
     });

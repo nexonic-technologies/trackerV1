@@ -1,9 +1,9 @@
 import mongoose from 'mongoose';
 
-const PaymentJournalSchema = new mongoose.Schema({
+const payment_journalsSchema = new mongoose.Schema({
   receiptNumber: { type: String, unique: true },
   clientId: { type: mongoose.Schema.Types.ObjectId, ref: 'clients', required: true, index: true },
-  orderId: { type: mongoose.Schema.Types.ObjectId, ref: 'orderacknowledgements', index: true },
+  orderId: { type: mongoose.Schema.Types.ObjectId, ref: 'order_acknowledgements', index: true },
 
   amount: { type: Number, required: true, min: 0 },
   paymentDate: { type: Date, required: true },
@@ -40,7 +40,7 @@ const PaymentJournalSchema = new mongoose.Schema({
   }
 }, { timestamps: true });
 
-PaymentJournalSchema.index({ paymentDate: -1 });
-PaymentJournalSchema.index({ clientId: 1, status: 1 });
+payment_journalsSchema.index({ paymentDate: -1 });
+payment_journalsSchema.index({ clientId: 1, status: 1 });
 
-export default mongoose.model('paymentjournals', PaymentJournalSchema);
+export default mongoose.model('payment_journals', payment_journalsSchema);

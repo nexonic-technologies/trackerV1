@@ -68,7 +68,7 @@ export default function HomePage() {
     async function fetchJobs() {
       setLoadingJobs(true);
       try {
-        const res = await fetch('/api/populate/read/jobopenings', {
+        const res = await fetch('/api/populate/read/job_openings', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({

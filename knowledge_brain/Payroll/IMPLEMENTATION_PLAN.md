@@ -46,7 +46,7 @@ version: 1.3 (currency UI tokens)
 - No `SalaryStructure`, `PayrollRun`, `Holiday` models
 - No `payrollEngine.js` computation library
 - No bulk-run / approve / pay workflow
-- No access policies for `payrolls`, `salarystructures`, `payrollruns`
+- No access policies for `payrolls`, `salary_structures`, `payroll_runs`
 - No employee self-view
 - Frontend has no salary structure management or run workflow
 
@@ -69,12 +69,12 @@ Business logic lives in **service lifecycle hooks**:
 
 | Operation | Endpoint | Hook |
 |---|---|---|
-| Trigger bulk run | `POST /populate/create/payrollruns` | `payrollruns.js` afterCreate |
-| Approve run | `PUT /populate/update/payrollruns/:id` `{ status: "Approved" }` | `payrollruns.js` beforeUpdate |
-| Mark run paid | `PUT /populate/update/payrollruns/:id` `{ status: "Paid" }` | `payrollruns.js` afterUpdate |
+| Trigger bulk run | `POST /populate/create/payroll_runs` | `payroll_runs.js` afterCreate |
+| Approve run | `PUT /populate/update/payroll_runs/:id` `{ status: "Approved" }` | `payroll_runs.js` beforeUpdate |
+| Mark run paid | `PUT /populate/update/payroll_runs/:id` `{ status: "Paid" }` | `payroll_runs.js` afterUpdate |
 | Single payroll compute | `POST /populate/create/payrolls` | `payrolls.js` beforeCreate |
 | Freeze payroll on approve | `PUT /populate/update/payrolls/:id` | `payrolls.js` beforeUpdate |
-| Version salary structure | `POST /populate/create/salarystructures` | `salarystructures.js` beforeCreate |
+| Version salary structure | `POST /populate/create/salary_structures` | `salary_structures.js` beforeCreate |
 
 ---
 
@@ -177,7 +177,7 @@ Indexes:
   { status: 1, createdAt: -1 }
   { initiatedBy: 1 }
 
-State machine (enforced in payrollruns.js beforeUpdate):
+State machine (enforced in payroll_runs.js beforeUpdate):
   Draft → Processing → Computed → Approved → Paid
   No reverse. No skipping.
 ```
@@ -387,7 +387,7 @@ beforeUpdate({ role, userId, docId, body, existingDoc }):
 
 ---
 
-#### `backend/src/services/payrollruns.js` (new)
+#### `backend/src/services/payroll_runs.js` (new)
 
 ```
 afterCreate({ role, userId, docId }):
@@ -419,7 +419,7 @@ beforeUpdate({ role, userId, docId, body, existingDoc }):
 
 ---
 
-#### `backend/src/services/salarystructures.js` (new)
+#### `backend/src/services/salary_structures.js` (new)
 
 ```
 beforeCreate({ role, userId, body }):
@@ -470,10 +470,10 @@ Add / change fields:
 status              String   enum: ['Draft','Processing','Processed','Approved','Paid']  (add Processing, Approved)
 
 // Versioned structure reference
-salaryStructureId   ObjectId  → ref: salarystructures
+salaryStructureId   ObjectId  → ref: salary_structures
 
 // Run reference
-payrollRunId        ObjectId  → ref: payrollruns
+payrollRunId        ObjectId  → ref: payroll_runs
 
 // Computed breakdown snapshots (immutable after Approved)
 earnedBreakdown     Map (String → Number)  — key: earning name, value: earned amount
@@ -504,13 +504,13 @@ Remove: `basicSalary` top-level (it now lives inside `earnedBreakdown` as `earne
 
 #### `backend/src/models/Collection.js`
 ```js
-import salarystructures from './SalaryStructure.js';
-import payrollruns from './PayrollRun.js';
+import salary_structures from './SalaryStructure.js';
+import payroll_runs from './PayrollRun.js';
 import holidays from './Holiday.js';
 
 // add to models object:
-salarystructures,
-payrollruns,
+salary_structures,
+payroll_runs,
 holidays,
 ```
 
@@ -523,11 +523,11 @@ payrolls: {
   'salaryStructureId': 'version,effectiveFrom,effectiveTo,ctc',
   'payrollRunId':      'month,year,status'
 },
-salarystructures: {
+salary_structures: {
   'employeeId': 'basicInfo.firstName,basicInfo.lastName,professionalInfo.empId,professionalInfo.department',
   'createdBy':  'basicInfo.firstName,basicInfo.lastName'
 },
-payrollruns: {
+payroll_runs: {
   'initiatedBy': 'basicInfo.firstName,basicInfo.lastName',
   'approvedBy':  'basicInfo.firstName,basicInfo.lastName'
 },
@@ -580,8 +580,8 @@ All payroll components must use the tokens added to `frontend/src/styles/tokens.
 
 | Tab | Component | Visible to |
 |---|---|---|
-| Payroll Runs | `PayrollRunsTab` | HR Admin, Super Admin |
-| Salary Structures | `SalaryStructuresTab` | HR Admin, Super Admin |
+| Payroll Runs | `payroll_runsTab` | HR Admin, Super Admin |
+| Salary Structures | `salary_structuresTab` | HR Admin, Super Admin |
 | My Payslips | `MyPayslipsTab` | All employees (isSelf policy) |
 
 Existing table + `PayslipModal` move into `MyPayslipsTab`.
@@ -591,7 +591,7 @@ Root `<div>` carries `data-module="payroll"` — all `--module-accent` reference
 
 ### 4.2 New Components
 
-#### `PayrollRunsTab.jsx`
+#### `payroll_runsTab.jsx`
 - Page header: `lmx-page-eyebrow` eyebrow + `pay-gradient-hero` is reserved for modal headers only
 - Stat strip: 4 × `pay-stat-card` — Total Runs, Processing, Computed/Approved, Paid — values use `pay-stat-card__value`
 - Run list: `pay-card` rows; status shown with `pay-status-chip--{status.toLowerCase()}`
@@ -605,8 +605,8 @@ Root `<div>` carries `data-module="payroll"` — all `--module-accent` reference
   - Approved: "Mark Paid" → `tracker-btn-accent`
 - `RunDetailDrawer`: per-employee rows; net shown with `pay-amount-md`; breakdown opens `PayslipModal`
 
-#### `SalaryStructuresTab.jsx`
-- Lists `salarystructures` per employee; version badge uses `pay-status-chip pay-status-chip--approved` for active version
+#### `salary_structuresTab.jsx`
+- Lists `salary_structures` per employee; version badge uses `pay-status-chip pay-status-chip--approved` for active version
 - "Add Structure" / "Revise": `tracker-btn-accent`
 - `SalaryStructureForm`:
   - Dynamic earnings rows: name, type, amount, taxable, isProratable (add/remove with ghost button)
@@ -616,7 +616,7 @@ Root `<div>` carries `data-module="payroll"` — all `--module-accent` reference
   - Live preview panel: `pay-summary-band` showing computed monthly gross/net as user types
     - Gross: `pay-amount-sm pay-amount-gross`
     - Net: `pay-amount-lg`
-  - On submit: `POST /populate/create/salarystructures`
+  - On submit: `POST /populate/create/salary_structures`
 - Version history: expandable rows using `pay-row` pattern; past versions shown with `pay-status-chip--processed`
 
 #### `MyPayslipsTab.jsx`
@@ -646,12 +646,12 @@ Root `<div>` carries `data-module="payroll"` — all `--module-accent` reference
 | Create / compute single payroll | `POST /populate/create/payrolls` | engine recomputes in beforeCreate |
 | Approve single payroll | `PUT /populate/update/payrolls/:id` | `{ status: "Approved" }` — frozen after this |
 | Mark single payroll paid | `PUT /populate/update/payrolls/:id` | `{ status: "Paid" }` |
-| List payroll runs | `POST /populate/read/payrollruns` | |
-| Trigger bulk run | `POST /populate/create/payrollruns` | `{ month, year, employeeIds? }` |
-| Approve run | `PUT /populate/update/payrollruns/:id` | `{ status: "Approved" }` |
-| Mark run paid | `PUT /populate/update/payrollruns/:id` | `{ status: "Paid" }` |
-| List salary structures | `POST /populate/read/salarystructures` | filter by employeeId |
-| Create / revise salary structure | `POST /populate/create/salarystructures` | service closes previous version |
+| List payroll runs | `POST /populate/read/payroll_runs` | |
+| Trigger bulk run | `POST /populate/create/payroll_runs` | `{ month, year, employeeIds? }` |
+| Approve run | `PUT /populate/update/payroll_runs/:id` | `{ status: "Approved" }` |
+| Mark run paid | `PUT /populate/update/payroll_runs/:id` | `{ status: "Paid" }` |
+| List salary structures | `POST /populate/read/salary_structures` | filter by employeeId |
+| Create / revise salary structure | `POST /populate/create/salary_structures` | service closes previous version |
 | List holidays | `POST /populate/read/holidays` | filter by year |
 | Seed holidays | `POST /populate/create/holidays` | HR Admin only |
 | Employee self payslips | `POST /populate/read/payrolls` | filter: `{ employeeId: userId }` — isSelf policy |
@@ -670,7 +670,7 @@ Seed via `backend/seedPayrollPolicies.js`.
 | Manager | ❌ | ❌ | ❌ | ❌ | full block — salary is confidential |
 | Employee | ✅ isSelf | ❌ | ❌ | ❌ | isSelf registry scopes to own employeeId |
 
-### `salarystructures`
+### `salary_structures`
 
 | Role | read | create | update | delete |
 |---|---|---|---|---|
@@ -678,7 +678,7 @@ Seed via `backend/seedPayrollPolicies.js`.
 | Manager | ❌ | ❌ | ❌ | ❌ |
 | Employee | ❌ | ❌ | ❌ | ❌ |
 
-### `payrollruns`
+### `payroll_runs`
 
 | Role | read | create | update | delete | Field restrictions on update |
 |---|---|---|---|---|---|
@@ -711,12 +711,12 @@ Seed via `backend/seedPayrollPolicies.js`.
 | TDS | Flat monthly from structure.deductions[TDS].amount | `resolveStatutory`; **TODO: statutory-compliance-engine (projected annual, 80C/80D, regime)** |
 | Overtime | overtimeHours × overtimeRate | Engine |
 | Structure version lookup | effectiveFrom ≤ payrollDate ≤ effectiveTo (or null) | `resolveStructure` |
-| Salary revision | New structure version created; old version's effectiveTo closed | `salarystructures.js` beforeCreate |
+| Salary revision | New structure version created; old version's effectiveTo closed | `salary_structures.js` beforeCreate |
 | Immutability after Approval | All salary fields frozen; only status (Approved→Paid) writable | `payrolls.js` beforeUpdate |
 | Duplicate payroll | unique index {employeeId, month, year}; re-run blocked if Approved or Paid | Mongoose index + beforeCreate |
 | finalizeRun race condition | Atomic `$inc` on processedCount/totalGross/totalNet; no optimistic reads | `finalizeRun` + `findOneAndUpdate` |
-| Run state machine | Draft → Processing → Computed → Approved → Paid; no reverse | `payrollruns.js` beforeUpdate |
-| Inactive/terminated employee | Excluded from auto-resolved employeeIds in bulk run | `payrollruns.js` afterCreate |
+| Run state machine | Draft → Processing → Computed → Approved → Paid; no reverse | `payroll_runs.js` beforeUpdate |
+| Inactive/terminated employee | Excluded from auto-resolved employeeIds in bulk run | `payroll_runs.js` afterCreate |
 | Client-sent salary values | Always overwritten by engine in beforeCreate | `payrolls.js` beforeCreate |
 | Audit trail | All mutations logged by `auditLogger.js` (existing); coarse HR-readable events in `payrollAuditEvents[]` on PayrollRun | `buildUpdateQuery` (auto) + service hooks |
 | Payslip PDF | `payslipUrl` and `generatedAt` fields on Payroll model reserved; generation logic is Phase 2 | Model placeholder |
@@ -727,8 +727,8 @@ Seed via `backend/seedPayrollPolicies.js`.
 
 ```
 HR creates PayrollRun
-  POST /populate/create/payrollruns  { month: 6, year: 2025 }
-  → payrollruns.js afterCreate
+  POST /populate/create/payroll_runs  { month: 6, year: 2025 }
+  → payroll_runs.js afterCreate
   → resolve Active employees; filter out those with no valid SalaryStructure
   → update PayrollRun: totalEmployees, status = 'Processing'
   → push audit event: processing_started
@@ -736,7 +736,7 @@ HR creates PayrollRun
 
   Each Bull worker (concurrent, up to 3):
   → payrollEngine.runPayrollForEmployee()
-     → resolveStructure()           reads: salarystructures (versioned lookup)
+     → resolveStructure()           reads: salary_structures (versioned lookup)
      → computeWorkingDays()         reads: holidays
      → computeAttendanceSummary()   reads: attendances, leaves
      → computeSalary()              dynamic earnings/deductions loop
@@ -744,15 +744,15 @@ HR creates PayrollRun
   → finalizeRun() atomic $inc       → when all done: PayrollRun.status = 'Computed'
 
 HR approves run
-  PUT /populate/update/payrollruns/:id  { status: 'Approved' }
-  → payrollruns.js beforeUpdate
+  PUT /populate/update/payroll_runs/:id  { status: 'Approved' }
+  → payroll_runs.js beforeUpdate
   → validates current = Computed; all payrolls = Processed
   → stamps approvedBy, approvedAt
   → push audit event: approved
 
 HR marks as paid
-  PUT /populate/update/payrollruns/:id  { status: 'Paid' }
-  → payrollruns.js beforeUpdate/afterUpdate
+  PUT /populate/update/payroll_runs/:id  { status: 'Paid' }
+  → payroll_runs.js beforeUpdate/afterUpdate
   → bulk-updates all linked Payroll records → status = 'Paid', paidAt = now
   → stamps paidAt on PayrollRun
   → push audit event: paid
@@ -788,21 +788,21 @@ Employee reads own payslip
 | `backend/src/models/PayrollRun.js` | Model — batch envelope with audit events |
 | `backend/src/models/Holiday.js` | Model — holiday calendar placeholder |
 | `backend/src/services/payrollEngine.js` | Computation library |
-| `backend/src/services/payrollruns.js` | Lifecycle hooks for PayrollRun |
-| `backend/src/services/salarystructures.js` | Lifecycle hooks for SalaryStructure versioning |
+| `backend/src/services/payroll_runs.js` | Lifecycle hooks for PayrollRun |
+| `backend/src/services/salary_structures.js` | Lifecycle hooks for SalaryStructure versioning |
 | `backend/seedPayrollPolicies.js` | Access policy seeder |
-| `frontend/src/pages/Payroll/PayrollRunsTab.jsx` | Frontend |
-| `frontend/src/pages/Payroll/SalaryStructuresTab.jsx` | Frontend |
+| `frontend/src/pages/Payroll/payroll_runsTab.jsx` | Frontend |
+| `frontend/src/pages/Payroll/salary_structuresTab.jsx` | Frontend |
 | `frontend/src/pages/Payroll/MyPayslipsTab.jsx` | Frontend |
 
 ### Modified Files
 | File | Change |
 |---|---|
 | `backend/src/models/Payroll.js` | Status enum expanded; add earnedBreakdown, deductionBreakdown, lopDays, overtimePay, salaryStructureId, payrollRunId, approvedBy, approvedAt, frozenAt, payslipUrl, generatedAt, remarks; remove hardcoded allowances/deductions sub-objects |
-| `backend/src/models/Collection.js` | Register: salarystructures, payrollruns, holidays |
+| `backend/src/models/Collection.js` | Register: salary_structures, payroll_runs, holidays |
 | `backend/src/services/payrolls.js` | Replace stub with full immutability-aware beforeCreate + beforeUpdate |
 | `backend/src/services/computationService.js` | Add 'payroll-compute' processor with try/catch calling finalizeRunOnFailure |
-| `backend/src/Config/defaultPopulateFields.js` | Add: payrolls, salarystructures, payrollruns, holidays entries |
+| `backend/src/Config/defaultPopulateFields.js` | Add: payrolls, salary_structures, payroll_runs, holidays entries |
 | `frontend/src/pages/Payroll/index.jsx` | Convert to 3-tab layout; delegate to tab components |
 
 ---
@@ -810,16 +810,16 @@ Employee reads own payslip
 ## 11. Brain Update (Post-Implementation)
 
 Create `knowledge_brain/Payroll/MODULE_BRAIN.md`:
-- Models: payrolls (v1.2 schema), salarystructures (versioned), payrollruns, holidays
+- Models: payrolls (v1.2 schema), salary_structures (versioned), payroll_runs, holidays
 - Engine: payrollEngine — resolveStructure, computeWorkingDays, computeAttendanceSummary, computeSalary, runPayrollForEmployee, runBulkPayroll, finalizeRun (atomic), finalizeRunOnFailure
 - Cross-module reads: attendances, leaves, holidays, shifts (weeklyOff)
-- Access: HR Admin full; Employee isSelf read on payrolls only; zero on salarystructures + payrollruns + holidays (write)
+- Access: HR Admin full; Employee isSelf read on payrolls only; zero on salary_structures + payroll_runs + holidays (write)
 - Immutability: Payroll fields frozen after status = Approved
 - Versioning: SalaryStructure lookup by effectiveFrom ≤ payrollDate ≤ effectiveTo
 
 Update `knowledge_brain/_SYSTEM/SHARED_COLLECTIONS.md`:
-- salarystructures → referenced by payrolls (salaryStructureId)
-- payrollruns → referenced by payrolls (payrollRunId)
+- salary_structures → referenced by payrolls (salaryStructureId)
+- payroll_runs → referenced by payrolls (payrollRunId)
 - holidays → read by payrollEngine.computeWorkingDays
 
 Update `knowledge_brain/_SYSTEM/SYSTEM_COVERAGE.md`:

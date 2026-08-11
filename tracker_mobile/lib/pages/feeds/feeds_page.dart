@@ -62,7 +62,7 @@ class _FeedsPageState extends State<FeedsPage> {
         },
       };
 
-      final response = await _api.readModel('feedposts', query: query);
+      final response = await _api.readModel('feed_posts', query: query);
       if (response.statusCode == 200 && response.data != null) {
         final List<dynamic> data = response.data['data'] ?? [];
         if (mounted) {
@@ -203,8 +203,12 @@ class _FeedsPageState extends State<FeedsPage> {
     if (type == 'Question') typeColor = Colors.orange;
     if (type == 'Update') typeColor = Colors.blue;
 
-    final authorDeptObj = author is Map && author['professionalInfo'] != null ? author['professionalInfo']['department'] : null;
-    final authorDept = authorDeptObj is Map ? (authorDeptObj['name'] ?? authorDeptObj['departmentName'] ?? '') : '';
+    final authorDeptObj = author is Map && author['professionalInfo'] != null
+        ? author['professionalInfo']['department']
+        : null;
+    final authorDept = authorDeptObj is Map
+        ? (authorDeptObj['name'] ?? authorDeptObj['departmentName'] ?? '')
+        : '';
 
     return Card(
       elevation: 0,
@@ -472,7 +476,7 @@ class _ComposePostSheetState extends State<_ComposePostSheet> {
         'viewsCount': 1,
       };
 
-      final res = await widget.api.createModel('feedposts', payload);
+      final res = await widget.api.createModel('feed_posts', payload);
       if (res.statusCode == 200) {
         widget.onPostCreated();
         Navigator.of(context).pop();
@@ -669,7 +673,7 @@ class _FeedPostDetailsSheetState extends State<_FeedPostDetailsSheet> {
       final nextViewsCount = (widget.post['viewsCount'] as int? ?? 0) + 1;
 
       try {
-        await widget.api.updateModel('feedposts', widget.post['_id'], {
+        await widget.api.updateModel('feed_posts', widget.post['_id'], {
           'viewedBy': _viewedBy,
           'viewsCount': nextViewsCount,
         });
@@ -688,7 +692,7 @@ class _FeedPostDetailsSheetState extends State<_FeedPostDetailsSheet> {
         'limit': 100,
         'sort': {'createdAt': 1},
       };
-      final res = await widget.api.readModel('feedcomments', query: query);
+      final res = await widget.api.readModel('feed_comments', query: query);
       if (res.statusCode == 200 && res.data != null) {
         final List<dynamic> data = res.data['data'] ?? [];
         setState(() {
@@ -718,13 +722,13 @@ class _FeedPostDetailsSheetState extends State<_FeedPostDetailsSheet> {
         'replies': [],
       };
 
-      final res = await widget.api.createModel('feedcomments', payload);
+      final res = await widget.api.createModel('feed_comments', payload);
       if (res.statusCode == 200) {
         _commentController.clear();
         // Increment commentsCount locally or trigger reload
         final nextCommentsCount =
             (widget.post['commentsCount'] as int? ?? 0) + 1;
-        await widget.api.updateModel('feedposts', widget.post['_id'], {
+        await widget.api.updateModel('feed_posts', widget.post['_id'], {
           'commentsCount': nextCommentsCount,
         });
 
@@ -750,7 +754,7 @@ class _FeedPostDetailsSheetState extends State<_FeedPostDetailsSheet> {
       }
 
       final res = await widget.api.updateModel(
-        'feedposts',
+        'feed_posts',
         widget.post['_id'],
         {'reactions': _reactions},
       );

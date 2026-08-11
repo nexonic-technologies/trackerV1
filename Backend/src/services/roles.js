@@ -1,7 +1,9 @@
 import { invalidateAllCache } from "./cbacCacheService.js";
 import { clearNavigationCache } from "../utils/contextBuilder.js";
 import { invalidatePermissions } from "../utils/permissionInvalidator.js";
-import Role from "../models/Role.js";
+import models from "../models/Collection.js";
+
+const Role = models.roles;
 
 export default function () {
   return {

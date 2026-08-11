@@ -2,10 +2,10 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { BadgeDollarSign, Play, Users, Receipt, X, BarChart3, Calendar } from "lucide-react";
 import { useUserRole } from "@hooks/useUserRole";
-import PayrollRunsTab from "@components/payroll/PayrollRunsTab";
-import SalaryStructuresTab from "@components/payroll/SalaryStructuresTab";
+import payroll_runsTab from "@components/payroll/payroll_runsTab";
+import salary_structuresTab from "@components/payroll/salary_structuresTab";
 import MyPayslipsTab from "@components/payroll/MyPayslipsTab";
-import PeriodClosuresTab from "@components/payroll/PeriodClosuresTab";
+import period_closuresTab from "@components/payroll/period_closuresTab";
 import ProfileImage from "@components/Common/ProfileImage";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -64,9 +64,9 @@ export default function PayrollPage() {
         })}
       </div>
 
-      {resolvedActive === "runs" && <PayrollRunsTab />}
-      {resolvedActive === "structures" && <SalaryStructuresTab />}
-      {resolvedActive === "closures" && <PeriodClosuresTab />}
+      {resolvedActive === "runs" && <payroll_runsTab />}
+      {resolvedActive === "structures" && <salary_structuresTab />}
+      {resolvedActive === "closures" && <period_closuresTab />}
       {resolvedActive === "payslips" && <MyPayslipsTab />}
     </div>
   );

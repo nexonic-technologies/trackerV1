@@ -39,7 +39,7 @@ const Payments = () => {
 
   const fetchPayments = async () => {
     try {
-      const res = await axiosInstance.post("/populate/read/assetpayments", {
+      const res = await axiosInstance.post("/populate/read/assets_payments", {
         limit: 1000,
         populateFields: {
           invoiceId: "invoiceNumber,totalAmount,status"
@@ -56,11 +56,11 @@ const Payments = () => {
 
   const fetchInvoices = async () => {
     try {
-      const res = await axiosInstance.post("/populate/read/assetinvoices", {
+      const res = await axiosInstance.post("/populate/read/assets_invoices", {
         limit: 1000
       });
       // Filter out paid or void invoices
-      const activeInvs = (res.data?.data || []).filter(inv => 
+      const activeInvs = (res.data?.data || []).filter(inv =>
         ["Pending", "Approved"].includes(inv.status)
       );
       setInvoices(activeInvs);
@@ -105,7 +105,7 @@ const Payments = () => {
     };
 
     try {
-      await axiosInstance.post("/populate/create/assetpayments", payload);
+      await axiosInstance.post("/populate/create/assets_payments", payload);
       toast.success("Payment transaction recorded successfully!");
       fetchInitialData();
       setModalOpen(false);
@@ -120,7 +120,7 @@ const Payments = () => {
   const handleDelete = async (row) => {
     if (!window.confirm("Are you sure you want to delete this payment entry? (Note: PO and invoice balances will not be automatically rolled back from client-side).")) return;
     try {
-      await axiosInstance.delete(`/populate/delete/assetpayments/${row._id}`);
+      await axiosInstance.delete(`/populate/delete/assets_payments/${row._id}`);
       toast.success("Payment entry deleted");
       fetchInitialData();
     } catch (error) {

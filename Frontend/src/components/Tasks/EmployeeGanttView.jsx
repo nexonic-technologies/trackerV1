@@ -239,7 +239,7 @@ const EmployeeGanttView = ({ employees = [], currentUserId, selectedEmployeeId, 
     setData(prev => prev ? { ...prev, entries: updatedEntries } : null);
 
     try {
-      await axiosInstance.put(`/populate/update/employeetaskqueues/${queueDoc._id}`, {
+      await axiosInstance.put(`/populate/update/employee_task_queues/${queueDoc._id}`, {
         queue: updatedQueue
       });
       toast.success("Queue order updated successfully!");

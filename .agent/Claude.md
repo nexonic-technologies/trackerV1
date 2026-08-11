@@ -165,8 +165,8 @@ Browser → React (pages/components)
 | Module | FE pages | Backend models |
 |--------|----------|----------------|
 | Attendance | `pages/Attendance/` | `Attendance.js`, `Regularization.js`, `Shift.js`, `Holiday.js`, `Leave*.js` |
-| HR | `pages/HR/` | `Employee.js`, `Department.js`, `Designation.js`, `Role.js`, `HRPolicy.js` |
-| Tickets | `pages/Tickets/` | `Ticket.js`, `CommentsThreads.js` |
+| HR | `pages/HR/` | `Employee.js`, `Department.js`, `Designation.js`, `Role.js`, `hr_policies.js` |
+| Tickets | `pages/Tickets/` | `Ticket.js`, `comments_threads.js` |
 | Tasks | `pages/tasks/` | `Tasks.js`, `MileStone.js`, `Todo.js` |
 | Master-Data | `pages/Master-Data/` | — |
 | CRM | `pages/CRM/` | `Client.js`, `LeadType.js`, `ReferenceType.js` |

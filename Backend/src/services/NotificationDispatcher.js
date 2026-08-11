@@ -3,6 +3,7 @@
 
 import models from '../models/Collection.js';
 import fcmService from './fcmService.js';
+
 import { io } from '../index.js';
 
 class NotificationDispatcher {
@@ -22,15 +23,15 @@ class NotificationDispatcher {
     try {
       if (!recipients) return;
       const receiversArray = Array.isArray(recipients) ? recipients : [recipients];
-      
+
       // 1. Normalize and deduplicate recipient list
       let receiverIds = [...new Set(receiversArray.filter(Boolean).map(id => id.toString()))];
-      
+
       // 2. Prevent sending notification to oneself
       if (sender) {
         receiverIds = receiverIds.filter(id => id !== sender.toString());
       }
-      
+
       if (receiverIds.length === 0) return;
 
       // 3. Map custom/legacy types to allowed schema enums
@@ -45,10 +46,10 @@ class NotificationDispatcher {
         'leave_response': 'leave',
         'leaves_request': 'leave',
         'leaves_status': 'leave',
-        'assetallocations_request': 'system',
-        'assetallocations_status': 'system',
-        'assetincidents_request': 'system',
-        'assetincidents_status': 'system',
+        'assets_allocations_request': 'system',
+        'assets_allocations_status': 'system',
+        'assets_incidents_request': 'system',
+        'assets_incidents_status': 'system',
       };
 
       const ALLOWED_TYPES = ['post', 'mention', 'reaction', 'comment', 'ticket', 'task', 'leave', 'system'];

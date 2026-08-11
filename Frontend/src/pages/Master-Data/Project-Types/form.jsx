@@ -1,4 +1,4 @@
 import { createFormPage } from "../_simpleModuleFactory";
-import { projectTypesConfig } from "./config";
+import { project_typesConfig } from "./config";
 
-export default createFormPage(projectTypesConfig);
+export default createFormPage(project_typesConfig);

@@ -41,7 +41,7 @@ export async function runTicketLifecycle() {
   const TicketStatusHistory = mongoose.model('ticket_status_history');
   const Employee = mongoose.model('employees');
   const Role = mongoose.model('roles');
-  const TaskType = mongoose.model('tasktypes');
+  const TaskType = mongoose.model('task_types');
 
   const uniqueSuffix = Date.now();
   const clientName = `Client E2E Tickets ${uniqueSuffix}`;

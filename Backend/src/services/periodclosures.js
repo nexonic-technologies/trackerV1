@@ -1,14 +1,14 @@
-// src/services/periodclosures.js
-export default function periodClosuresService() {
+// src/services/period_closures.js
+export default function period_closuresService() {
 
   /**
-   * Get financial year start month from GeneralSettings
+   * Get financial year start month from general_settings
    * Falls back to 4 (April) if not found
    */
   async function getFYStartMonth() {
     try {
-      const { default: GeneralSettings } = await import('../models/GeneralSettings.js');
-      const settings = await GeneralSettings.findOne()
+      const { default: general_settings } = await import('../models/general_settings.js');
+      const settings = await general_settings.findOne()
         .select('finance.financialYearStart')
         .lean();
       return settings?.finance?.financialYearStart ?? 4;
@@ -23,11 +23,11 @@ export default function periodClosuresService() {
   function generatePeriodLabel(startDate, endDate) {
     const start = new Date(startDate);
     const end = new Date(endDate);
-    
+
     const startMonth = start.toLocaleString('default', { month: 'long' });
     const startYear = start.getFullYear();
     const endYear = end.getFullYear();
-    
+
     if (startYear === endYear) {
       return `${startMonth} ${startYear}`;
     }
@@ -85,8 +85,8 @@ export default function periodClosuresService() {
       }
 
       // Time tracking hours
-      if (models.timetrackersessions) {
-        const timeResult = await models.timetrackersessions.aggregate([
+      if (models.time_tracker_sessions) {
+        const timeResult = await models.time_tracker_sessions.aggregate([
           { $match: { startTime: { $gte: startDate, $lte: endDate } } },
           { $group: { _id: null, totalHours: { $sum: { $divide: ['$duration', 3600] } } } }
         ]);
@@ -100,7 +100,7 @@ export default function periodClosuresService() {
         });
       }
     } catch (error) {
-      console.error('[periodclosures] computeSummary error:', error);
+      console.error('[period_closures] computeSummary error:', error);
     }
 
     return summary;
@@ -112,27 +112,27 @@ export default function periodClosuresService() {
      */
     async beforeCreate(ctx) {
       const { body, user } = ctx;
-      
+
       // Validate required fields
       if (!body.startDate) throw new Error('startDate is required');
       if (!body.endDate) throw new Error('endDate is required');
-      
+
       const startDate = new Date(body.startDate);
       const endDate = new Date(body.endDate);
-      
+
       if (startDate >= endDate) {
         throw new Error('startDate must be before endDate');
       }
 
       // Auto-generate period label
       body.periodLabel = generatePeriodLabel(startDate, endDate);
-      
+
       // Auto-derive financial year label
       body.financialYearLabel = await getFYLabel(startDate);
-      
+
       // Set creator
       body.createdBy = user?.id;
-      
+
       // Initialize modules if not provided
       if (!body.modules) {
         body.modules = {
@@ -143,7 +143,7 @@ export default function periodClosuresService() {
           quotations: { closed: false }
         };
       }
-      
+
       // Initialize summary
       body.summary = await computeSummary(startDate, endDate);
     },
@@ -162,7 +162,7 @@ export default function periodClosuresService() {
             // Closing a module
             body.modules[moduleName].closedAt = new Date();
             body.modules[moduleName].closedBy = userId;
-            
+
             // Recompute summary when closing
             body.summary = await computeSummary(existingDoc.startDate, existingDoc.endDate);
           }
@@ -173,7 +173,7 @@ export default function periodClosuresService() {
       if (body.status === 'Closed' && existingDoc.status !== 'Closed') {
         body.closedAt = new Date();
         body.closedBy = userId;
-        
+
         // Close all modules when overall period is closed
         if (!body.modules) body.modules = {};
         for (const moduleName of ['payroll', 'attendance', 'expenses', 'timeTracking', 'quotations']) {
@@ -184,7 +184,7 @@ export default function periodClosuresService() {
             body.modules[moduleName].closedBy = userId;
           }
         }
-        
+
         // Final summary computation
         body.summary = await computeSummary(existingDoc.startDate, existingDoc.endDate);
       }
@@ -203,10 +203,10 @@ export default function periodClosuresService() {
     async isPeriodClosed(date, module) {
       try {
         const { default: models } = await import('../models/Collection.js');
-        if (!models.periodclosures) return false;
+        if (!models.period_closures) return false;
 
         const targetDate = new Date(date);
-        const closure = await models.periodclosures.findOne({
+        const closure = await models.period_closures.findOne({
           startDate: { $lte: targetDate },
           endDate: { $gte: targetDate },
           status: { $in: ['Closed', 'In Progress'] },
@@ -225,10 +225,10 @@ export default function periodClosuresService() {
     async getActiveClosure(date) {
       try {
         const { default: models } = await import('../models/Collection.js');
-        if (!models.periodclosures) return null;
+        if (!models.period_closures) return null;
 
         const targetDate = new Date(date);
-        return await models.periodclosures.findOne({
+        return await models.period_closures.findOne({
           startDate: { $lte: targetDate },
           endDate: { $gte: targetDate }
         }).lean();
@@ -243,17 +243,17 @@ export default function periodClosuresService() {
     async list(filters = {}) {
       try {
         const { default: models } = await import('../models/Collection.js');
-        if (!models.periodclosures) return [];
+        if (!models.period_closures) return [];
 
         const query = {};
-        
+
         if (filters.status) query.status = filters.status;
         if (filters.financialYearLabel) query.financialYearLabel = filters.financialYearLabel;
         if (filters.module) {
           query[`modules.${filters.module}.closed`] = filters.moduleClosed !== false;
         }
 
-        return await models.periodclosures
+        return await models.period_closures
           .find(query)
           .sort({ startDate: -1 })
           .lean();
@@ -268,9 +268,9 @@ export default function periodClosuresService() {
     async getById(id) {
       try {
         const { default: models } = await import('../models/Collection.js');
-        if (!models.periodclosures) return null;
+        if (!models.period_closures) return null;
 
-        return await models.periodclosures
+        return await models.period_closures
           .findById(id)
           .populate('createdBy', 'name email')
           .populate('closedBy', 'name email')

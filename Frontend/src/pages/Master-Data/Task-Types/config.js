@@ -1,11 +1,11 @@
-import { taskTypeFormFields, taskTypeSubmit } from "../../../constants/masterDataForms";
+import { taskTypeFormFields, task_typesubmit } from "../../../constants/masterDataForms";
 import { buildSimpleModule } from "../buildSimpleModule";
 
-export const taskTypesConfig = buildSimpleModule({
+export const task_typesConfig = buildSimpleModule({
   folder: "Task-Types",
-  model: "tasktypes",
+  model: "task_types",
   title: "Task Types",
   singularName: "Task Type",
   fields: taskTypeFormFields,
-  submitButton: taskTypeSubmit,
+  submitButton: task_typesubmit,
 });

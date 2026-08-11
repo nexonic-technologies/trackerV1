@@ -17,7 +17,7 @@ const STATUS_CHIP = {
 
 function fmt(n) { return (n || 0).toLocaleString("en-IN"); }
 
-export default function PayrollRunsTab() {
+export default function payroll_runsTab() {
   const [runs, setRuns] = useState([]);
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);

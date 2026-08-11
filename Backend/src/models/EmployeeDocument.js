@@ -4,7 +4,7 @@ import mongoose from 'mongoose';
  * EmployeeDocument — tracks employee personal documents (Aadhaar, PAN, etc.)
  * with approval status workflow.
  */
-const employeeDocumentSchema = new mongoose.Schema({
+const employee_documentschema = new mongoose.Schema({
   employeeId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'employees',
@@ -41,6 +41,6 @@ const employeeDocumentSchema = new mongoose.Schema({
   }
 }, { timestamps: true });
 
-employeeDocumentSchema.index({ employeeId: 1, documentType: 1 });
+employee_documentschema.index({ employeeId: 1, documentType: 1 });
 
-export default mongoose.model('employeedocuments', employeeDocumentSchema);
+export default mongoose.model('employee_documents', employee_documentschema);

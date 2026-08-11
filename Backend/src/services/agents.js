@@ -3,7 +3,7 @@ import AgentInviteService from '../services/AgentInviteService.js';
 export default function agentService() {
   return {
     async beforeCreate(ctx) {
-      // Authorization for agents creation is handled strictly by AccessPolicies on the 'agents' model.
+      // Authorization for agents creation is handled strictly by access_policies on the 'agents' model.
     },
 
     // After create hook - automatically send invite for new agents

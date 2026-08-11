@@ -35,7 +35,7 @@ const TasksPage = () => {
 
   const [allTasks, setAllTasks] = useState([]);
   const [employees, setEmployees] = useState([]);
-  const [taskTypes, setTaskTypes] = useState([]);
+  const [task_types, settask_types] = useState([]);
   const [clients, setClients] = useState([]);
   const [loading, setLoading] = useState(true);
   const [groupBy, setGroupBy] = useState("status");
@@ -74,12 +74,12 @@ const TasksPage = () => {
         axiosInstance.post("/populate/read/employees", {
           fields: "basicInfo.firstName,basicInfo.lastName,basicInfo.profileImage",
         }),
-        axiosInstance.post("/populate/read/tasktypes"),
+        axiosInstance.post("/populate/read/task_types"),
         axiosInstance.post("/populate/read/clients", { fields: "name" }),
       ]);
       setAllTasks(tR.data.data || []);
       setEmployees(eR.data.data || []);
-      setTaskTypes(tyR.data.data || []);
+      settask_types(tyR.data.data || []);
       setClients(cR.data.data || []);
     } catch (e) { console.error(e); }
     finally { setLoading(false); }
@@ -216,18 +216,18 @@ const TasksPage = () => {
     <div className="flex flex-col h-full bg-canvas" data-module="project">
 
       {/* ── Page header ── */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-hairline-soft pb-1 mb-2">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline-soft pb-2 mb-3">
 
         {/* Left: Title & Subtitle */}
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-3 shrink-0">
           <div className="w-10 h-10 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] flex items-center justify-center text-[#0ea5e9] shadow-sm">
             <FolderKanban size={18} />
           </div>
           <div>
-            <h1 className="text-[18px] font-bold text-[#1e293b] tracking-tight leading-tight">
+            <h1 className="text-[18px] font-bold text-[#1e293b] tracking-tight leading-tight whitespace-nowrap">
               All Tasks
             </h1>
-            <div className="flex items-center gap-2 mt-0.5">
+            <div className="flex items-center gap-2 mt-0.5 whitespace-nowrap">
               <span className="text-[12px] font-medium text-[#64748b]">
                 {allTasks.length} total tasks
               </span>
@@ -245,7 +245,7 @@ const TasksPage = () => {
         </div>
 
         {/* Right: Controls & Actions */}
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5">
 
           {/* Search */}
           <div className="relative">
@@ -354,7 +354,7 @@ const TasksPage = () => {
             <FilterDropdown
               label="All Categories" value={fCategory} onChange={setFCategory}
               type="default"
-              model="projecttypes"
+              model="project_types"
               fetchFields="name"
               fetchTransform={item => ({
                 value: item.name,
@@ -400,7 +400,7 @@ const TasksPage = () => {
             onCardMove={handleCardMove}
             onCardUpdate={handleCardUpdate}
             employees={employees}
-            taskTypes={taskTypes}
+            task_types={task_types}
             clients={clients}
             showClientFilter={false}
             showFollowerFilter={false}

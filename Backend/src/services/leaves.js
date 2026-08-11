@@ -1,6 +1,8 @@
-import Leave from "../models/Leave.js";
-import Employee from "../models/Employee.js";
-import Attendance from "../models/Attendance.js";
+import models from "../models/Collection.js";
+
+const Leave = models.leaves;
+const Employee = models.employees;
+const Attendance = models.attendances;
 
 export default function leaves() {
   return {

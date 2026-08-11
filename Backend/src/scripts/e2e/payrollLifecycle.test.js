@@ -39,7 +39,7 @@ export async function runPayrollLifecycle() {
 
   // 2. Prepare access policies
   // HR Role has full access to payrolls and management capabilities
-  await models.accesspolicies.findOneAndUpdate(
+  await models.access_policies.findOneAndUpdate(
     { role: hrRole._id, modelName: 'payrolls' },
     {
       $set: {
@@ -54,7 +54,7 @@ export async function runPayrollLifecycle() {
   );
 
   // Employee Role can only read their own payroll records (isSelf)
-  await models.accesspolicies.findOneAndUpdate(
+  await models.access_policies.findOneAndUpdate(
     { role: employeeRole._id, modelName: 'payrolls' },
     {
       $set: {
@@ -81,7 +81,7 @@ export async function runPayrollLifecycle() {
   console.log('✓ Setting up salary structure for test employee...');
   const today = new Date();
   const effectiveFrom = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-  const salaryStructure = await models.salarystructures.create({
+  const salaryStructure = await models.salary_structures.create({
     employeeId: testEmployeeId,
     version: 1,
     effectiveFrom,
@@ -275,7 +275,7 @@ export async function runPayrollLifecycle() {
 
   // Clean up
   console.log('\n🗑️ Cleaning up test verification documents...');
-  await models.salarystructures.deleteOne({ _id: salaryStructure._id });
+  await models.salary_structures.deleteOne({ _id: salaryStructure._id });
   await models.payrolls.deleteMany({ employeeId: testEmployeeId });
   console.log('✓ Test data removed.');
 

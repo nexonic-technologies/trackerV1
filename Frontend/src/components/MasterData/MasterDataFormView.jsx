@@ -26,8 +26,19 @@ const MasterDataFormView = ({ config, fields: fieldsProp }) => {
   const loadRecord = customLoad
     ? customLoad
     : async (id) => {
-        const res = await axiosInstance.get(`/populate/read/${model}/${id}`);
-        return res.data?.data;
+        try {
+          const res = await axiosInstance.get(`/populate/read/${model}/${id}`);
+          const data = res.data?.data;
+          const rec = Array.isArray(data) ? data[0] : data;
+          if (rec && rec.isActive !== undefined && !rec.Status) {
+            rec.Status = rec.isActive ? "Active" : "Inactive";
+          }
+          return rec;
+        } catch (err) {
+          console.error(`[MasterDataFormView] Error loading ${model}/${id}:`, err);
+          toast.error(`Failed to load ${label}`);
+          return null;
+        }
       };
 
   const handleSubmit = (payload, meta) => {
@@ -35,11 +46,15 @@ const MasterDataFormView = ({ config, fields: fieldsProp }) => {
     const isEdit = Boolean(id);
     const draftKey = formDraftKey(model, id || "new");
 
-    const body = isEdit
+    let body = isEdit
       ? payload
       : transformSubmit
         ? transformSubmit(meta.fullPayload, { isEdit, meta })
         : meta.fullPayload;
+
+    if (body && body.Status !== undefined) {
+      body.isActive = body.Status === "Active";
+    }
 
     console.log('[MasterDataFormView] Submit:', { model, id, isEdit, payload, body, meta });
 

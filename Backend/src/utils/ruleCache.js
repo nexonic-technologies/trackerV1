@@ -7,8 +7,8 @@ let cachedRules = null;
  */
 export async function reloadRules() {
   try {
-    const { default: models } = await import('../models/Collection.js');
-    const NotificationRule = models.notificationrules;
+    const { getTenantModel } = await import('../tenant/tenantContext.js');
+    const NotificationRule = getTenantModel('NotificationRule');
     
     if (!NotificationRule) {
       console.warn('[RuleCache] notificationrules model not found in collection registry.');

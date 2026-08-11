@@ -213,7 +213,7 @@ const PAGE_CAPABILITY_MAPPING = [
   },
   {
     route: "/master-data/HR-Policies",
-    capability: "HRPolicy:view",
+    capability: "hr_policies:view",
     description: "View HR Policies"
   },
   {

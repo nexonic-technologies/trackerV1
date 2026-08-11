@@ -27,7 +27,7 @@ function formatCurrency(amount) {
   return `₹${(amount || 0).toLocaleString("en-IN")}`;
 }
 
-export default function PeriodClosuresTab() {
+export default function period_closuresTab() {
   const [closures, setClosures] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
@@ -42,7 +42,7 @@ export default function PeriodClosuresTab() {
       if (filterStatus) filter.status = filterStatus;
       if (filterFY) filter.financialYearLabel = filterFY;
 
-      const res = await PayrollService.getPeriodClosures({ 
+      const res = await PayrollService.getperiod_closures({
         filter,
         limit: 1000,
         sort: { createdAt: -1 }
@@ -88,8 +88,8 @@ export default function PeriodClosuresTab() {
 
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3">
-          <select 
-            value={filterStatus} 
+          <select
+            value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
             className="lmx-input text-[12px]"
           >
@@ -99,9 +99,9 @@ export default function PeriodClosuresTab() {
             <option value="Closed">Closed</option>
             <option value="Reopened">Reopened</option>
           </select>
-          
-          <select 
-            value={filterFY} 
+
+          <select
+            value={filterFY}
             onChange={(e) => setFilterFY(e.target.value)}
             className="lmx-input text-[12px]"
           >
@@ -151,11 +151,10 @@ export default function PeriodClosuresTab() {
             <div className="mt-3 pt-3 border-t border-hairline-soft">
               <div className="flex flex-wrap gap-2">
                 {Object.entries(closure.modules || {}).map(([moduleName, moduleData]) => (
-                  <div 
-                    key={moduleName} 
-                    className={`flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] ${
-                      moduleData.closed ? 'bg-slate-100 text-slate-600' : 'bg-emerald-50 text-emerald-600'
-                    }`}
+                  <div
+                    key={moduleName}
+                    className={`flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] ${moduleData.closed ? 'bg-slate-100 text-slate-600' : 'bg-emerald-50 text-emerald-600'
+                      }`}
                   >
                     {moduleData.closed ? <Lock size={11} /> : <Unlock size={11} />}
                     {MODULE_LABELS[moduleName] || moduleName}
@@ -190,14 +189,14 @@ export default function PeriodClosuresTab() {
             )}
 
             <div className="flex items-center gap-2 mt-3 pt-3 border-t border-hairline-soft">
-              <button 
+              <button
                 onClick={() => setDetailClosure(closure)}
                 className="tracker-btn-ghost flex items-center gap-1.5 text-[12px] py-1.5"
               >
                 <Eye size={13} /> View Details
               </button>
               {closure.status === 'Open' && (
-                <button 
+                <button
                   onClick={() => handleQuickClose(closure)}
                   className="tracker-btn-accent flex items-center gap-1.5 text-[12px] py-1.5 px-3"
                 >
@@ -205,7 +204,7 @@ export default function PeriodClosuresTab() {
                 </button>
               )}
               {closure.status === 'Closed' && (
-                <button 
+                <button
                   onClick={() => handleReopen(closure)}
                   className="tracker-btn-secondary flex items-center gap-1.5 text-[12px] py-1.5 px-3"
                 >
@@ -218,14 +217,14 @@ export default function PeriodClosuresTab() {
       </div>
 
       {showCreate && (
-        <CreateClosureModal 
-          onClose={() => setShowCreate(false)} 
+        <CreateClosureModal
+          onClose={() => setShowCreate(false)}
           onCreated={() => { setShowCreate(false); fetchClosures(); }}
         />
       )}
 
       {detailClosure && (
-        <ClosureDetailDrawer 
+        <ClosureDetailDrawer
           closure={detailClosure}
           onClose={() => setDetailClosure(null)}
           onUpdated={() => { setDetailClosure(null); fetchClosures(); }}
@@ -249,7 +248,7 @@ export default function PeriodClosuresTab() {
     if (!reason) return;
 
     try {
-      await PayrollService.updatePeriodClosure(closure._id, { 
+      await PayrollService.updatePeriodClosure(closure._id, {
         status: 'Reopened',
         reopenReason: reason
       });
@@ -306,8 +305,8 @@ function CreateClosureModal({ onClose, onCreated }) {
         <div className="p-5 space-y-4">
           <div>
             <label className="block text-[11px] font-semibold uppercase tracking-[0.4px] text-ink-muted mb-1.5">Start Date</label>
-            <input 
-              type="date" 
+            <input
+              type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
               className="lmx-input"
@@ -316,8 +315,8 @@ function CreateClosureModal({ onClose, onCreated }) {
 
           <div>
             <label className="block text-[11px] font-semibold uppercase tracking-[0.4px] text-ink-muted mb-1.5">End Date</label>
-            <input 
-              type="date" 
+            <input
+              type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
               className="lmx-input"
@@ -334,8 +333,8 @@ function CreateClosureModal({ onClose, onCreated }) {
 
         <div className="px-5 py-4 border-t border-hairline-soft flex items-center justify-end gap-3">
           <button onClick={onClose} className="tracker-btn-secondary">Cancel</button>
-          <button 
-            onClick={handleSubmit} 
+          <button
+            onClick={handleSubmit}
             disabled={submitting}
             className="tracker-btn-accent flex items-center gap-2 disabled:opacity-60"
           >
@@ -411,9 +410,9 @@ function ClosureDetailDrawer({ closure, onClose, onUpdated }) {
                       )}
                     </div>
                   </div>
-                  
+
                   {!moduleData.closed && closure.status !== 'Closed' && (
-                    <button 
+                    <button
                       onClick={() => setClosingModule(moduleName)}
                       className="tracker-btn-ghost text-[12px] py-1.5 px-3"
                     >
@@ -515,13 +514,13 @@ function ClosureDetailDrawer({ closure, onClose, onUpdated }) {
                 className="lmx-input resize-none h-20"
               />
               <div className="flex gap-2">
-                <button 
+                <button
                   onClick={() => { setClosingModule(null); setModuleRemarks(""); }}
                   className="tracker-btn-secondary flex-1"
                 >
                   Cancel
                 </button>
-                <button 
+                <button
                   onClick={() => handleModuleClose(closingModule)}
                   className="tracker-btn-accent flex-1"
                 >

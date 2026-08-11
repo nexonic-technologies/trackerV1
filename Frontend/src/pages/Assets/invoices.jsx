@@ -41,7 +41,7 @@ const Invoices = () => {
 
   const fetchInvoices = async () => {
     try {
-      const res = await axiosInstance.post("/populate/read/assetinvoices", {
+      const res = await axiosInstance.post("/populate/read/assets_invoices", {
         limit: 1000,
         populateFields: {
           purchaseId: "poNumber,vendorId"
@@ -59,7 +59,7 @@ const Invoices = () => {
 
   const fetchPurchaseOrders = async () => {
     try {
-      const res = await axiosInstance.post("/populate/read/assetpurchases", {
+      const res = await axiosInstance.post("/populate/read/assets_purchases", {
         limit: 1000,
         populateFields: {
           vendorId: "name"
@@ -123,7 +123,7 @@ const Invoices = () => {
     };
 
     try {
-      await axiosInstance.post("/populate/create/assetinvoices", payload);
+      await axiosInstance.post("/populate/create/assets_invoices", payload);
       toast.success("Invoice recorded successfully");
       fetchInvoices();
       setModalOpen(false);
@@ -138,7 +138,7 @@ const Invoices = () => {
   const handleDelete = async (row) => {
     if (!window.confirm(`Are you sure you want to delete invoice "${row.invoiceNumber}"?`)) return;
     try {
-      await axiosInstance.delete(`/populate/delete/assetinvoices/${row._id}`);
+      await axiosInstance.delete(`/populate/delete/assets_invoices/${row._id}`);
       toast.success("Invoice deleted successfully");
       fetchInvoices();
     } catch (error) {
@@ -149,7 +149,7 @@ const Invoices = () => {
 
   const handleUpdateStatus = async (id, targetStatus) => {
     try {
-      await axiosInstance.put(`/populate/update/assetinvoices/${id}`, { status: targetStatus });
+      await axiosInstance.put(`/populate/update/assets_invoices/${id}`, { status: targetStatus });
       toast.success(`Invoice status updated to "${targetStatus}"`);
       fetchInvoices();
     } catch (error) {

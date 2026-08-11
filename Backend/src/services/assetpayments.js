@@ -1,8 +1,9 @@
-// services/assetpayments.js
-// Service hooks for the assetpayments collection.
+// services/assets_payments.js
+// Service hooks for the assets_payments collection.
 // Loaded automatically by servicesCache.js.
 
 import models from '../models/Collection.js';
+
 
 export default function () {
   return {
@@ -24,15 +25,15 @@ export default function () {
     afterCreate: async (ctx) => {
       const { docId } = ctx;
       // 1. Fetch payment
-      const payment = await models.assetpayments.findById(docId).lean();
+      const payment = await models.assets_payments.findById(docId).lean();
       if (!payment || payment.status !== 'Success') return;
 
       // 2. Fetch the corresponding invoice
-      const invoice = await models.assetinvoices.findById(payment.invoiceId);
+      const invoice = await models.assets_invoices.findById(payment.invoiceId);
       if (!invoice) return;
 
       // 3. Sum all successful payments for this invoice
-      const paymentsForInvoice = await models.assetpayments.find({
+      const paymentsForInvoice = await models.assets_payments.find({
         invoiceId: invoice._id,
         status: 'Success'
       }).lean();
@@ -46,22 +47,22 @@ export default function () {
       } else if (totalPaidForInvoice > 0) {
         newInvoiceStatus = 'Approved'; // Partially paid
       }
-      
+
       invoice.status = newInvoiceStatus;
       await invoice.save();
 
       // 5. Fetch the corresponding purchase order
-      const purchase = await models.assetpurchases.findById(invoice.purchaseId);
+      const purchase = await models.assets_purchases.findById(invoice.purchaseId);
       if (!purchase) return;
 
       // 6. Recalculate total paid across all invoices for this PO
-      const siblingInvoices = await models.assetinvoices.find({
+      const siblingInvoices = await models.assets_invoices.find({
         purchaseId: purchase._id
       }).lean();
 
       const siblingInvoiceIds = siblingInvoices.map(inv => inv._id);
 
-      const allPoPayments = await models.assetpayments.find({
+      const allPoPayments = await models.assets_payments.find({
         invoiceId: { $in: siblingInvoiceIds },
         status: 'Success'
       }).lean();

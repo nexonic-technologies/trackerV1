@@ -14,7 +14,7 @@ const ActivityDetailPage = () => {
     if (!id) return;
     const fetchActivity = async () => {
       try {
-        const res = await read("dailyactivities", {
+        const res = await read("daily_activities", {
           id,
           populateFields: {
             projectType: "name",

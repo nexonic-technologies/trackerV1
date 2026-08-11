@@ -115,9 +115,9 @@ Candidates are required to view and acknowledge key company policy documents:
 When an unauthenticated request originates from the external candidate portal for candidate lookup (`/api/populate/read/candidates?filter={"applicationId":"..."}`) or pre-joining confirmation:
 
 1. **Policy Bypass & Context Synthesis (Implemented)**:
-   - Requests targeting `candidates` or `jobopenings` from `x-source: external` without an active employee JWT token bypass strict employee auth checks.
+   - Requests targeting `candidates` or `job_openings` from `x-source: external` without an active employee JWT token bypass strict employee auth checks.
    - `populateHelper.js` synthesizes a guest context (`req.user = { id: 'guest-candidate', role: 'guest', isGuest: true }`).
-   - `policyEngine.js` defines virtual permissions for `guest` / `GuestCandidate` on `candidates` (read/update) and `jobopenings` (read).
+   - `policyEngine.js` defines virtual permissions for `guest` / `GuestCandidate` on `candidates` (read/update) and `job_openings` (read).
 
 2. **Scoped Application Querying**:
    - To prevent bulk candidate data harvesting, guest queries are scoped specifically by `applicationId` filter in request parameters.
@@ -126,7 +126,7 @@ When an unauthenticated request originates from the external candidate portal fo
    - A dedicated `GuestCandidate` entry in `roles` DB collection configured with minimal scopes:
      - `candidates:read` (scoped to `applicationId`)
      - `candidates:update` (permitted fields: pre-joining form, identity numbers, document URLs)
-     - `jobopenings:read` (public job openings)
+     - `job_openings:read` (public job openings)
 
 ---
 *Created as part of Tracker HRMS Enterprise Integration Specifications.*

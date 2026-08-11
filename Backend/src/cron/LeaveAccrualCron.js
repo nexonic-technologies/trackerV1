@@ -1,5 +1,6 @@
 import models from "../models/Collection.js";
-import LeaveTransaction from "../models/LeaveTransaction.js";
+const LeaveTransaction = models.leave_transactions;
+
 
 export const jobs = [
   {

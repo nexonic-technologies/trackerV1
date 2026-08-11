@@ -5,10 +5,10 @@ export default function quotations() {
   async function checkQuotationPeriodLock(date, action) {
     try {
       const { default: models } = await import('../models/Collection.js');
-      if (!models.periodclosures) return;
+      if (!models.period_closures) return;
 
       const targetDate = new Date(date);
-      const closure = await models.periodclosures.findOne({
+      const closure = await models.period_closures.findOne({
         startDate: { $lte: targetDate },
         endDate: { $gte: targetDate },
         status: { $in: ['Closed', 'In Progress'] },
@@ -175,7 +175,7 @@ export default function quotations() {
     async afterUpdate(ctx) {
       if (ctx.createRevisionPayload) {
         const { default: models } = await import('../models/Collection.js');
-        await models.quotationrevisions.create(ctx.createRevisionPayload);
+        await models.quotation_revisions.create(ctx.createRevisionPayload);
       }
     },
 
@@ -198,11 +198,11 @@ export default function quotations() {
               leadStatus: 'Closed Won'
             });
 
-            const activeProjectTypes = await models.projecttypes.find({ isActive: true }).select('_id').lean();
-            const projectTypeIds = activeProjectTypes.map(pt => pt._id);
+            const activeproject_types = await models.project_types.find({ isActive: true }).select('_id').lean();
+            const projectTypeIds = activeproject_types.map(pt => pt._id);
 
             await models.clients.findByIdAndUpdate(clientId, {
-              $addToSet: { projectTypes: { $each: projectTypeIds } }
+              $addToSet: { project_types: { $each: projectTypeIds } }
             });
           }
         } catch (err) {

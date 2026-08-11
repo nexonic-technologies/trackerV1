@@ -1,11 +1,14 @@
 // services/cbacResolutionService.js
 // Resolves UI capabilities for frontend visibility decisions
-// This does NOT replace AccessPolicies - it only controls UI display
+// This does NOT replace access_policies - it only controls UI display
 
-import Grant from '../models/Grant.js';
-import UserOverride from '../models/UserOverride.js';
-import Capability from '../models/Capability.js';
-import Role from '../models/Role.js';
+import models from '../models/Collection.js';
+
+const Grant = models.grants;
+const UserOverride = models.user_overrides;
+const Capability = models.capabilities;
+const Role = models.roles;
+
 
 /**
  * Resolves effective UI capabilities for a user
@@ -109,7 +112,7 @@ export async function hasCapability(user, capabilityKey) {
  */
 export async function getUserCapabilitiesWithMetadata(user) {
   const capabilityKeys = await resolveUserCapabilities(user);
-  
+
   if (capabilityKeys.size === 0) {
     return [];
   }
@@ -128,10 +131,10 @@ export async function getUserCapabilitiesWithMetadata(user) {
  */
 export async function incrementPermissionVersion(userId) {
   const PermissionVersion = (await import('../models/PermissionVersion.js')).default;
-  
+
   await PermissionVersion.findOneAndUpdate(
     { userId },
-    { 
+    {
       $inc: { version: 1 },
       $set: { updatedAt: new Date() }
     },
@@ -144,9 +147,9 @@ export async function incrementPermissionVersion(userId) {
  * @param {Object} params - Audit parameters
  */
 export async function logPermissionChange({ actor, targetUser, change, reason, metadata = {} }) {
-  const PermissionAudit = (await import('../models/PermissionAudit.js')).default;
-  
-  await PermissionAudit.create({
+  const permission_audit = (await import('../models/permission_audit.js')).default;
+
+  await permission_audit.create({
     actor,
     targetUser,
     change,

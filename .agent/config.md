@@ -72,9 +72,9 @@
 
 | Module | FE Page Dir | FE Component Dir | Backend Models | Status |
 |--------|-------------|------------------|----------------|--------|
-| Attendance | `pages/Attendance/` | — | `Attendance`, `Regularization`, `Shift`, `Holiday`, `Leave`, `LeavePolicy`, `LeaveTypes` | Active |
-| HR | `pages/HR/` | `components/role/` | `Employee`, `Department`, `Designation`, `Role`, `HRPolicy` | Active |
-| Tickets | `pages/Tickets/` | — | `Ticket`, `CommentsThreads` | Active |
+| Attendance | `pages/Attendance/` | — | `Attendance`, `Regularization`, `Shift`, `Holiday`, `Leave`, `LeavePolicy`, `leave_types` | Active |
+| HR | `pages/HR/` | `components/role/` | `Employee`, `Department`, `Designation`, `Role`, `hr_policies` | Active |
+| Tickets | `pages/Tickets/` | — | `Ticket`, `comments_threads` | Active |
 | Tasks | `pages/tasks/` | — | `Tasks`, `MileStone`, `Todo` | Active |
 | Master-Data | `pages/Master-Data/` | `components/MasterData/` | — | Active |
 | CRM | `pages/CRM/` | — | `Client`, `LeadType`, `ReferenceType` | Active |

@@ -1,6 +1,7 @@
 import express from 'express';
 import { setCache } from '../utils/cache.js';
 import models from '../models/Collection.js';
+import { getAllowedModelKeys } from '../models/tenantRegistry.js';
 
 const router = express.Router();
 
@@ -8,7 +9,12 @@ const router = express.Router();
 // ?fields=true → also returns top-level schema field names per model
 router.get('/models', (req, res) => {
     try {
-        const modelNames = Object.keys(models).sort();
+        let modelNames = Object.keys(models).sort();
+
+        const allowedModelKeys = getAllowedModelKeys(req.enabledModules);
+        if (allowedModelKeys) {
+            modelNames = modelNames.filter(name => allowedModelKeys.has(name.toLowerCase()));
+        }
 
         if (req.query.fields === 'true') {
             const fieldMap = {};
@@ -60,7 +66,7 @@ router.post('/refresh-policy', async (req, res) => {
 
 /**
  * POST /api/config/seed-model-policies
- * Body: { models: ['statusconfigs','statusmappings'], permissions: { read, create, update, delete } }
+ * Body: { models: ['status_configss','status_mappings'], permissions: { read, create, update, delete } }
  *
  * Creates AccessPolicy records for ALL existing roles for each listed model,
  * then refreshes the policy cache. Safe to call multiple times (upsert).
@@ -108,7 +114,7 @@ router.post('/seed-model-policies', async (req, res) => {
             }
         }
 
-        const result = await models.accesspolicies.bulkWrite(ops);
+        const result = await models.access_policies.bulkWrite(ops);
 
         // Refresh cache so new policies take effect immediately (no restart needed)
         await setCache();

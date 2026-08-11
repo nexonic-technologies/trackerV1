@@ -99,13 +99,13 @@ export function getRoleConfig(roleName) {
  */
 
 export const WIDGET_GROUPS = {
-  org:      { label: 'Organisation Stats', color: 'blue' },
+  org: { label: 'Organisation Stats', color: 'blue' },
   employee: { label: 'My Stats', color: 'green' },
-  panels:   { label: 'Panels & Tables', color: 'purple' },
+  panels: { label: 'Panels & Tables', color: 'purple' },
   // V2 groups — new dashboard architecture
-  v2_core:  { label: 'V2 — Core Sections', color: 'blue' },
+  v2_core: { label: 'V2 — Core Sections', color: 'blue' },
   v2_stats: { label: 'V2 — Stat Cards', color: 'green' },
-  v2_panels:{ label: 'V2 — Action Panels', color: 'purple' },
+  v2_panels: { label: 'V2 — Action Panels', color: 'purple' },
 };
 
 export const WIDGET_REGISTRY = [
@@ -274,14 +274,14 @@ export const WIDGET_REGISTRY = [
     label: 'Payroll Status',
     description: 'Current month payroll processing status',
     group: 'v2_stats',
-    needsData: ['payrollruns'],
+    needsData: ['payroll_runs'],
   },
   {
     id: 'v2_stat_payroll_cost',
     label: 'Payroll Cost',
     description: 'Total payroll cost for current month',
     group: 'v2_stats',
-    needsData: ['payrollruns'],
+    needsData: ['payroll_runs'],
   },
 
   // — V2 MD/Executive Panels —
@@ -297,7 +297,7 @@ export const WIDGET_REGISTRY = [
     label: 'Financial Exposure',
     description: 'Total payroll exposure with LOP impact count',
     group: 'v2_stats',
-    needsData: ['payrollruns', 'payrolls'],
+    needsData: ['payroll_runs', 'payrolls'],
   },
 
   // — V2 Employee Panels —

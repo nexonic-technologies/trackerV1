@@ -132,7 +132,7 @@ const TaskDetailPage = () => {
     if (!threadId) return;
     try {
       const populateFields = { "comments.commentedBy": "basicInfo.firstName,basicInfo.lastName,basicInfo.profileImage" };
-      const res = await axiosInstance.post(`/populate/read/commentsthreads/${threadId}`, {
+      const res = await axiosInstance.post(`/populate/read/comments_threads/${threadId}`, {
         populateFields
       });
       setComments(res.data.data?.comments || []);
@@ -192,7 +192,7 @@ const TaskDetailPage = () => {
     setSubmitting(true);
     try {
       const threadId = typeof task.commentsThread === "object" ? task.commentsThread._id : task.commentsThread;
-      await axiosInstance.put(`/populate/update/commentsthreads/${threadId}`, {
+      await axiosInstance.put(`/populate/update/comments_threads/${threadId}`, {
         $push: { comments: { commentedBy: user.id, message: newComment, mentions: [] } },
       });
       setNewComment("");
@@ -746,11 +746,10 @@ const TaskDetailPage = () => {
                 <button
                   type="button"
                   onClick={saveEstHours}
-                  className={`px-3 py-2 rounded-tracker-md text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-xs border ${
-                    estHoursInput.trim() !== String(task?.estimatedHours ?? '')
+                  className={`px-3 py-2 rounded-tracker-md text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-xs border ${estHoursInput.trim() !== String(task?.estimatedHours ?? '')
                       ? 'bg-brand text-white border-brand hover:bg-brand-dark'
                       : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400'
-                  }`}
+                    }`}
                   title="Save Estimated Hours"
                 >
                   <Check size={14} className="stroke-[3]" />

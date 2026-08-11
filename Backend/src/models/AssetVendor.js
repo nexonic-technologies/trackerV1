@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const AssetVendorSchema = new mongoose.Schema({
+const assets_vendorsSchema = new mongoose.Schema({
   name: { type: String, required: true, unique: true, trim: true },
   contactPerson: { type: String, trim: true },
   email: { type: String, lowercase: true, trim: true },
@@ -18,4 +18,4 @@ const AssetVendorSchema = new mongoose.Schema({
 
 
 
-export default mongoose.model("assetvendors", AssetVendorSchema);
+export default mongoose.model("assets_vendors", assets_vendorsSchema);

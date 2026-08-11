@@ -14,12 +14,12 @@ export default function payrolls() {
   async function checkPayrollPeriodLock(month, year, action) {
     try {
       const { default: models } = await import('../models/Collection.js');
-      if (!models.periodclosures) return;
+      if (!models.period_closures) return;
 
       // Create date from month/year (first day of the month)
       const targetDate = new Date(year, month - 1, 1);
-      
-      const closure = await models.periodclosures.findOne({
+
+      const closure = await models.period_closures.findOne({
         startDate: { $lte: targetDate },
         endDate: { $gte: targetDate },
         status: { $in: ['Closed', 'In Progress'] },
@@ -50,7 +50,7 @@ export default function payrolls() {
 
       const { default: Payroll } = await import('../models/Payroll.js');
       const existing = await Payroll.findOne({ employeeId, month: Number(month), year: Number(year) }).lean();
-      
+
       if (existing) {
         if (['Approved', 'Paid'].includes(existing.status)) {
           throw new Error(`Payroll for employee ${employeeId} ${month}/${year} is already ${existing.status} — cannot recompute.`);
@@ -111,7 +111,7 @@ export default function payrolls() {
         if (body.status === 'Approved') {
           body.approvedBy = userId;
           body.approvedAt = new Date();
-          body.frozenAt   = new Date();
+          body.frozenAt = new Date();
         }
         if (body.status === 'Paid') {
           body.paidAt = new Date();

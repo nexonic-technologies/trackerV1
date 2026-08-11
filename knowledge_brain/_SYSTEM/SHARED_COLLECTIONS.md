@@ -24,16 +24,16 @@ The table below maps the structural relationships between collections.
 
 | Target Model | Inbound References (Referenced By) | Outbound References | Shared Ownership / Consumers |
 | :--- | :--- | :--- | :--- |
-| `employees` | `Attendance`, `CommentsThreads`, `DailyActivity`, `Leave`, `notifications`, `NotificationReceptionist`, `Regularization`, `Session`, `Tasks`, `Ticket`, `Todo`, `Asset`, `AssetAllocation`, `AssetIncident`, `AssetRepair`, `AssetCategory`, `AssetPurchase`, `AssetStockLedger`, `FeedPost`, `FeedComment`, `FeedGroup`, `FeedChannel`, `TicketComment`, `TicketCommentRead`, `EmployeeLifecycleHistory` | `departments` (department), `designations` (designation), `roles` (role), `employees` (manager), `leavepolicies` (leavePolicyOverride), `salarystructures` (salaryStructure) | Owned by HR Module; consumed by all transactional, payroll, and authorization systems. |
-| `employeelifecyclehistories` | None (Audit Timeline UI, Reporting) | `employees` (employeeId, changedBy) | Career lifecycle audit timeline owned by HR Module; immutable audit log. |
-| `salarystructures` | `Employee`, `Payroll`, `PayrollRun` | `employees` (employeeId, createdBy) | Versioned salary package structures owned by Payroll & HR Module. |
-| `departments` | `Employee`, `Agent`, `Leave`, `Regularization`, `SideBar`, `AssetAllocation`, `AssetIncident`, `Ticket`, `LeavePolicy` | `leavepolicies` (leavePolicy), `attendancepolicies` (attendancePolicy), `employees` (manager), `designations` (designations) | Managed by HR Masters; consumed by Attendance, Payroll, and Ticketing routing. |
-| `roles` | `AccessPolicies`, `Employee`, `LeavePolicy` | None | Owned by Security Core; consumed by authorization checks and menus. |
-| `statusconfigs` | `Tasks`, `Tickets`, `Expenses`, `Leaves`, `Regularizations`, `DailyActivities`, `HRPolicies` | None | Central configuration registry; consumed by frontend workflows to render labels/colors. |
-| `statusmappings` | `ticketTaskSync.js` | None | Synchronization router; maps tasks to tickets to coordinate state changes. |
+| `employees` | `Attendance`, `comments_threads`, `DailyActivity`, `Leave`, `notifications`, `NotificationReceptionist`, `Regularization`, `Session`, `Tasks`, `Ticket`, `Todo`, `Asset`, `AssetAllocation`, `AssetIncident`, `AssetRepair`, `AssetCategory`, `AssetPurchase`, `AssetStockLedger`, `FeedPost`, `FeedComment`, `FeedGroup`, `FeedChannel`, `TicketComment`, `TicketCommentRead`, `EmployeeLifecycleHistory` | `departments` (department), `designations` (designation), `roles` (role), `employees` (manager), `leave_policies` (leavePolicyOverride), `salary_structures` (salaryStructure) | Owned by HR Module; consumed by all transactional, payroll, and authorization systems. |
+| `employee_life_cycle_histories` | None (Audit Timeline UI, Reporting) | `employees` (employeeId, changedBy) | Career lifecycle audit timeline owned by HR Module; immutable audit log. |
+| `salary_structures` | `Employee`, `Payroll`, `PayrollRun` | `employees` (employeeId, createdBy) | Versioned salary package structures owned by Payroll & HR Module. |
+| `departments` | `Employee`, `Agent`, `Leave`, `Regularization`, `SideBar`, `AssetAllocation`, `AssetIncident`, `Ticket`, `LeavePolicy` | `leave_policies` (leavePolicy), `attendance_policies` (attendancePolicy), `employees` (manager), `designations` (designations) | Managed by HR Masters; consumed by Attendance, Payroll, and Ticketing routing. |
+| `roles` | `access_policies`, `Employee`, `LeavePolicy` | None | Owned by Security Core; consumed by authorization checks and menus. |
+| `status_configss` | `Tasks`, `Tickets`, `Expenses`, `Leaves`, `Regularizations`, `daily_activities`, `HRPolicies` | None | Central configuration registry; consumed by frontend workflows to render labels/colors. |
+| `status_mappings` | `ticketTaskSync.js` | None | Synchronization router; maps tasks to tickets to coordinate state changes. |
 | `clients` | `Agent`, `DailyActivity`, `Expense`, `Tasks`, `Ticket` | None | Client portal registries; consumed by Project Tracking and Billing systems. |
-| `leavetypes` | `Attendance`, `Employee`, `Leave`, `LeavePolicy` | None | HR policies config; consumed by attendance logs and payroll calculations. |
-| `projecttypes` | `Client`, `DailyActivity`, `Tasks`, `Ticket` | None | Project registries; consumed by Task board and time tracking. |
+| `leave_types` | `Attendance`, `Employee`, `Leave`, `LeavePolicy` | None | HR policies config; consumed by attendance logs and payroll calculations. |
+| `project_types` | `Client`, `DailyActivity`, `Tasks`, `Ticket` | None | Project registries; consumed by Task board and time tracking. |
 
 ---
 
@@ -42,8 +42,8 @@ The table below maps the structural relationships between collections.
 All workflow models carry two status fields to decouple operational workflow positions from record lifecycles.
 
 ### Field Definitions
-1. **`status`**: Represents the operational position of a record in its workflow (e.g., *Pending*, *In Progress*, *Resolved*, *Closed*). Governed by `statusconfigs.workflowStatuses`.
-2. **`metaStatus`**: Represents the system-wide record state (e.g., *active*, *inactive*, *draft*, *archive*, *deleted*). Governed by `statusconfigs.metaStatuses`.
+1. **`status`**: Represents the operational position of a record in its workflow (e.g., *Pending*, *In Progress*, *Resolved*, *Closed*). Governed by `status_configss.workflowStatuses`.
+2. **`metaStatus`**: Represents the system-wide record state (e.g., *active*, *inactive*, *draft*, *archive*, *deleted*). Governed by `status_configss.metaStatuses`.
 
 ### Workflow Status Mapping Matrix
 
@@ -54,7 +54,7 @@ All workflow models carry two status fields to decouple operational workflow pos
 | `expenses` | `expenses` | pending | active | `payrollEngine.js` / Finance audit |
 | `leaves` | `leaves` | Pending | active | `attendanceService.js` / HR approvals |
 | `regularizations` | `regularizations` | Pending | active | `attendanceService.js` / Clock-in corrections |
-| `dailyactivities` | `dailyactivities` | Pending | active | Time tracker sessions |
+| `daily_activities` | `daily_activities` | Pending | active | Time tracker sessions |
 | `hrpolicies` | `hrpolicies` | Draft | active | Global Employee Portal |
 
 ---

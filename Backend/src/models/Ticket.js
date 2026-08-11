@@ -5,11 +5,11 @@ const ticketSchema = new mongoose.Schema({
   title: { type: String, required: true, maxlength: 200 },
   userStory: { type: String }, // This will be visible to external clients
   description: { type: String, required: true }, // Agent provides description, can be used as userStory
-  projectTypeId: { type: mongoose.Schema.Types.ObjectId, ref: 'projecttypes' }, // Optional, to be selected by agent
+  projectTypeId: { type: mongoose.Schema.Types.ObjectId, ref: 'project_types' }, // Optional, to be selected by agent
   productId: { type: mongoose.Schema.Types.ObjectId, ref: 'products' },
-  type: { 
-    type: mongoose.Schema.Types.ObjectId, 
-    ref: 'tasktypes',
+  type: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'task_types',
     required: true
   },
   impactAnalysis: { type: String },
@@ -17,13 +17,13 @@ const ticketSchema = new mongoose.Schema({
   acceptanceCriteria: { type: String },
   clientId: { type: mongoose.Schema.Types.ObjectId, ref: 'clients' },
   taskTypeId: { type: mongoose.Schema.Types.ObjectId, ref: 'TaskType' },
-  priority: { 
-    type: String, 
-    enum: ['Low', 'Medium', 'High', 'Critical'], 
-    default: 'Medium' 
+  priority: {
+    type: String,
+    enum: ['Low', 'Medium', 'High', 'Critical'],
+    default: 'Medium'
   },
-  status: { 
-    type: String, 
+  status: {
+    type: String,
     default: 'Open',
     index: true
   },
@@ -35,21 +35,21 @@ const ticketSchema = new mongoose.Schema({
   createdBy: { type: mongoose.Schema.Types.ObjectId, refPath: 'createdByModel', required: true },
   createdByModel: { type: String, enum: ['employees', 'agents'], required: true },
   assignedTo: [{ type: mongoose.Schema.Types.ObjectId, ref: 'employees' }], // Multiple assignees
-  accountManager: { 
-    type: mongoose.Schema.Types.ObjectId, 
+  accountManager: {
+    type: mongoose.Schema.Types.ObjectId,
     ref: 'employees',
-    get: function() {
+    get: function () {
       return this.clientId?.accountManager || this.assignedTo?.[0];
     }
   },
   department: { type: mongoose.Schema.Types.ObjectId, ref: 'Department' },
-  
+
   // Task synchronization fields
   linkedTaskId: { type: mongoose.Schema.Types.ObjectId, ref: 'tasks' },
   isConvertedToTask: { type: Boolean, default: false },
   convertedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'employees' },
   convertedAt: { type: Date },
-  
+
   // Milestone fields (optional)
   milestoneId: { type: mongoose.Schema.Types.ObjectId, ref: 'milestones', index: true },
   milestoneStatus: {
@@ -58,7 +58,7 @@ const ticketSchema = new mongoose.Schema({
     default: 'Pending',
     index: true
   },
-  
+
   dueDate: { type: Date },
   startDate: { type: Date, default: Date.now },
   liveHours: { type: Number, default: 0 },
@@ -69,7 +69,7 @@ const ticketSchema = new mongoose.Schema({
   // ETA — auto-computed, read-only from frontend
   // Classification (planned vs adhoc) is derived at read time via linkedTaskId.sprintId, never stored
   etaEstimatedDelivery: { type: Date, index: true }, // shift-walk computed delivery date
-  etaComputedAt:        { type: Date }               // when ETA was last calculated
+  etaComputedAt: { type: Date }               // when ETA was last calculated
 }, {
   timestamps: true,
   toJSON: { virtuals: true },
@@ -90,17 +90,17 @@ ticketSchema.virtual('attachments', {
 });
 
 // Auto-generate ticket ID and handle userStory fallback
-ticketSchema.pre('save', async function(next) {
+ticketSchema.pre('save', async function (next) {
   if (!this.ticketId) {
     const count = await this.constructor.countDocuments();
     this.ticketId = `TKT${String(count + 1).padStart(6, '0')}`;
   }
-  
+
   // Use description as userStory if userStory is not provided
   if (!this.userStory && this.description) {
     this.userStory = this.description;
   }
-  
+
   next();
 });
 

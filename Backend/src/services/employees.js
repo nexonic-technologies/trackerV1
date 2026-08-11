@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import { getTenantStore } from '../tenant/tenantContext.js';
 
 async function resolveEmployeeLeavePolicy(professionalInfo, models, evalDate = new Date()) {
   if (!professionalInfo) return null;
@@ -23,8 +24,8 @@ async function resolveEmployeeLeavePolicy(professionalInfo, models, evalDate = n
         { effectiveTo: { $gte: evalDate } }
       ]
     })
-    .populate('leaves.leaveType')
-    .lean();
+      .populate('leaves.leaveType')
+      .lean();
     if (comboPolicy) return comboPolicy;
   }
 
@@ -40,8 +41,8 @@ async function resolveEmployeeLeavePolicy(professionalInfo, models, evalDate = n
         { effectiveTo: { $gte: evalDate } }
       ]
     })
-    .populate('leaves.leaveType')
-    .lean();
+      .populate('leaves.leaveType')
+      .lean();
     if (deptPolicy) return deptPolicy;
 
     const dept = await models.departments.findById(professionalInfo.department)
@@ -65,8 +66,8 @@ async function resolveEmployeeLeavePolicy(professionalInfo, models, evalDate = n
         { effectiveTo: { $gte: evalDate } }
       ]
     })
-    .populate('leaves.leaveType')
-    .lean();
+      .populate('leaves.leaveType')
+      .lean();
     if (desigPolicy) return desigPolicy;
 
     const desig = await models.designations.findById(professionalInfo.designation)
@@ -139,6 +140,30 @@ export default function employeesService() {
      */
     async beforeCreate(ctx) {
       const { body } = ctx;
+
+      // ── Max Users Capacity Limit Guard ──
+      try {
+        const store = getTenantStore();
+        const maxUsers = store?.tenant?.settings?.maxUsers;
+        if (maxUsers && typeof maxUsers === 'number' && maxUsers > 0) {
+          const models = store.models || ctx.models;
+          if (models && models.employees) {
+            const currentActiveCount = await models.employees.countDocuments({
+              status: { $in: ['Active', 'OnLeave', 'Probation'] }
+            });
+            if (currentActiveCount >= maxUsers) {
+              const err = new Error(`[MaxUsersExceeded] Cannot create employee. Maximum user limit of ${maxUsers} active user(s) reached for this tenant subscription.`);
+              err.statusCode = 400;
+              throw err;
+            }
+          }
+        }
+      } catch (err) {
+        if (err.statusCode === 400 || err.message.includes('[MaxUsersExceeded]')) {
+          throw err;
+        }
+      }
+
       if (body?.authInfo?.password) {
         const salt = await bcrypt.genSalt(12);
         body.authInfo.password = await bcrypt.hash(body.authInfo.password, salt);
@@ -190,7 +215,7 @@ export default function employeesService() {
 
       if (body?.status && (body.status === 'Inactive' || body.status === 'Terminated')) {
         const { default: models } = await import('../models/Collection.js');
-        const activeAllocCount = await models.assetallocations.countDocuments({
+        const activeAllocCount = await models.assets_allocations.countDocuments({
           employeeId: docId,
           status: 'Active'
         });

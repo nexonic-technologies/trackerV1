@@ -1,4 +1,5 @@
 import models from "../../models/Collection.js";
+
 import fcmService from "../../services/fcmService.js";
 import { sendNotification } from "../notificationService.js";
 import { resolveActor } from "../workflow/actorResolver.js";
@@ -31,7 +32,7 @@ class ApprovalEngine {
         const employee = await models.employees.findById(empId)
           .populate('professionalInfo.reportingManager')
           .lean();
-        
+
         const fallbackManagerId = employee?.professionalInfo?.reportingManager?._id;
         if (!fallbackManagerId) {
           throw new Error("No reporting manager or workflow steps found for this employee.");
@@ -58,13 +59,13 @@ class ApprovalEngine {
       // Resolve the first step approver
       const firstStep = workflow.steps[0];
       const resolvedApproverId = await this.resolveApprover(firstStep, empId, deptId);
-      
+
       if (!resolvedApproverId) {
         throw new Error(`Failed to resolve approver for step 1 of type: ${firstStep.approverType}`);
       }
 
       document.managerId = resolvedApproverId;
-      
+
       // Initialize steps structure in document
       for (let i = 0; i < workflow.steps.length; i++) {
         const step = workflow.steps[i];
@@ -95,7 +96,7 @@ class ApprovalEngine {
   async advanceWorkflow(document, approverId, status, comment) {
     try {
       const modelName = document.constructor.modelName; // Mongoose collection name e.g. 'leaves'
-      
+
       // Auto-fallback check for legacy or uninitialized workflow records
       if (!document.approvals || document.approvals.length === 0) {
         document.approvals = [{
@@ -124,7 +125,7 @@ class ApprovalEngine {
         document.status = 'Rejected';
         document.rejectedBy = approverId;
         document.rejectedAt = new Date();
-        
+
         // Dynamic comments resolution
         if (document.schema.path('approverComment')) {
           document.approverComment = comment;
@@ -172,7 +173,7 @@ class ApprovalEngine {
       document.status = 'Approved';
       document.approvedBy = approverId;
       document.approvedAt = new Date();
-      
+
       // Dynamic comments resolution
       if (document.schema.path('approverComment')) {
         document.approverComment = comment;
@@ -216,8 +217,8 @@ class ApprovalEngine {
         // Escalate to Department Manager
         const dept = await models.departments.findById(document.departmentId).select('manager').lean();
         escalatedApproverId = dept?.manager;
-      } 
-      
+      }
+
       if (!escalatedApproverId || escalatedApproverId.toString() === activeApproval.approverId?.toString()) {
         // Fallback: Escalate to HR Role
         const hrRole = await models.roles.findOne({ name: { $regex: /HR/i }, isActive: true }).select('_id').lean();
@@ -236,7 +237,7 @@ class ApprovalEngine {
       }
 
       document.managerId = escalatedApproverId;
-      
+
       // Update or create next step if it doesn't exist
       const totalSteps = document.approvals.length;
       if (currentIndex + 1 < totalSteps) {
@@ -282,13 +283,13 @@ class ApprovalEngine {
       } else if (modelName === 'regularizations') {
         typeLabel = 'Regularization';
         relatedModel = 'Regularization';
-      } else if (modelName === 'assetallocations') {
+      } else if (modelName === 'assets_allocations') {
         typeLabel = 'Asset Allocation';
         relatedModel = 'AssetAllocation';
-      } else if (modelName === 'assetincidents') {
+      } else if (modelName === 'assets_incidents') {
         typeLabel = 'Asset Incident';
         relatedModel = 'AssetIncident';
-      } else if (modelName === 'employeetaskqueuerequests') {
+      } else if (modelName === 'employee_task_queue_requests') {
         typeLabel = 'Task Queue Request';
         relatedModel = 'EmployeeTaskQueueRequest';
       }
@@ -326,13 +327,13 @@ class ApprovalEngine {
       } else if (modelName === 'regularizations') {
         typeLabel = 'Regularization';
         relatedModel = 'Regularization';
-      } else if (modelName === 'assetallocations') {
+      } else if (modelName === 'assets_allocations') {
         typeLabel = 'Asset Allocation';
         relatedModel = 'AssetAllocation';
-      } else if (modelName === 'assetincidents') {
+      } else if (modelName === 'assets_incidents') {
         typeLabel = 'Asset Incident';
         relatedModel = 'AssetIncident';
-      } else if (modelName === 'employeetaskqueuerequests') {
+      } else if (modelName === 'employee_task_queue_requests') {
         typeLabel = 'Task Queue Request';
         relatedModel = 'EmployeeTaskQueueRequest';
       }

@@ -1,5 +1,6 @@
 import models from '../models/Collection.js';
 
+
 class TicketTaskSyncService {
   // Sync task status back to ticket
   async syncTaskStatusToTicket(taskId, newStatus, updatedBy) {
@@ -7,18 +8,18 @@ class TicketTaskSyncService {
       const task = await models.tasks.findById(taskId);
       if (!task || !task.linkedTicketId) return;
 
-      const statusMapping = {
-        'Backlogs':    'Open',
-        'To Do':       'Open',
+      const status_mapping = {
+        'Backlogs': 'Open',
+        'To Do': 'Open',
         'In Progress': 'In Progress',
-        'In Review':   'In Progress',
-        'Approved':    'Resolved',
-        'Rejected':    'In Progress',
-        'Completed':   'Resolved',
-        'Closed':      'Closed',
+        'In Review': 'In Progress',
+        'Approved': 'Resolved',
+        'Rejected': 'In Progress',
+        'Completed': 'Resolved',
+        'Closed': 'Closed',
       };
 
-      const ticketStatus = statusMapping[newStatus];
+      const ticketStatus = status_mapping[newStatus];
       if (!ticketStatus) return;
 
       const ticket = await models.tickets.findById(task.linkedTicketId);
@@ -67,18 +68,18 @@ class TicketTaskSyncService {
         models.tasks.findById(taskId)
       ]);
 
-      const statusMapping = {
-        'Backlogs':    'Open',
-        'To Do':       'Open',
+      const status_mapping = {
+        'Backlogs': 'Open',
+        'To Do': 'Open',
         'In Progress': 'In Progress',
-        'In Review':   'In Progress',
-        'Approved':    'Resolved',
-        'Rejected':    'In Progress',
-        'Completed':   'Resolved',
-        'Closed':      'Closed',
+        'In Review': 'In Progress',
+        'Approved': 'Resolved',
+        'Rejected': 'In Progress',
+        'Completed': 'Resolved',
+        'Closed': 'Closed',
       };
 
-      const expectedTicketStatus = statusMapping[task?.status] || 'Open';
+      const expectedTicketStatus = status_mapping[task?.status] || 'Open';
 
       return {
         isLinked: ticket?.linkedTaskId?.toString() === taskId && task?.linkedTicketId?.toString() === ticketId,

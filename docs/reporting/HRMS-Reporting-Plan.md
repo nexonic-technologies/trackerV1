@@ -3,7 +3,7 @@
 > **Module:** HRMS (Human Resource Management System)
 > **Version:** 1.0 — July 2026
 > **Covers:** Employees · Attendance · Leave · Payroll · Recruitment · Onboarding
-> **Source Models:** `Employee`, `EmployeeLifecycleHistory`, `Attendance`, `Leave`, `LeaveTypes`, `LeavePolicy`, `LeaveTransaction`, `Regularization`, `Shift`, `Payroll`, `PayrollRun`, `SalaryStructure`, `Holiday`, `Onboarding`, `OnboardingTemplate`, `Candidate`, `JobOpening`, `WFHRequest`, `CompOffRequest`
+> **Source Models:** `Employee`, `EmployeeLifecycleHistory`, `Attendance`, `Leave`, `leave_types`, `LeavePolicy`, `LeaveTransaction`, `Regularization`, `Shift`, `Payroll`, `PayrollRun`, `SalaryStructure`, `Holiday`, `Onboarding`, `OnboardingTemplate`, `Candidate`, `JobOpening`, `WFHRequest`, `CompOffRequest`
 
 ---
 
@@ -93,7 +93,7 @@ HRMS Reports
 | Onboarding SLA Tracker | ✓ | ✓ (own joiners) | — | — |
 | Candidate Pipeline | ✓ | — | — | — |
 
-> **Backend rule:** Manager row-level scope is enforced via `accessPolicies` using the `isManagedBy` predicate. Frontend receives only allowed rows. Salary columns are stripped at the policy/column resolver layer — frontend never receives salary data for non-Finance/HR roles.
+> **Backend rule:** Manager row-level scope is enforced via `access_policies` using the `isManagedBy` predicate. Frontend receives only allowed rows. Salary columns are stripped at the policy/column resolver layer — frontend never receives salary data for non-Finance/HR roles.
 
 ---
 
@@ -153,7 +153,7 @@ HRMS Reports
 | On Notice Period | `employees.status = On Notice` | Employee list |
 | Joining This Month | `employees.joiningDate in [month]` | Employee list |
 | Separating This Month | `employees.exitDate in [month]` | Employee list |
-| Open Vacancies | `jobOpenings.status = Open` | Job opening list |
+| Open Vacancies | `job_openings.status = Open` | Job opening list |
 
 #### Charts
 | Chart | Type | Purpose |

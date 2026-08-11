@@ -16,18 +16,18 @@ const router = express.Router();
 // ── GET /api/employees/:id/gantt-queue ────────────────────────────────────────
 router.get('/employees/:id/gantt-queue', authMiddleware, async (req, res) => {
   try {
-    const { default: models }                 = await import('../models/Collection.js');
+    const { default: models } = await import('../models/Collection.js');
     const { resolveEmployeeAvailabilityRange } = await import('../utils/availability/availabilityResolver.js');
-    const { computeDeliveryTime }             = await import('../utils/productionTimeCalculator.js');
+    const { computeDeliveryTime } = await import('../utils/productionTimeCalculator.js');
 
     const employeeId = req.params.id;
 
     // 1. Load ETA multiplier
-    const settings   = await models.generalsettings.findOne().lean();
+    const settings = await models.general_settings.findOne().lean();
     const multiplier = settings?.taskETA?.multiplier ?? 3;
 
     // 2. Load employee queue
-    const queueDoc = await models.employeetaskqueues
+    const queueDoc = await models.employee_task_queues
       .findOne({ employeeId })
       .lean();
 
@@ -37,7 +37,7 @@ router.get('/employees/:id/gantt-queue', authMiddleware, async (req, res) => {
 
     // 3. Load availability range schedule (30-day projection window)
     const startDate = new Date();
-    const endDate   = new Date();
+    const endDate = new Date();
     endDate.setDate(startDate.getDate() + 30);
     const availability = await resolveEmployeeAvailabilityRange(employeeId, startDate, endDate);
 
@@ -64,19 +64,19 @@ router.get('/employees/:id/gantt-queue', authMiddleware, async (req, res) => {
 
       // Projected start
       const projectedStartResult = computeDeliveryTime(anchor, queueAheadHours, availability);
-      const projectedStart       = projectedStartResult.deliveryDate;
+      const projectedStart = projectedStartResult.deliveryDate;
 
       // Projected end
       const projectedEndResult = computeDeliveryTime(anchor, queueAheadHours + estimatedH * multiplier, availability);
-      const projectedEnd       = projectedEndResult.deliveryDate;
+      const projectedEnd = projectedEndResult.deliveryDate;
 
       entries.push({
-        _id:            item.taskId,
-        order:          item.order,
-        taskId:         item.taskId,
-        title:          task.title || item.taskName || 'Untitled',
-        status:         task.status,
-        priorityLevel:  task.priorityLevel || item.priorityLevel || 'Low',
+        _id: item.taskId,
+        order: item.order,
+        taskId: item.taskId,
+        title: task.title || item.taskName || 'Untitled',
+        status: task.status,
+        priorityLevel: task.priorityLevel || item.priorityLevel || 'Low',
         estimatedHours: estimatedH,
         isActive,
         projectedStart,
@@ -88,18 +88,18 @@ router.get('/employees/:id/gantt-queue', authMiddleware, async (req, res) => {
     }
 
     // 6. Utilization %
-    const standardDay       = settings?.attendance?.workingHours ?? 8;
-    const totalQueueHours   = sortedQueue.reduce((sum, i) => sum + (i.estimatedHours || 2), 0);
-    const projectionDays    = Math.max(1, Math.ceil(totalQueueHours / standardDay));
+    const standardDay = settings?.attendance?.workingHours ?? 8;
+    const totalQueueHours = sortedQueue.reduce((sum, i) => sum + (i.estimatedHours || 2), 0);
+    const projectionDays = Math.max(1, Math.ceil(totalQueueHours / standardDay));
     const utilizationPercent = Math.round((totalQueueHours / (projectionDays * standardDay)) * 100);
 
     res.json({
       success: true,
       data: {
         employeeId,
-        computedAt:       new Date(),
-        queueDocId:       queueDoc?._id || null,
-        rawQueue:         queueDoc?.queue || [],
+        computedAt: new Date(),
+        queueDocId: queueDoc?._id || null,
+        rawQueue: queueDoc?.queue || [],
         utilizationPercent,
         totalQueueHours,
         projectionDays,
@@ -115,7 +115,7 @@ router.get('/employees/:id/gantt-queue', authMiddleware, async (req, res) => {
 // ── POST /api/tickets/:id/recalculate-eta ─────────────────────────────────────
 router.post('/tickets/:id/recalculate-eta', authMiddleware, async (req, res) => {
   try {
-    const { default: models }          = await import('../models/Collection.js');
+    const { default: models } = await import('../models/Collection.js');
     const { scheduleETARecalculation } = await import('../utils/scheduleETARecalculation.js');
 
     const ticket = await models.tickets
@@ -191,12 +191,12 @@ router.get('/tasks/:id/reassign-suggestions', authMiddleware, async (req, res) =
       if (matchesRole) score += 10;
 
       // 2. Load Check (40% Weight)
-      const queueDoc = await models.employeetaskqueues
+      const queueDoc = await models.employee_task_queues
         .findOne({ employeeId: cand._id })
         .lean();
 
       const queueHours = (queueDoc?.queue || []).reduce((sum, item) => sum + (item.estimatedHours || 2), 0);
-      
+
       // Deduct points based on queued hours (40 hours capacity benchmark)
       score -= queueHours * 2;
 

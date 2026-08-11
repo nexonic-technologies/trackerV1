@@ -37,7 +37,7 @@ const ClientKanbanPage = () => {
   const [client, setClient] = useState(null);
   const [tasks, setTasks] = useState([]);
   const [employees, setEmployees] = useState([]);
-  const [taskTypes, setTaskTypes] = useState([]);
+  const [task_types, settask_types] = useState([]);
   const [loading, setLoading] = useState(true);
   const [groupBy, setGroupBy] = useState("projectTypeId.name");
   const [viewMode, setViewMode] = useState("board");
@@ -61,19 +61,19 @@ const ClientKanbanPage = () => {
           },
         }),
         axiosInstance.post("/populate/read/employees"),
-        axiosInstance.post("/populate/read/tasktypes"),
+        axiosInstance.post("/populate/read/task_types"),
       ]);
       setClient(cR.data.data);
       setTasks(tR.data.data || []);
       setEmployees(eR.data.data || []);
-      setTaskTypes(tyR.data.data || []);
+      settask_types(tyR.data.data || []);
     } catch (e) { console.error(e); } finally { setLoading(false); }
   };
 
   const handleCardMove = async (task, _from, toCol) => {
     try {
       if (groupBy === "projectTypeId.name") {
-        const matched = taskTypes.find((t) => t.name === toCol);
+        const matched = task_types.find((t) => t.name === toCol);
         if (matched) await axiosInstance.put(`/populate/update/tasks/${task._id}`, { projectTypeId: matched._id });
       } else {
         const field = groupBy === "status" ? "status" : "priorityLevel";
@@ -211,7 +211,7 @@ const ClientKanbanPage = () => {
             onCardMove={handleCardMove}
             onCardUpdate={handleCardUpdate}
             employees={employees}
-            taskTypes={taskTypes}
+            task_types={task_types}
             showFollowerFilter
             onNewTask={() => navigate("/tasks/form", { state: { selectedClient: client } })}
           />

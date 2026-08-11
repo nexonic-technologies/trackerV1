@@ -73,7 +73,7 @@ UNKNOWN
 ### Policies
 - **[Verified]** **Soft Delete**: Terminates employees by shifting `status = "Terminated"`. Hard deletion is blocked.
 - **[Verified]** **Clearance Lock**: The `beforeUpdate` hook blocks terminations or deactivations if the employee still holds active asset allocations.
-- **[Recommendation]** **Security**: Access policies (`AccessPolicies.json`) enforce field-level permissions (e.g., hide passwords and CTC package fields from non-admin roles).
+- **[Recommendation]** **Security**: Access policies (`access_policies.json`) enforce field-level permissions (e.g., hide passwords and CTC package fields from non-admin roles).
 
 ### Known Constraints
 UNKNOWN
@@ -122,7 +122,7 @@ UNKNOWN
 
 ### Relationships
 - **[Verified]** **Parent**: `employees` (via `employee` and `managerId`).
-- **[Verified]** **Child / References**: `leavetypes` (via `leaveType` ref to associate paid/unpaid leaves).
+- **[Verified]** **Child / References**: `leave_types` (via `leaveType` ref to associate paid/unpaid leaves).
 
 ### Architectural Category
 **[Verified]** **Historical**. It stores sequential time logs that cannot be altered retroactively once approved.
@@ -153,7 +153,7 @@ UNKNOWN
 
 ### Extension Guidelines
 - **[Recommendation]** **Add Fields Here**: When logging check-in telemetry (e.g., client IP address or device fingerprint).
-- **[Recommendation]** **Create New Collection Instead**: If capturing detail sub-tasks completed during work hours (use `dailyactivities`).
+- **[Recommendation]** **Create New Collection Instead**: If capturing detail sub-tasks completed during work hours (use `daily_activities`).
 - **[Verified]** **Service Hooks**: [attendances.js](file:///E:/Loigmax/Tracker/backend/src/services/attendances.js) enforces coordinates tracking and check-in bounds.
 
 ### Policies
@@ -206,7 +206,7 @@ UNKNOWN
 **[Architectural Intent]** It automates salary computations and maintains billing compliance. It prevents incorrect payouts by snapshotting salary figures at the moment of approval.
 
 ### Relationships
-- **[Verified]** **Parent**: `employees` (via `employeeId`), `payrollruns` (via parent run ID).
+- **[Verified]** **Parent**: `employees` (via `employeeId`), `payroll_runs` (via parent run ID).
 - **[Verified]** **Child / References**: None. It holds static snapshots of figures.
 
 ### Architectural Category
@@ -539,8 +539,8 @@ UNKNOWN
 **[Architectural Intent]** It prevents equipment loss, tracks warranty expirations, and streamlines device assignments.
 
 ### Relationships
-- **[Verified]** **Parent**: `assetcategories` (via `categoryId`).
-- **[Verified]** **Child / References**: Referenced by `assetallocations`, `assetincidents`, and `assetrepairs`.
+- **[Verified]** **Parent**: `assets_categories` (via `categoryId`).
+- **[Verified]** **Child / References**: Referenced by `assets_allocations`, `assets_incidents`, and `assets_repairs`.
 
 ### Architectural Category
 **[Verified]** **Operational**.
@@ -571,7 +571,7 @@ UNKNOWN
 
 ### Extension Guidelines
 - **[Recommendation]** **Add Fields Here**: When adding hardware parameters (e.g., MAC address).
-- **[Recommendation]** **Create New Collection Instead**: If tracking allocation requests (use `assetallocations`).
+- **[Recommendation]** **Create New Collection Instead**: If tracking allocation requests (use `assets_allocations`).
 
 ### Policies
 - **[Verified]** **State Integrity**: Asset status can only transition through approved lifecycle events (e.g. allocating shifts status to `Allocated` is managed by allocation approvals, not direct updates).
@@ -606,7 +606,7 @@ UNKNOWN
 ### Dependency Graph
 UNKNOWN
 
-## 8. `feedposts` Collection
+## 8. `feed_posts` Collection
 
 ### Key Field Groups (UI-Friendly Overview)
 (UI-Friendly Overview)
@@ -622,7 +622,7 @@ UNKNOWN
 
 ### Relationships
 - **[Verified]** **Parent**: `employees` (via `author`).
-- **[Verified]** **Child / References**: `feedcomments` (via `postId`).
+- **[Verified]** **Child / References**: `feed_comments` (via `postId`).
 
 ### Architectural Category
 **[Verified]** **Operational**.
@@ -653,7 +653,7 @@ UNKNOWN
 
 ### Extension Guidelines
 - **[Recommendation]** **Add Fields Here**: When tracking social parameters (e.g., pinned status).
-- **[Recommendation]** **Create New Collection Instead**: If tracking comment details (use `feedcomments`).
+- **[Recommendation]** **Create New Collection Instead**: If tracking comment details (use `feed_comments`).
 
 ### Policies
 - **[Verified]** **Visibility Policy**: The `beforeRead` hook restricts post query results based on group/channel enrollment.
@@ -704,7 +704,7 @@ UNKNOWN
 
 ### Relationships
 - **[Verified]** **Parent**: None.
-- **[Verified]** **Child / References**: References `leavepolicies` (via `leavePolicy`), `attendancepolicies` (via `attendancePolicy`), and `employees` (via `manager`). Referenced by `employees` (via `professionalInfo.department`) and `HRPolicy` (via `departments`).
+- **[Verified]** **Child / References**: References `leave_policies` (via `leavePolicy`), `attendance_policies` (via `attendancePolicy`), and `employees` (via `manager`). Referenced by `employees` (via `professionalInfo.department`) and `hr_policies` (via `departments`).
 
 ### Architectural Category
 **[Verified]** **Registry**. It serves as a master lookup table of the organization's corporate structure.
@@ -852,7 +852,7 @@ UNKNOWN
 ### Dependency Graph
 UNKNOWN
 
-## 11. `leavetypes` Collection
+## 11. `leave_types` Collection
 
 ### Key Field Groups (UI-Friendly Overview)
 (UI-Friendly Overview)
@@ -868,7 +868,7 @@ UNKNOWN
 
 ### Relationships
 - **[Verified]** **Parent**: None.
-- **[Verified]** **Child / References**: Referenced by `leavepolicies` (via `leaves.leaveType`), `leaves` (via `leaveType`), and `attendances` (via `leaveType`).
+- **[Verified]** **Child / References**: Referenced by `leave_policies` (via `leaves.leaveType`), `leaves` (via `leaveType`), and `attendances` (via `leaveType`).
 
 ### Architectural Category
 **[Verified]** **Historical**. It defines registries governing time-tracking history.
@@ -951,7 +951,7 @@ UNKNOWN
 **[Architectural Intent]** It automates the assignment of leave benefits based on employee categories (e.g., contract workers vs. permanent staff), eliminating errors in leave balance allocations.
 
 ### Relationships
-- **[Verified]** **Parent**: `roles` (via `applicableRoles`), `leavetypes` (via `leaves.leaveType`), `departments` (via `applicableDepartments`), `designations` (via `applicableDesignations`).
+- **[Verified]** **Parent**: `roles` (via `applicableRoles`), `leave_types` (via `leaves.leaveType`), `departments` (via `applicableDepartments`), `designations` (via `applicableDesignations`).
 - **[Verified]** **Child / References**: Referenced by `departments` (via `leavePolicy`), `designations` (via `leavePolicy`), and `employees` (via `professionalInfo.leavePolicyOverride`). Queried during employee registration/onboarding and dynamic policy resolution.
 
 ### Architectural Category
@@ -1019,7 +1019,7 @@ UNKNOWN
 ### Dependency Graph
 UNKNOWN
 
-## 13. `tasktypes` Collection
+## 13. `task_types` Collection
 
 ### Key Field Groups (UI-Friendly Overview)
 (UI-Friendly Overview)
@@ -1121,8 +1121,8 @@ UNKNOWN
 **[Architectural Intent]** It eliminates the operational pain of maintaining disconnected CRM and project management tools. It provides a single record of client compliance details, active projects, SLA managers, and milestone statuses.
 
 ### Relationships
-- **[Verified]** **Parent**: `leadTypes` (via `leadType`), `referenceTypes` (via `referenceType`).
-- **[Verified]** **Child / References**: References `agents` (via `agent`), `employees` (via `accountManager`, `projectManager`, `milestones.assignedTo`), `projecttypes` (via `projectTypes`), `products` (via `proposedProducts`), and `milestones` (via `milestones.milestoneId`). Referenced by `tickets` (via `clientId`) and `tasks` (via `clientId`).
+- **[Verified]** **Parent**: `lead_types` (via `leadType`), `reference_types` (via `referenceType`).
+- **[Verified]** **Child / References**: References `agents` (via `agent`), `employees` (via `accountManager`, `projectManager`, `milestones.assignedTo`), `project_types` (via `project_types`), `products` (via `proposedProducts`), and `milestones` (via `milestones.milestoneId`). Referenced by `tickets` (via `clientId`) and `tasks` (via `clientId`).
 
 ### Architectural Category
 **[Verified]** **Registry**. It holds the master identity and contract parameters of external customer accounts.
@@ -1189,7 +1189,7 @@ UNKNOWN
 ### Dependency Graph
 UNKNOWN
 
-## 15. `projecttypes` Collection
+## 15. `project_types` Collection
 
 ### Key Field Groups (UI-Friendly Overview)
 (UI-Friendly Overview)
@@ -1204,7 +1204,7 @@ UNKNOWN
 
 ### Relationships
 - **[Verified]** **Parent**: None.
-- **[Verified]** **Child / References**: Referenced by `clients` (via `projectTypes`) and `tasks` (via `projectTypeId`).
+- **[Verified]** **Child / References**: Referenced by `clients` (via `project_types`) and `tasks` (via `projectTypeId`).
 
 ### Architectural Category
 **[Verified]** **Registry**. It holds static master parameters defining project classification templates.
@@ -1271,7 +1271,7 @@ UNKNOWN
 ### Dependency Graph
 UNKNOWN
 
-## 16. `accesspolicies` Collection
+## 16. `access_policies` Collection
 
 ### Key Field Groups (UI-Friendly Overview)
 (UI-Friendly Overview)
@@ -1374,7 +1374,7 @@ UNKNOWN
 
 ### Relationships
 - **[Verified]** **Parent**: None.
-- **[Verified]** **Child / References**: Referenced by `employees` (via `professionalInfo.role`), `accesspolicies` (via `role`), `leavepolicies` (via `applicableRoles`), and `HRPolicy` (via `roles`).
+- **[Verified]** **Child / References**: Referenced by `employees` (via `professionalInfo.role`), `access_policies` (via `role`), `leave_policies` (via `applicableRoles`), and `hr_policies` (via `roles`).
 
 ### Architectural Category
 **[Verified]** **Registry**. It serves as the master database lookup for access groups.
@@ -1946,7 +1946,7 @@ UNKNOWN
 ### Dependency Graph
 UNKNOWN
 
-## 24. `emailconfigs` Collection
+## 24. `email_configs` Collection
 
 ### Key Field Groups (UI-Friendly Overview)
 (UI-Friendly Overview)
@@ -2030,7 +2030,7 @@ UNKNOWN
 ### Dependency Graph
 UNKNOWN
 
-## 25. `referencetypes` Collection
+## 25. `reference_types` Collection
 
 ### Key Field Groups (UI-Friendly Overview)
 (UI-Friendly Overview)
@@ -2110,7 +2110,7 @@ UNKNOWN
 ### Dependency Graph
 UNKNOWN
 
-## 26. `leadtypes` Collection
+## 26. `lead_types` Collection
 
 ### Key Field Groups (UI-Friendly Overview)
 (UI-Friendly Overview)
@@ -2207,7 +2207,7 @@ UNKNOWN
 **[Architectural Intent]** It automates leave requests, reducing HR administration overhead. It enforces leave policy limits at the moment of submission, prevents double-booking within departments, and logs approvals for compliance.
 
 ### Relationships
-- **[Verified]** **Parent**: `employees` (via `employeeId`, `managerId`), `departments` (via `departmentId`), `leavetypes` (via `leaveTypeId`), `approvalworkflows` (via `workflowId`).
+- **[Verified]** **Parent**: `employees` (via `employeeId`, `managerId`), `departments` (via `departmentId`), `leave_types` (via `leaveTypeId`), `approvalworkflows` (via `workflowId`).
 - **[Verified]** **Child / References**: Referenced by the payroll engine during monthly runs to compute LOP deductions.
 
 ### Architectural Category
@@ -2239,7 +2239,7 @@ UNKNOWN
 
 ### Extension Guidelines
 - **[Recommendation]** **Add Fields Here**: When adding leave request metadata (e.g., return-to-work checklist triggers or half-day markers).
-- **[Recommendation]** **Create New Collection Instead**: If tracking leave ledger balance adjustments (use `leavetransactions`).
+- **[Recommendation]** **Create New Collection Instead**: If tracking leave ledger balance adjustments (use `leave_transactions`).
 - **[Recommendation]** **Business Service**: Hook validations and status updates are managed in [leaves.js](file:///E:/Loigmax/Tracker/backend/src/services/leaves.js).
 
 ### Policies
@@ -2276,7 +2276,7 @@ UNKNOWN
 ### Dependency Graph
 UNKNOWN
 
-## 28. `assetallocations` Collection
+## 28. `assets_allocations` Collection
 
 ### Key Field Groups (UI-Friendly Overview)
 (UI-Friendly Overview)
@@ -2287,7 +2287,7 @@ UNKNOWN
 - **Approvals Ledger**: Workflow reference (ref), current step index, approvals array (step index, approver reference, approver type, status, comment, actioned timestamp).
 
 ### Business Purpose
-**[Verified]** The `assetallocations` collection manages the lifecycle of physical corporate assets assigned to employees. It coordinates the approval loops for device checkouts, tracking asset transfers and returns. Without it, tracking who currently holds a device, the condition of returned hardware, and approval histories would be impossible.
+**[Verified]** The `assets_allocations` collection manages the lifecycle of physical corporate assets assigned to employees. It coordinates the approval loops for device checkouts, tracking asset transfers and returns. Without it, tracking who currently holds a device, the condition of returned hardware, and approval histories would be impossible.
 
 ### Business Problem
 **[Architectural Intent]** It prevents hardware loss and coordinates equipment deployments. It ensures approvals are obtained before high-value devices are handed out and logs device conditions on return.
@@ -2325,8 +2325,8 @@ UNKNOWN
 
 ### Extension Guidelines
 - **[Recommendation]** **Add Fields Here**: When logging allocation metadata (e.g., courier tracking numbers or setup checklist status).
-- **[Recommendation]** **Create New Collection Instead**: If recording repairs or damages (use `assetrepairs` or `assetincidents`).
-- **[Recommendation]** **Business Service**: Allocations and status syncs are governed by [assetallocations.js](file:///E:/Loigmax/Tracker/backend/src/services/assetallocations.js).
+- **[Recommendation]** **Create New Collection Instead**: If recording repairs or damages (use `assets_repairs` or `assets_incidents`).
+- **[Recommendation]** **Business Service**: Allocations and status syncs are governed by [assets_allocations.js](file:///E:/Loigmax/Tracker/backend/src/services/assets_allocations.js).
 
 ### Policies
 - **[Verified]** **Clearance Blocker**: Prevents employee termination if they hold active allocations.
@@ -2362,7 +2362,7 @@ UNKNOWN
 ### Dependency Graph
 UNKNOWN
 
-## 29. `payrollruns` Collection
+## 29. `payroll_runs` Collection
 
 ### Key Field Groups (UI-Friendly Overview)
 (UI-Friendly Overview)
@@ -2374,7 +2374,7 @@ UNKNOWN
 - **Audit Logs**: Payroll audit events array (event, performed by (ref), timestamp, note).
 
 ### Business Purpose
-**[Verified]** The `payrollruns` collection exists to orchestrate the monthly payroll calculation cycle for groups of employees. It acts as a state machine that tracks payroll calculations from initiation to final bank payouts. Without it, processing salaries at scale and logging financial audits of monthly payouts would be impossible.
+**[Verified]** The `payroll_runs` collection exists to orchestrate the monthly payroll calculation cycle for groups of employees. It acts as a state machine that tracks payroll calculations from initiation to final bank payouts. Without it, processing salaries at scale and logging financial audits of monthly payouts would be impossible.
 
 ### Business Problem
 **[Architectural Intent]** It automates mass salary calculations, prevents double-payment errors, and logs approval audit paths to ensure financial compliance and prevent fraud.
@@ -2412,8 +2412,8 @@ UNKNOWN
 
 ### Extension Guidelines
 - **[Recommendation]** **Add Fields Here**: When capturing batch-wide billing metadata (e.g., bank transfer reference numbers or corporate funding accounts).
-- **[Recommendation]** **Create New Collection Instead**: If adding individual salary structures or components (use `salarystructures`).
-- **[Recommendation]** **Business Service**: Governed by [payrollruns.js](file:///E:/Loigmax/Tracker/backend/src/services/payrollruns.js).
+- **[Recommendation]** **Create New Collection Instead**: If adding individual salary structures or components (use `salary_structures`).
+- **[Recommendation]** **Business Service**: Governed by [payroll_runs.js](file:///E:/Loigmax/Tracker/backend/src/services/payroll_runs.js).
 
 ### Policies
 - **[Verified]** **Immutability Lock**: Setting status to `Approved` or `Paid` freezes all referenced `payrolls` and associated `attendances` against any modifications.
@@ -2448,7 +2448,7 @@ UNKNOWN
 ### Dependency Graph
 UNKNOWN
 
-## 30. `wfhrequests` Collection
+## 30. `wfh_requests` Collection
 
 ### Key Field Groups (UI-Friendly Overview)
 (UI-Friendly Overview)
@@ -2457,7 +2457,7 @@ UNKNOWN
 - **Workflow State**: Status (Pending, Approved, Rejected, Cancelled), approver comment.
 
 ### Business Purpose
-**[Verified]** The `wfhrequests` collection tracks and manages Work From Home requests. Without it, attendance calculations would mark remote employees absent on days they work remotely.
+**[Verified]** The `wfh_requests` collection tracks and manages Work From Home requests. Without it, attendance calculations would mark remote employees absent on days they work remotely.
 
 ### Business Problem
 **[Architectural Intent]** It automates remote work requests, giving management visibility into who is working remotely and ensuring attendance evaluations adjust check-in rules (e.g. bypass geofencing).
@@ -2495,7 +2495,7 @@ UNKNOWN
 
 ### Extension Guidelines
 - **[Recommendation]** **Add Fields Here**: When adding remote attributes (e.g., remote IP addresses or work logs).
-- **[Recommendation]** **Business Service**: Request flows are governed by [wfhrequests.js](file:///E:/Loigmax/Tracker/backend/src/services/wfhrequests.js).
+- **[Recommendation]** **Business Service**: Request flows are governed by [wfh_requests.js](file:///E:/Loigmax/Tracker/backend/src/services/wfh_requests.js).
 
 ### Policies
 - **[Verified]** **Auto-Approval Bounds**: Double-booking requests for overlapping dates is blocked.
@@ -2530,7 +2530,7 @@ UNKNOWN
 ### Dependency Graph
 UNKNOWN
 
-## 31. `compoffrequests` Collection
+## 31. `comp_off_requests` Collection
 
 ### Key Field Groups (UI-Friendly Overview)
 (UI-Friendly Overview)
@@ -2546,7 +2546,7 @@ UNKNOWN
 
 ### Relationships
 - **[Verified]** **Parent**: `employees` (via `employeeId`, `managerId`), `departments` (via `departmentId`).
-- **[Verified]** **Child / References**: Successful approvals create credits in `leavetransactions` with a 90-day expiry limit.
+- **[Verified]** **Child / References**: Successful approvals create credits in `leave_transactions` with a 90-day expiry limit.
 
 ### Architectural Category
 **[Verified]** **Workflow**. It drives overtime allocations.
@@ -2577,7 +2577,7 @@ UNKNOWN
 
 ### Extension Guidelines
 - **[Recommendation]** **Add Fields Here**: When capturing client approval reference codes.
-- **[Recommendation]** **Business Service**: Governed by [compoffrequests.js](file:///E:/Loigmax/Tracker/backend/src/services/compoffrequests.js).
+- **[Recommendation]** **Business Service**: Governed by [comp_off_requests.js](file:///E:/Loigmax/Tracker/backend/src/services/comp_off_requests.js).
 
 ### Policies
 - **[Verified]** **Expiry Rules**: Credit expiration is set to 90 days from the worked date.
@@ -2699,7 +2699,7 @@ UNKNOWN
 ### Dependency Graph
 UNKNOWN
 
-## 33. `salarystructures` Collection
+## 33. `salary_structures` Collection
 
 ### Key Field Groups (UI-Friendly Overview)
 (UI-Friendly Overview)
@@ -2711,7 +2711,7 @@ UNKNOWN
 - **Statutory Details**: PF employee percentage, PF ceiling limit.
 
 ### Business Purpose
-**[Verified]** The `salarystructures` collection tracks salary structures, CTC values, and tax rules for each employee. Without it, the payroll engine could not calculate dynamic earnings, deductions, or statutory contributions (PF/ESI).
+**[Verified]** The `salary_structures` collection tracks salary structures, CTC values, and tax rules for each employee. Without it, the payroll engine could not calculate dynamic earnings, deductions, or statutory contributions (PF/ESI).
 
 ### Business Problem
 **[Architectural Intent]** It standardizes compensation components, tracks salary progression historically, and automates tax deductions.
@@ -2749,7 +2749,7 @@ UNKNOWN
 
 ### Extension Guidelines
 - **[Recommendation]** **Add Fields Here**: When adding global salary components (e.g., transport allowances).
-- **[Recommendation]** **Business Service**: Hook validations are managed in [salarystructures.js](file:///E:/Loigmax/Tracker/backend/src/services/salarystructures.js).
+- **[Recommendation]** **Business Service**: Hook validations are managed in [salary_structures.js](file:///E:/Loigmax/Tracker/backend/src/services/salary_structures.js).
 
 ### Policies
 - **[Verified]** **Temporal Alignment**: Saving a new version automatically updates the `effectiveTo` date of the previous version.
@@ -2789,7 +2789,7 @@ UNKNOWN
 
 ### Key Field Groups (UI-Friendly Overview)
 (UI-Friendly Overview)
-- **Definition Context**: Model name (enum: leaves, regularizations, assetallocations, assetincidents), department reference (ref), active status flag.
+- **Definition Context**: Model name (enum: leaves, regularizations, assets_allocations, assets_incidents), department reference (ref), active status flag.
 - **Steps Matrix**: Steps array (step order, approver type (enum), specific role reference (ref), specific user reference (ref), timeout days).
 
 ### Business Purpose
@@ -2800,7 +2800,7 @@ UNKNOWN
 
 ### Relationships
 - **[Verified]** **Parent**: `departments` (via `departmentId`).
-- **[Verified]** **Child / References**: Referenced by `leaves`, `regularizations`, and `assetallocations` to retrieve approval steps.
+- **[Verified]** **Child / References**: Referenced by `leaves`, `regularizations`, and `assets_allocations` to retrieve approval steps.
 
 ### Architectural Category
 **[Verified]** **Workflow**. It configures approval processes.
@@ -2875,47 +2875,47 @@ The following master lookup registries, runtime log, and sub-entity collections 
 * **[Verified]** **Key Field Groups**: Agent ID, name, email, contact phone, linked client reference (ref), credentials block (hashed password, session token, session expiry date, login attempts, locked until date).
 * **[Architectural Intent]** **Why it exists**: Manages profiles and dynamic session auth tokens of external client agents who log in to access customer support ticket dashboards.
 
-### 2. `activitylogs` & `apihitlogs` (`ActivityLog.js`, `ApiHitLog.js`)
+### 2. `activity_logs` & `api_hit_logs` (`ActivityLog.js`, `ApiHitLog.js`)
 * **[Verified]** **Category**: Historical / Configuration.
 * **[Verified]** **Key Field Groups**: Model, document ID reference, user reference (ref), route hit path, duration, payload snapshot, timestamp.
 * **[Architectural Intent]** **Why it exists**: Records general activity and API endpoint response times for system-wide auditing and performance bottleneck detection.
 
-### 3. `timetrackersessions` (`TimeTrackerSession.js`)
+### 3. `time_tracker_sessions` (`time_tracker_session.js`)
 * **[Verified]** **Category**: Historical.
 * **[Verified]** **Key Field Groups**: Task reference (ref), employee reference (ref), task type reference (ref), start time, end time, duration (seconds), description notes.
 * **[Architectural Intent]** **Why it exists**: Records active developer work session intervals, tracking precise times spent on task board items.
 
-### 4. `assetcategories` & `assetvendors` & `products` (`AssetCategory.js`, `AssetVendor.js`, `products.js`)
+### 4. `assets_categories` & `assets_vendors` & `products` (`AssetCategory.js`, `AssetVendor.js`, `products.js`)
 * **[Verified]** **Category**: Registry.
 * **[Verified]** **Key Field Groups**: Category name, code, vendor name, email, phone, product name, status (Active/Inactive).
 * **[Architectural Intent]** **Why it exists**: Serves as lookup registers for physical asset configurations, procurement vendors, and client-purchased product software modules.
 
-### 5. `assetincidents` & `assetrepairs` (`AssetIncident.js`, `AssetRepair.js`)
+### 5. `assets_incidents` & `assets_repairs` (`AssetIncident.js`, `AssetRepair.js`)
 * **[Verified]** **Category**: Workflow / Operational.
 * **[Verified]** **Key Field Groups**: Asset reference (ref), employee reference (ref), incident type (Damage/Loss), description, repairs cost, repair status (Pending, Under Repair, Completed).
 * **[Architectural Intent]** **Why it exists**: Manages workflows for tracking lost or broken hardware and coordinates vendor servicing for damaged devices.
 
-### 6. `assetpurchases` & `assetinvoices` & `assetpayments` & `assetstockledgers` (`AssetPurchase.js`, `AssetInvoice.js`, `AssetPayment.js`, `AssetStockLedger.js`)
+### 6. `assets_purchases` & `assets_invoices` & `assets_payments` & `assets_stock_ledgers` (`AssetPurchase.js`, `AssetInvoice.js`, `AssetPayment.js`, `AssetStockLedger.js`)
 * **[Verified]** **Category**: Financial / Historical.
 * **[Verified]** **Key Field Groups**: Vendor reference (ref), purchase order number, total amount, invoice number, payment status, transaction reference, stock ledger changes.
 * **[Architectural Intent]** **Why it exists**: Coordinates financial procurement cycles for physical hardware assets and maintains a historical ledger of available stock.
 
-### 7. `attendancepolicies` & `holidays` (`AttendancePolicy.js`, `Holiday.js`)
+### 7. `attendance_policies` & `holidays` (`AttendancePolicy.js`, `Holiday.js`)
 * **[Verified]** **Category**: Registry.
 * **[Verified]** **Key Field Groups**: Policy name, full/half-day hours limits, grace minutes, late mark thresholds, weekly off days, holiday calendar entries.
 * **[Architectural Intent]** **Why it exists**: Configures business check-in rules, overtime boundaries, and regional calendar holidays for attendance calculations.
 
-### 8. `commentsthreads` (`CommentsThreads.js`)
+### 8. `comments_threads` (`comments_threads.js`)
 * **[Verified]** **Category**: Workflow.
 * **[Verified]** **Key Field Groups**: Parent model key (e.g. tasks/tickets), document reference (ref), participants array (ref), comments count, last commented at.
 * **[Architectural Intent]** **Why it exists**: Links dynamic commentary threads to task boards or tickets, routing mentions to FCM notifier hooks.
 
-### 9. `dailyactivities` (`DailyActivity.js`)
+### 9. `daily_activities` (`DailyActivity.js`)
 * **[Verified]** **Category**: Historical.
 * **[Verified]** **Key Field Groups**: Employee reference (ref), activity date, status reports array (activity text, duration, task type, validated flag).
 * **[Architectural Intent]** **Why it exists**: Stores daily status updates logged by employees, supplying timesheet data to managers.
 
-### 10. `dashboardwidgets` & `sidebars` (`DashboardWidget.js`, `SideBar.js`)
+### 10. `dashboard_widgets` & `sidebars` (`DashboardWidget.js`, `SideBar.js`)
 * **[Verified]** **Category**: Configuration.
 * **[Verified]** **Key Field Groups**: User role reference (ref), sidebar links array (name, path, icon), dashboard widget grids (widget ID, x/y coordinates).
 * **[Architectural Intent]** **Why it exists**: Defines role-based UI templates, links, and grid locations loaded dynamically by the React frontend.
@@ -2925,22 +2925,22 @@ The following master lookup registries, runtime log, and sub-entity collections 
 * **[Verified]** **Key Field Groups**: Employee reference (ref), expense category, amount, claim date, status (Pending, Approved, Rejected), approvals ledger.
 * **[Architectural Intent]** **Why it exists**: Manages reimbursement claims for travel, client visits, or materials, routing them to finance.
 
-### 12. `feedchannels` & `feedcomments` & `feedgroups` (`FeedChannel.js`, `FeedComment.js`, `FeedGroup.js`)
+### 12. `feed_channels` & `feed_comments` & `feed_groups` (`FeedChannel.js`, `FeedComment.js`, `FeedGroup.js`)
 * **[Verified]** **Category**: Operational.
 * **[Verified]** **Key Field Groups**: Channel title, comment content, author reference (ref), private group members array (ref).
 * **[Architectural Intent]** **Why it exists**: Stores sub-entities, comments, and visibility cohorts that power the Social Communication Hub (Feed).
 
-### 13. `leavetransactions` (`LeaveTransaction.js`)
+### 13. `leave_transactions` (`LeaveTransaction.js`)
 * **[Verified]** **Category**: Historical.
 * **[Verified]** **Key Field Groups**: Employee reference (ref), leave type reference (ref), transaction type (Credit/Debit/Rollover), quantity, source record (ref).
 * **[Architectural Intent]** **Why it exists**: Maintains a ledger of leave credit accruals and debits, supplying balances to time-off requests.
 
-### 14. `notifications` & `notificationpreferences` & `NotificationReceptionist` (`notification.js`, `NotificationPreference.js`, `NotificationReceptionist.js`)
+### 14. `notifications` & `notification_preferences` & `NotificationReceptionist` (`notification.js`, `NotificationPreference.js`, `NotificationReceptionist.js`)
 * **[Verified]** **Category**: Operational.
 * **[Verified]** **Key Field Groups**: Recipient reference (ref), message text, read status, channel preference flags (Email/Push), push retry logs.
 * **[Architectural Intent]** **Why it exists**: Powers system alerts, storing user preferences and tracking push delivery statuses.
 
-### 15. `statusconfigs` & `statusmappings` (`StatusConfig.js`, `StatusMapping.js`)
+### 15. `status_configss` & `status_mappings` (`status_configs.js`, `status_mapping.js`)
 * **[Verified]** **Category**: Configuration.
 * **[Verified]** **Key Field Groups**: Model name, status values list, transition rules matrix.
 * **[Architectural Intent]** **Why it exists**: Configures state transitions for workflow models, validating moves between states.

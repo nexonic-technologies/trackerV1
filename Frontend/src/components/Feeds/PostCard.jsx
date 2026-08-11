@@ -63,7 +63,7 @@ export default function PostCard({ post, onRefresh, onEditDraft }) {
           const updatedViewedBy = [...(localPost.viewedBy || []), newViewRecord];
           const updatedViewsCount = (localPost.viewsCount || 0) + 1;
           setLocalPost(prev => ({ ...prev, viewedBy: updatedViewedBy, viewsCount: updatedViewsCount }));
-          await update('feedposts', localPost._id, {
+          await update('feed_posts', localPost._id, {
             viewedBy: updatedViewedBy,
             viewsCount: updatedViewsCount
           });
@@ -96,7 +96,7 @@ export default function PostCard({ post, onRefresh, onEditDraft }) {
     setLocalPost(prev => ({ ...prev, reactions: newReactions }));
     setShowPicker(false);
     try {
-      await update('feedposts', localPost._id, { reactions: newReactions });
+      await update('feed_posts', localPost._id, { reactions: newReactions });
     } catch (err) {
       console.error("Failed to react", err);
     }
@@ -119,7 +119,7 @@ export default function PostCard({ post, onRefresh, onEditDraft }) {
     setLocalPost(prev => ({ ...prev, pollOptions: updatedOptions }));
 
     try {
-      await update('feedposts', localPost._id, {
+      await update('feed_posts', localPost._id, {
         pollOptions: updatedOptions,
         voterModel: user.role === 'agent' ? 'agents' : 'employees'
       });
@@ -136,7 +136,7 @@ export default function PostCard({ post, onRefresh, onEditDraft }) {
   // 3. Comments
   const fetchComments = async () => {
     try {
-      const res = await readPaginated('feedcomments', 1, 50, {
+      const res = await readPaginated('feed_comments', 1, 50, {
         filter: JSON.stringify({ postId: localPost._id }),
         sort: 'createdAt',
         populateFields: 'author'
@@ -167,11 +167,11 @@ export default function PostCard({ post, onRefresh, onEditDraft }) {
         content: newComment,
         mentions: selectedMentions
       };
-      await create('feedcomments', commentPayload);
+      await create('feed_comments', commentPayload);
 
       const newCount = (localPost.commentsCount || 0) + 1;
       setLocalPost(prev => ({ ...prev, commentsCount: newCount }));
-      await update('feedposts', localPost._id, { commentsCount: newCount });
+      await update('feed_posts', localPost._id, { commentsCount: newCount });
 
       setNewComment('');
       setSelectedMentions([]);
@@ -234,7 +234,7 @@ export default function PostCard({ post, onRefresh, onEditDraft }) {
   const handleDeletePost = async () => {
     setShowMenu(false);
     try {
-      await update('feedposts', localPost._id, { isDeleted: true });
+      await update('feed_posts', localPost._id, { isDeleted: true });
       toast.success("Post deleted");
       if (onRefresh) onRefresh();
     } catch (err) {
@@ -247,7 +247,7 @@ export default function PostCard({ post, onRefresh, onEditDraft }) {
     const newVal = !isFollowing;
     setIsFollowing(newVal);
     setShowMenu(false);
-    
+
     let newArr = [...(localPost.followers || [])];
     if (newVal) {
       if (!newArr.includes(user.id)) newArr.push(user.id);
@@ -255,9 +255,9 @@ export default function PostCard({ post, onRefresh, onEditDraft }) {
       newArr = newArr.filter(id => id !== user.id && id?._id !== user.id);
     }
     setLocalPost(prev => ({ ...prev, followers: newArr }));
-    
+
     try {
-      await update('feedposts', localPost._id, { followers: newArr });
+      await update('feed_posts', localPost._id, { followers: newArr });
       toast.success(newVal ? "Following post" : "Unfollowed post");
     } catch (err) {
       console.error(err);
@@ -276,7 +276,7 @@ export default function PostCard({ post, onRefresh, onEditDraft }) {
     const newVal = !isBookmarked;
     setIsBookmarked(newVal);
     setShowMenu(false);
-    
+
     let newArr = [...(localPost.bookmarkedBy || [])];
     if (newVal) {
       if (!newArr.includes(user.id)) newArr.push(user.id);
@@ -284,9 +284,9 @@ export default function PostCard({ post, onRefresh, onEditDraft }) {
       newArr = newArr.filter(id => id !== user.id && id?._id !== user.id);
     }
     setLocalPost(prev => ({ ...prev, bookmarkedBy: newArr }));
-    
+
     try {
-      await update('feedposts', localPost._id, { bookmarkedBy: newArr });
+      await update('feed_posts', localPost._id, { bookmarkedBy: newArr });
       toast.success(newVal ? "Bookmarked!" : "Removed from bookmarks");
     } catch (err) {
       console.error(err);
@@ -299,7 +299,7 @@ export default function PostCard({ post, onRefresh, onEditDraft }) {
     const newVal = !isPinned;
     setIsPinned(newVal);
     setShowMenu(false);
-    
+
     let newArr = [...(localPost.pinnedBy || [])];
     if (newVal) {
       if (!newArr.includes(user.id)) newArr.push(user.id);
@@ -307,9 +307,9 @@ export default function PostCard({ post, onRefresh, onEditDraft }) {
       newArr = newArr.filter(id => id !== user.id && id?._id !== user.id);
     }
     setLocalPost(prev => ({ ...prev, pinnedBy: newArr }));
-    
+
     try {
-      await update('feedposts', localPost._id, { pinnedBy: newArr });
+      await update('feed_posts', localPost._id, { pinnedBy: newArr });
       toast.success(newVal ? "Pinned to top!" : "Unpinned");
     } catch (err) {
       console.error(err);
@@ -478,11 +478,10 @@ export default function PostCard({ post, onRefresh, onEditDraft }) {
                     key={idx}
                     type="button"
                     onClick={() => handleVote(idx)}
-                    className={`w-full text-left relative overflow-hidden p-2.5 rounded-tracker-md border transition-all flex items-center justify-between group ${
-                      isUserChoice
-                        ? 'border-[var(--module-accent)] bg-[var(--module-accent-light)]/20'
-                        : 'border-hairline hover:bg-surface-1 hover:border-ink-subtle'
-                    }`}
+                    className={`w-full text-left relative overflow-hidden p-2.5 rounded-tracker-md border transition-all flex items-center justify-between group ${isUserChoice
+                      ? 'border-[var(--module-accent)] bg-[var(--module-accent-light)]/20'
+                      : 'border-hairline hover:bg-surface-1 hover:border-ink-subtle'
+                      }`}
                   >
                     {/* Progress Bar background */}
                     <div
@@ -492,16 +491,14 @@ export default function PostCard({ post, onRefresh, onEditDraft }) {
 
                     {/* Left content: check circle and text */}
                     <div className="relative z-10 flex items-center gap-2 min-w-0 pointer-events-none">
-                      <span className={`w-4.5 h-4.5 rounded-full border flex items-center justify-center shrink-0 text-[10px] font-bold ${
-                        isUserChoice
-                          ? 'border-[var(--module-accent)] bg-[var(--module-accent)] text-white'
-                          : 'border-ink-subtle bg-white text-transparent'
-                      }`}>
+                      <span className={`w-4.5 h-4.5 rounded-full border flex items-center justify-center shrink-0 text-[10px] font-bold ${isUserChoice
+                        ? 'border-[var(--module-accent)] bg-[var(--module-accent)] text-white'
+                        : 'border-ink-subtle bg-white text-transparent'
+                        }`}>
                         {isUserChoice ? "✓" : ""}
                       </span>
-                      <span className={`text-xs font-semibold truncate ${
-                        isUserChoice ? 'text-ink' : 'text-ink-muted group-hover:text-ink'
-                      }`}>
+                      <span className={`text-xs font-semibold truncate ${isUserChoice ? 'text-ink' : 'text-ink-muted group-hover:text-ink'
+                        }`}>
                         {option.optionText}
                       </span>
                     </div>
@@ -609,68 +606,68 @@ export default function PostCard({ post, onRefresh, onEditDraft }) {
         ) : (
           /* FOOTER ACTIONS */
           <div className="flex items-center justify-between border-t border-hairline-soft pt-3 text-sm text-ink-muted">
-          <div className="flex items-center gap-1 md:gap-3">
-            {/* Reaction Button */}
-            <div className="flex items-center gap-1 relative">
-              <div
-                className="relative"
-                onMouseEnter={handleMouseEnterPicker}
-                onMouseLeave={handleMouseLeavePicker}
-              >
+            <div className="flex items-center gap-1 md:gap-3">
+              {/* Reaction Button */}
+              <div className="flex items-center gap-1 relative">
                 <div
-                  className="absolute bottom-full left-0 mb-2 z-20 bg-white border border-gray-200 shadow-xl rounded-full px-2 md:px-3 py-2 flex gap-1.5 md:gap-3 transition-all duration-200"
-                  style={{ opacity: showPicker ? 1 : 0, pointerEvents: showPicker ? 'auto' : 'none', transform: showPicker ? 'translateY(0)' : 'translateY(10px)' }}
+                  className="relative"
+                  onMouseEnter={handleMouseEnterPicker}
+                  onMouseLeave={handleMouseLeavePicker}
                 >
-                  {['👍', '❤️', '😂', '😮', '😢', '😡'].map(emoji => (
-                    <button
-                      key={emoji}
-                      onClick={() => handleReact(emoji)}
-                      className="text-xl md:text-2xl hover:scale-125 transition-transform p-0.5 cursor-pointer"
-                    >
-                      {emoji}
-                    </button>
-                  ))}
+                  <div
+                    className="absolute bottom-full left-0 mb-2 z-20 bg-white border border-gray-200 shadow-xl rounded-full px-2 md:px-3 py-2 flex gap-1.5 md:gap-3 transition-all duration-200"
+                    style={{ opacity: showPicker ? 1 : 0, pointerEvents: showPicker ? 'auto' : 'none', transform: showPicker ? 'translateY(0)' : 'translateY(10px)' }}
+                  >
+                    {['👍', '❤️', '😂', '😮', '😢', '😡'].map(emoji => (
+                      <button
+                        key={emoji}
+                        onClick={() => handleReact(emoji)}
+                        className="text-xl md:text-2xl hover:scale-125 transition-transform p-0.5 cursor-pointer"
+                      >
+                        {emoji}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    onClick={() => handleReact(myReaction ? myReaction.reactionType : '👍')}
+                    className={`flex items-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg transition-all cursor-pointer ${hasReacted
+                      ? 'text-[var(--module-accent)] font-semibold bg-[var(--module-accent-light)] hover:opacity-90'
+                      : 'hover:bg-surface-1 hover:text-[var(--module-accent)]'
+                      }`}
+                  >
+                    {myReaction ? <span className="text-base leading-none">{myReaction.reactionType}</span> : <FiThumbsUp className="text-base" />}
+                    <span className="hidden sm:inline text-xs">{myReaction ? ({ '👍': 'Like', '❤️': 'Love', '😂': 'Haha', '😮': 'Wow', '😢': 'Sad', '😡': 'Angry' }[myReaction.reactionType] || 'Liked') : 'Like'}</span>
+                  </button>
                 </div>
-                <button
-                  onClick={() => handleReact(myReaction ? myReaction.reactionType : '👍')}
-                  className={`flex items-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg transition-all cursor-pointer ${hasReacted
-                    ? 'text-[var(--module-accent)] font-semibold bg-[var(--module-accent-light)] hover:opacity-90'
-                    : 'hover:bg-surface-1 hover:text-[var(--module-accent)]'
-                  }`}
-                >
-                  {myReaction ? <span className="text-base leading-none">{myReaction.reactionType}</span> : <FiThumbsUp className="text-base" />}
-                  <span className="hidden sm:inline text-xs">{myReaction ? ({ '👍': 'Like', '❤️': 'Love', '😂': 'Haha', '😮': 'Wow', '😢': 'Sad', '😡': 'Angry' }[myReaction.reactionType] || 'Liked') : 'Like'}</span>
-                </button>
               </div>
+
+              {/* Comment Button */}
+              <button
+                onClick={toggleComments}
+                className={`flex items-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg transition-all ${showComments
+                  ? 'text-[var(--module-accent)] font-semibold bg-[var(--module-accent-light)]'
+                  : 'hover:bg-surface-1 hover:text-[var(--module-accent)]'
+                  }`}
+              >
+                <FiMessageSquare className="text-base" />
+                <span className="text-xs">{localPost.commentsCount > 0 ? `${localPost.commentsCount}` : ''}</span>
+                <span className="hidden sm:inline text-xs">{localPost.commentsCount > 0 ? 'Comments' : 'Comment'}</span>
+              </button>
             </div>
 
-            {/* Comment Button */}
+            {/* Views */}
             <button
-              onClick={toggleComments}
-              className={`flex items-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg transition-all ${showComments
-                ? 'text-[var(--module-accent)] font-semibold bg-[var(--module-accent-light)]'
-                : 'hover:bg-surface-1 hover:text-[var(--module-accent)]'
-              }`}
+              onClick={toggleViews}
+              className={`flex items-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg text-xs transition-all ${showViews
+                ? 'text-indigo-600 font-semibold bg-indigo-50'
+                : 'text-gray-400 hover:bg-gray-100 hover:text-indigo-600'
+                }`}
             >
-              <FiMessageSquare className="text-base" />
-              <span className="text-xs">{localPost.commentsCount > 0 ? `${localPost.commentsCount}` : ''}</span>
-              <span className="hidden sm:inline text-xs">{localPost.commentsCount > 0 ? 'Comments' : 'Comment'}</span>
+              <FiEye className="text-base" />
+              <span>{localPost.viewsCount || 0}</span>
+              <span className="hidden sm:inline">views</span>
             </button>
           </div>
-
-          {/* Views */}
-          <button
-            onClick={toggleViews}
-            className={`flex items-center gap-1.5 px-2 md:px-3 py-1.5 rounded-lg text-xs transition-all ${showViews
-              ? 'text-indigo-600 font-semibold bg-indigo-50'
-              : 'text-gray-400 hover:bg-gray-100 hover:text-indigo-600'
-            }`}
-          >
-            <FiEye className="text-base" />
-            <span>{localPost.viewsCount || 0}</span>
-            <span className="hidden sm:inline">views</span>
-          </button>
-        </div>
         )}
       </div>
 

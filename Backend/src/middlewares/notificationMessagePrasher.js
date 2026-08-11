@@ -14,17 +14,14 @@ export function generateNotification(userName, status, modelName) {
       case "Present":
         return `${userName} has checked in for today.`;
       case "Leave":
-        return `${userName} applied for leave (${
-          status.leaveType || "N/A"
-        }), kindly review it.`;
+        return `${userName} applied for leave (${status.leaveType || "N/A"
+          }), kindly review it.`;
       case "pending":
-        return `${userName} requested ${
-          status.request || "attendance update"
-        }, kindly review it.`;
+        return `${userName} requested ${status.request || "attendance update"
+          }, kindly review it.`;
       case "Overtime":
-        return `${userName} requested ${
-          status.hours || 0
-        } hour(s) overtime, kindly review it.`;
+        return `${userName} requested ${status.hours || 0
+          } hour(s) overtime, kindly review it.`;
       case "Early check-out":
         return `${userName} has checked out early, kindly review it.`;
       default:
@@ -92,7 +89,7 @@ export function generateNotification(userName, status, modelName) {
   // ==========================================================
   // DAILY ACTIVITIES
   // ==========================================================
-  if (modelName === "dailyactivities") {
+  if (modelName === "daily_activities") {
     switch (status?.type) {
       case "submitted":
         return `${userName} submitted daily activity report`;
@@ -232,7 +229,7 @@ export function generateNotification(userName, status, modelName) {
   // ==========================================================
   // FEED POSTS & COMMENTS
   // ==========================================================
-  if (modelName === "feedposts") {
+  if (modelName === "feed_posts") {
     switch (status?.type) {
       case "mention":
         return `${userName} mentioned you in a post`;
@@ -247,7 +244,7 @@ export function generateNotification(userName, status, modelName) {
     }
   }
 
-  if (modelName === "feedcomments") {
+  if (modelName === "feed_comments") {
     switch (status?.type) {
       case "comment":
         return `${userName} commented on a post`;

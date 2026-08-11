@@ -1,4 +1,6 @@
-import AuditLog from "../models/AuditLog.js";
+import models from "../models/Collection.js";
+
+const AuditLog = models.audit_logs;
 
 /**
  * @param {Object} params

@@ -12,9 +12,9 @@ export default function DynamicModelPage() {
     if (!name) return "";
     const lower = name.toLowerCase();
     if (lower === "leave" || lower === "leaves") return "leaves";
-    if (lower === "wfhrequest" || lower === "wfhrequests") return "wfhrequests";
+    if (lower === "wfhrequest" || lower === "wfh_requests") return "wfh_requests";
     if (lower === "regularization" || lower === "regularizations") return "regularizations";
-    if (lower === "assetallocation" || lower === "assetallocations") return "assetallocations";
+    if (lower === "assetallocation" || lower === "assets_allocations") return "assets_allocations";
     return name;
   };
   const model = getNormalizedModelName(rawModel);
@@ -31,8 +31,8 @@ export default function DynamicModelPage() {
   const fetchRecord = useCallback(async () => {
     try {
       setError(null);
-      if (model === "wfhrequests") {
-        const res = await readDetailed("wfhrequests", {
+      if (model === "wfh_requests") {
+        const res = await readDetailed("wfh_requests", {
           id,
           populateFields: {
             employeeId: "basicInfo.firstName,basicInfo.lastName,professionalInfo.empId",
@@ -74,8 +74,8 @@ export default function DynamicModelPage() {
         } else {
           setError("Regularization request not found.");
         }
-      } else if (model === "assetallocations") {
-        const res = await readDetailed("assetallocations", {
+      } else if (model === "assets_allocations") {
+        const res = await readDetailed("assets_allocations", {
           id,
           populateFields: {
             employeeId: "basicInfo.firstName,basicInfo.lastName,professionalInfo.empId",
@@ -109,34 +109,34 @@ export default function DynamicModelPage() {
   }, [id, model, fetchRecord]);
 
   const handleAction = async (approve) => {
-    if (!data || (model !== "wfhrequests" && model !== "leaves" && model !== "regularizations" && model !== "assetallocations")) return;
+    if (!data || (model !== "wfh_requests" && model !== "leaves" && model !== "regularizations" && model !== "assets_allocations")) return;
     setActionBusy(true);
     try {
       let targetStatus = approve ? "Approved" : "Rejected";
-      if (model === "assetallocations" && approve) {
+      if (model === "assets_allocations" && approve) {
         targetStatus = "Active";
       }
-      
+
       let successMsg = "";
       if (model === "leaves") {
         successMsg = approve ? "Leave request approved successfully!" : "Leave request rejected.";
-      } else if (model === "wfhrequests") {
+      } else if (model === "wfh_requests") {
         successMsg = approve ? "WFH request approved successfully!" : "WFH request rejected.";
       } else if (model === "regularizations") {
         successMsg = approve ? "Regularization request approved successfully!" : "Regularization request rejected.";
-      } else if (model === "assetallocations") {
+      } else if (model === "assets_allocations") {
         successMsg = approve ? "Asset allocation request approved successfully!" : "Asset allocation request rejected.";
       }
-      
+
       const updateData = {
         status: targetStatus,
         remarks: comment,
         approverComment: comment,
         managerComments: comment
       };
-      
+
       await update(model, data._id, updateData, successMsg);
-      
+
       setComment("");
       await fetchRecord();
     } catch (err) {
@@ -203,13 +203,13 @@ export default function DynamicModelPage() {
   const isPending = data.status === "Pending" || data.status === "Pending Approval";
   const dateOptions = { year: "numeric", month: "long", day: "numeric" };
   const timeOptions = { hour: "2-digit", minute: "2-digit", hour12: true };
-  
+
   const startDateStr = data.startDate ? new Date(data.startDate).toLocaleDateString("en-IN", dateOptions) : "";
   const endDateStr = data.endDate ? new Date(data.endDate).toLocaleDateString("en-IN", dateOptions) : "";
   const requestDateStr = data.requestDate ? new Date(data.requestDate).toLocaleDateString("en-IN", dateOptions) : "";
   const allocationDateStr = data.allocationDate ? new Date(data.allocationDate).toLocaleDateString("en-IN", dateOptions) : "";
   const expectedReturnStr = data.expectedReturn ? new Date(data.expectedReturn).toLocaleDateString("en-IN", dateOptions) : "—";
-  
+
   const originalCheckInStr = data.originalCheckIn ? new Date(data.originalCheckIn).toLocaleTimeString("en-IN", timeOptions) : "—";
   const originalCheckOutStr = data.originalCheckOut ? new Date(data.originalCheckOut).toLocaleTimeString("en-IN", timeOptions) : "—";
   const requestedCheckInStr = data.requestedCheckIn ? new Date(data.requestedCheckIn).toLocaleTimeString("en-IN", timeOptions) : "—";
@@ -236,31 +236,30 @@ export default function DynamicModelPage() {
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-hairline-soft pb-4 mb-6">
               <div>
                 <span className="lmx-page-eyebrow">
-                  {model === "leaves" 
-                    ? "Leave Request Review" 
-                    : model === "wfhrequests" 
-                    ? "WFH Request Review" 
-                    : model === "regularizations"
-                    ? "Regularization Request Review"
-                    : "Asset Allocation Review"}
+                  {model === "leaves"
+                    ? "Leave Request Review"
+                    : model === "wfh_requests"
+                      ? "WFH Request Review"
+                      : model === "regularizations"
+                        ? "Regularization Request Review"
+                        : "Asset Allocation Review"}
                 </span>
                 <h1 className="text-xl font-bold text-ink mt-1">
-                  {model === "leaves" 
-                    ? "Review Leave Request" 
-                    : model === "wfhrequests" 
-                    ? "Review WFH Request" 
-                    : model === "regularizations"
-                    ? "Review Regularization Request"
-                    : "Review Asset Allocation"}
+                  {model === "leaves"
+                    ? "Review Leave Request"
+                    : model === "wfh_requests"
+                      ? "Review WFH Request"
+                      : model === "regularizations"
+                        ? "Review Regularization Request"
+                        : "Review Asset Allocation"}
                 </h1>
               </div>
-              <span className={`px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider ${
-                data.status === "Pending" || data.status === "Pending Approval"
-                  ? "bg-tracker-warning-light text-tracker-warning"
-                  : data.status === "Approved" || data.status === "Active"
+              <span className={`px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider ${data.status === "Pending" || data.status === "Pending Approval"
+                ? "bg-tracker-warning-light text-tracker-warning"
+                : data.status === "Approved" || data.status === "Active"
                   ? "bg-tracker-success-light text-tracker-success"
                   : "bg-tracker-danger-light text-tracker-danger"
-              }`}>
+                }`}>
                 {data.status}
               </span>
             </div>
@@ -275,7 +274,7 @@ export default function DynamicModelPage() {
                 <div>
                   <h3 className="text-xs font-semibold text-ink-subtle uppercase tracking-wider">Employee</h3>
                   <p className="text-base font-bold text-ink mt-0.5">
-                    {data.employeeId?.basicInfo 
+                    {data.employeeId?.basicInfo
                       ? `${data.employeeId.basicInfo.firstName || ""} ${data.employeeId.basicInfo.lastName || ""}`.trim()
                       : "Unknown Employee"}
                   </p>
@@ -297,7 +296,7 @@ export default function DynamicModelPage() {
               </div>
 
               {/* Duration or Request Date Detail */}
-              {model !== "regularizations" && model !== "assetallocations" && (
+              {model !== "regularizations" && model !== "assets_allocations" && (
                 <div className="flex items-start gap-3 col-span-1 md:col-span-2">
                   <div className="lmx-icon-tile mt-0.5">
                     <Calendar size={18} />
@@ -340,7 +339,7 @@ export default function DynamicModelPage() {
               )}
 
               {/* Asset Allocation Details */}
-              {model === "assetallocations" && (
+              {model === "assets_allocations" && (
                 <>
                   <div className="flex items-start gap-3">
                     <div className="lmx-icon-tile mt-0.5">
@@ -362,7 +361,7 @@ export default function DynamicModelPage() {
                       </p>
                     </div>
                   </div>
-                  
+
                   {/* Asset Details Sub-grid */}
                   <div className="col-span-1 md:col-span-2 mt-4 bg-canvas-muted p-4 rounded-tracker-md border border-hairline space-y-3">
                     <h4 className="text-xs font-bold text-ink-muted uppercase tracking-wider border-b border-hairline pb-1.5">Asset Details</h4>
@@ -478,13 +477,13 @@ export default function DynamicModelPage() {
         <div>
           <div className="tracker-card-plain p-6 bg-surface space-y-6">
             <h2 className="text-lg font-bold text-ink border-b border-hairline-soft pb-3">Approval Action Center</h2>
-            
+
             {isPending ? (
               <div className="space-y-4">
-                  <p className="text-sm text-ink-muted leading-relaxed">
-                    Review the {model === "leaves" ? "leave details" : model === "wfhrequests" ? "Work From Home duration" : model === "regularizations" ? "attendance corrections" : "asset allocation details"} and reasons carefully before approving or rejecting this request.
-                  </p>
-                
+                <p className="text-sm text-ink-muted leading-relaxed">
+                  Review the {model === "leaves" ? "leave details" : model === "wfh_requests" ? "Work From Home duration" : model === "regularizations" ? "attendance corrections" : "asset allocation details"} and reasons carefully before approving or rejecting this request.
+                </p>
+
                 <div>
                   <label className="block text-xs font-semibold text-ink-subtle uppercase tracking-wider mb-2">
                     Add Comments
@@ -504,7 +503,7 @@ export default function DynamicModelPage() {
                     disabled={actionBusy}
                     className="tracker-btn-accent w-full min-h-[44px] flex items-center justify-center gap-2 cursor-pointer shadow-sm hover:brightness-105 transition-all font-semibold disabled:opacity-50"
                   >
-                    <Check size={18} /> Approve {model === "leaves" ? "Leave" : model === "wfhrequests" ? "WFH" : model === "regularizations" ? "Regularization" : "Asset Allocation"} Request
+                    <Check size={18} /> Approve {model === "leaves" ? "Leave" : model === "wfh_requests" ? "WFH" : model === "regularizations" ? "Regularization" : "Asset Allocation"} Request
                   </button>
                   <button
                     onClick={() => handleAction(false)}
@@ -517,11 +516,10 @@ export default function DynamicModelPage() {
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-6 text-center gap-3">
-                <div className={`h-12 w-12 rounded-full flex items-center justify-center ${
-                  data.status === "Approved" || data.status === "Active"
-                    ? "bg-tracker-success-light text-tracker-success"
-                    : "bg-tracker-danger-light text-tracker-danger"
-                }`}>
+                <div className={`h-12 w-12 rounded-full flex items-center justify-center ${data.status === "Approved" || data.status === "Active"
+                  ? "bg-tracker-success-light text-tracker-success"
+                  : "bg-tracker-danger-light text-tracker-danger"
+                  }`}>
                   {data.status === "Approved" || data.status === "Active" ? <Check size={24} /> : <X size={24} />}
                 </div>
                 <div>

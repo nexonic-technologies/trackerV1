@@ -1,10 +1,20 @@
+import { getTenantModel } from '../tenant/tenantContext.js';
+
+const models = new Proxy({}, {
+  get(_, prop) {
+    const M = getTenantModel(String(prop));
+    if (!M) throw new Error(`[TicketsService] Model "${String(prop)}" not found on active tenant context`);
+    return M;
+  }
+});
+
 export default function tickets() {
   return {
     // ---------------- Before Create ----------------
     beforeCreate: async (ctx) => {
       const { body, user } = ctx;
       const userId = user?.id;
-      const { default: models } = await import('../models/Collection.js');
+
 
       const { default: mongoose } = await import('mongoose');
 
@@ -33,7 +43,7 @@ export default function tickets() {
           body.type = body.type._id;
         } else if (typeof body.type === 'string') {
           if (!mongoose.Types.ObjectId.isValid(body.type)) {
-            const taskType = await models.tasktypes.findOne({
+            const taskType = await models.task_types.findOne({
               name: { $regex: new RegExp(`^${body.type.trim()}$`, 'i') }
             });
             if (taskType) {
@@ -47,7 +57,7 @@ export default function tickets() {
 
       // Auto-set default task type if not resolved
       if (!body.type) {
-        const defaultTaskType = await models.tasktypes.findOne();
+        const defaultTaskType = await models.task_types.findOne();
         if (defaultTaskType) {
           body.type = defaultTaskType._id;
         }
@@ -55,7 +65,7 @@ export default function tickets() {
 
       // Resolve status defaults dynamically from DB config
       try {
-        const config = await models.statusconfigs.findOne({ modelName: 'tickets' }).lean();
+        const config = await models.status_configss.findOne({ modelName: 'tickets' }).lean();
         if (config) {
           if (!body.status && config.workflowStatuses?.length) {
             const defWorkflow = config.workflowStatuses.find(s => s.isDefault);
@@ -244,7 +254,7 @@ export default function tickets() {
         if (existingTicket && !existingTicket.isConvertedToTask) {
           // Ensure taskTypeId
           if (!existingTicket.taskTypeId) {
-            const defaultTaskType = await models.tasktypes.findOne();
+            const defaultTaskType = await models.task_types.findOne();
             if (!defaultTaskType) {
               throw new Error('No task type available.');
             }
@@ -255,7 +265,7 @@ export default function tickets() {
 
           // Ensure projectTypeId
           if (!existingTicket.projectTypeId) {
-            const defaultProjectType = await models.projecttypes.findOne();
+            const defaultProjectType = await models.project_types.findOne();
             if (!defaultProjectType) {
               throw new Error('No project type available.');
             }
@@ -436,7 +446,7 @@ export default function tickets() {
             });
 
             // Create comment thread
-            const thread = await models.commentsthreads.create({
+            const thread = await models.comments_threads.create({
               taskId: taskData._id.toString(),
               comments: [{
                 commentedBy: userId,
@@ -473,7 +483,6 @@ export default function tickets() {
     afterRead: async ({ role, userId, docId, data }) => {
       try {
         if (!data) return data;
-        const { default: models } = await import('../models/Collection.js');
         const { markCommentsAsRead, getUnreadCommentCount } = await import('./readReceiptsService.js');
 
         const isAgent = role.toString() === 'agent' || role.toString() === '6a25cbc1cd36294f5e578696';
@@ -542,8 +551,6 @@ export async function recalculateEmployeeETA(employeeId) {
 
 // Check synchronization status
 export const checkSyncStatus = async (ticketId, taskId) => {
-  const { default: models } = await import('../models/Collection.js');
-
   try {
     const [ticket, task] = await Promise.all([
       models.tickets.findById(ticketId),
@@ -575,14 +582,14 @@ export const getTicketWithTask = async (ticketId) => {
 
 // Helper functions
 function getExpectedTicketStatus(taskStatus) {
-  const statusMapping = {
+  const status_mapping = {
     'To Do': 'Open',
     'In Progress': 'In Progress',
     'In Review': 'In Progress',
     'Completed': 'Resolved',
     'Approved': 'Resolved'
   };
-  return statusMapping[taskStatus];
+  return status_mapping[taskStatus];
 }
 
 async function notifyTicketConversion(ticket, task, convertedBy) {

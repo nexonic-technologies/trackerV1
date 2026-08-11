@@ -1,12 +1,51 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import axiosInstance from '../../../api/axiosInstance';
 
 export default function AttendancePreviewModal({ policy, isOpen, onClose }) {
-  const [employeeId, setEmployeeId] = useState('');
-  const [checkInTime, setCheckInTime] = useState('09:42');
-  const [checkOutTime, setCheckOutTime] = useState('18:15');
+  const [shifts, setShifts] = useState([]);
+  const [selectedShiftId, setSelectedShiftId] = useState('');
+  const [shiftStartTime, setShiftStartTime] = useState('08:30');
+  const [checkInTime, setCheckInTime] = useState('');
+  const [checkOutTime, setCheckOutTime] = useState('');
   const [dateStr, setDateStr] = useState(new Date().toISOString().split('T')[0]);
+  const [permissionBalance, setPermissionBalance] = useState(0);
+  const [currentLateCount, setCurrentLateCount] = useState(0);
+  const [unusedCLDays, setUnusedCLDays] = useState(0);
   const [loading, setLoading] = useState(false);
   const [previewResult, setPreviewResult] = useState(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let isMounted = true;
+    (async () => {
+      try {
+        const res = await axiosInstance.get('/populate/read/shifts');
+        const data = res.data?.data;
+        const shiftList = Array.isArray(data) ? data : [];
+        if (!isMounted) return;
+        setShifts(shiftList);
+
+        const defaultId = policy?.shiftConfig?.defaultShiftId;
+        const initialShift = shiftList.find(s => s._id === defaultId) || shiftList[0];
+
+        if (initialShift) {
+          setSelectedShiftId(initialShift._id);
+          if (initialShift.startTime) setShiftStartTime(initialShift.startTime);
+        }
+      } catch (err) {
+        console.error('Failed to load shifts for sandbox:', err);
+      }
+    })();
+    return () => { isMounted = false; };
+  }, [isOpen, policy]);
+
+  const handleShiftChange = (shiftId) => {
+    setSelectedShiftId(shiftId);
+    const found = shifts.find(s => s._id === shiftId);
+    if (found?.startTime) {
+      setShiftStartTime(found.startTime);
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -27,39 +66,57 @@ export default function AttendancePreviewModal({ policy, isOpen, onClose }) {
       const workedMins = Math.round(workHours * 60);
 
       // Punctuality & Grace Rules Evaluation
-      const shiftStartMins = 9 * 60 + 30; // 09:30 AM
-      const graceMins = policy?.shiftConfig?.graceMinutesCheckIn || 15;
+      let shiftStartMins = 8 * 60 + 30; // Default 08:30 AM
+      if (shiftStartTime) {
+        const [sh, sm] = shiftStartTime.split(':').map(Number);
+        shiftStartMins = sh * 60 + sm;
+      }
+      const graceMins = policy?.lateEscalationRules?.gracePeriodMins || policy?.shiftConfig?.graceMinutesCheckIn || 15;
       
-      let lateMinutes = 0;
+      let rawLateMins = 0;
       if (checkInTime) {
         const [h, m] = checkInTime.split(':').map(Number);
         const checkInMins = h * 60 + m;
-        if (checkInMins > (shiftStartMins + graceMins)) {
-          lateMinutes = checkInMins - shiftStartMins;
+        if (checkInMins > shiftStartMins) {
+          rawLateMins = checkInMins - shiftStartMins;
         }
       }
 
-      // Status Rules Evaluation
-      const fullDayMin = policy?.attendanceRules?.fullDayMinHours || 8.0;
-      const halfDayMin = policy?.attendanceRules?.halfDayMinHours || 4.0;
-      const absentMin = policy?.attendanceRules?.absentMinHours || 2.0;
+      // Option A vs Option B Pipeline Evaluation
+      let permissionConsumed = 0;
+      let chargeableLateMins = 0;
 
+      if (policy?.lateEscalationRules?.consumePermissionFirst) {
+        // Option A: Permission First (Deducts all lateness from Minute 1 from Permission Balance)
+        if (rawLateMins > 0 && permissionBalance > 0) {
+          permissionConsumed = Math.min(rawLateMins, permissionBalance);
+          chargeableLateMins = rawLateMins - permissionConsumed;
+        } else {
+          chargeableLateMins = rawLateMins;
+        }
+      } else {
+        // Option B: Direct LOP Mode (Grace Period buffer applies, then direct LOP)
+        const lateAfterGrace = Math.max(0, rawLateMins - graceMins);
+        chargeableLateMins = lateAfterGrace;
+      }
+
+      // Step 3: Occurrence Count Escalation
+      let newOccurrenceCount = currentLateCount;
       let status = 'Present';
       let lopDays = 0;
 
-      if (workHours < absentMin) {
-        status = 'Absent';
-        lopDays = 1.0;
-      } else if (workHours < halfDayMin) {
-        status = 'Half Day';
-        lopDays = 0.5;
-      } else if (lateMinutes > 0 && workHours >= fullDayMin) {
-        status = 'Late Entry';
-      } else if (checkOutDate) {
-        status = 'Check-Out';
+      if (chargeableLateMins > 0) {
+        newOccurrenceCount += 1;
+        const threshold = policy?.lateEscalationRules?.occurrenceThreshold || 3;
+        if (newOccurrenceCount >= threshold) {
+          status = 'Half Day';
+          lopDays = policy?.lateEscalationRules?.halfDayLopPenalty || 0.5;
+        } else {
+          status = 'Late Entry';
+        }
       }
 
-      // Overtime Evaluation
+      // Step 4: Overtime Evaluation
       let overtimeHours = 0;
       const otEnabled = policy?.overtimeRules?.enabled;
       const otThresholdMins = policy?.overtimeRules?.overtimeThresholdMins || 480;
@@ -67,36 +124,35 @@ export default function AttendancePreviewModal({ policy, isOpen, onClose }) {
         overtimeHours = Math.round(((workedMins - otThresholdMins) / 60) * 100) / 100;
       }
 
-      // Fine Evaluation
-      let fineAmount = 0;
-      const fineEnabled = policy?.fineAndLopRules?.enableLateFines;
-      if (fineEnabled && lateMinutes > 0) {
-        const fineRate = policy?.fineAndLopRules?.lateFineAmount || 5;
-        if (policy?.fineAndLopRules?.lateFineType === 'PerMinute') {
-          fineAmount = lateMinutes * fineRate;
-        } else {
-          fineAmount = fineRate;
-        }
+      // Step 5: Leave Encashment Simulation
+      let clEncashmentAmount = 0;
+      if (policy?.leaveEncashmentRules?.enabled && unusedCLDays > 0) {
+        const dailyRate = 30000 / 30; // Simulated ₹30,000 / 30
+        const maxEncashable = policy?.leaveEncashmentRules?.leaveTypeConfigs[0]?.maxDays || 12;
+        const paidDays = Math.min(unusedCLDays, maxEncashable);
+        clEncashmentAmount = paidDays * dailyRate;
       }
 
       const snapshot = {
         policy: {
-          name: policy?.name || 'Draft Corporate Policy',
+          name: policy?.name || 'Draft Enterprise Policy',
           version: policy?.version || 1
         },
-        shift: {
-          name: 'Standard Morning Shift',
-          startTime: '09:30',
-          endTime: '18:00'
+        pipeline: {
+          rawLateMinutes: rawLateMins,
+          graceMinutes: graceMins,
+          permissionConsumedMinutes: permissionConsumed,
+          remainingPermissionBalance: Math.max(0, permissionBalance - permissionConsumed),
+          chargeableLateMinutes: chargeableLateMins,
+          occurrenceCountBefore: currentLateCount,
+          occurrenceCountAfter: newOccurrenceCount,
+          escalationTriggered: newOccurrenceCount >= (policy?.lateEscalationRules?.occurrenceThreshold || 3)
         },
-        result: {
+        payrollImpact: {
           status,
-          workedMinutes: workedMins,
-          lateMinutes,
-          earlyExitMinutes: 0,
-          payableOvertimeMinutes: Math.round(overtimeHours * 60),
-          fineAmount,
-          lopDays
+          lopDays,
+          hourlyPermissionLopCharge: chargeableLateMins > 0 ? `₹${(chargeableLateMins * 10).toFixed(2)}` : '₹0.00',
+          unusedCLEncashmentAllowance: `₹${clEncashmentAmount.toFixed(2)}`
         },
         calculatedAt: new Date()
       };
@@ -105,6 +161,7 @@ export default function AttendancePreviewModal({ policy, isOpen, onClose }) {
         status,
         workHours,
         overtimeHours,
+        clEncashmentAmount,
         snapshot
       });
     } catch (err) {
@@ -116,12 +173,12 @@ export default function AttendancePreviewModal({ policy, isOpen, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" data-module="hr">
-      <div className="tracker-card shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="tracker-card shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="px-6 py-4 border-b border-hairline flex items-center justify-between bg-surface-1/60">
           <div>
-            <h3 className="text-lg font-bold text-ink">Attendance Rule Simulation Sandbox</h3>
-            <p className="text-xs text-ink-subtle mt-0.5">Simulate rule calculations without saving to database</p>
+            <h3 className="text-lg font-bold text-ink">Attendance Rule Sandbox Dry-Run</h3>
+            <p className="text-xs text-ink-subtle mt-0.5">Simulate multi-tier policy execution (Permissions $\rightarrow$ Occurrences $\rightarrow$ LOP $\rightarrow$ Encashment)</p>
           </div>
           <button 
             onClick={onClose}
@@ -133,13 +190,28 @@ export default function AttendancePreviewModal({ policy, isOpen, onClose }) {
 
         {/* Content Body */}
         <div className="p-6 overflow-y-auto space-y-6 flex-1">
-          <form onSubmit={handleSimulate} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <form onSubmit={handleSimulate} className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-ink-muted mb-1.5 uppercase tracking-wider">Target Date</label>
+              <label className="block text-xs font-semibold text-ink-muted mb-1.5 uppercase tracking-wider">Select Shift</label>
+              <select
+                value={selectedShiftId}
+                onChange={(e) => handleShiftChange(e.target.value)}
+                className="lmx-input"
+              >
+                {shifts.map((s) => (
+                  <option key={s._id} value={s._id}>
+                    {s.name} ({s.startTime} - {s.endTime})
+                  </option>
+                ))}
+                {shifts.length === 0 && <option value="">Custom Shift</option>}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-ink-muted mb-1.5 uppercase tracking-wider">Shift Start Time</label>
               <input
-                type="date"
-                value={dateStr}
-                onChange={(e) => setDateStr(e.target.value)}
+                type="time"
+                value={shiftStartTime}
+                onChange={(e) => setShiftStartTime(e.target.value)}
                 className="lmx-input"
               />
             </div>
@@ -153,21 +225,41 @@ export default function AttendancePreviewModal({ policy, isOpen, onClose }) {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-ink-muted mb-1.5 uppercase tracking-wider">Check-Out Time</label>
+              <label className="block text-xs font-semibold text-ink-muted mb-1.5 uppercase tracking-wider">Permission Balance (Mins)</label>
               <input
-                type="time"
-                value={checkOutTime}
-                onChange={(e) => setCheckOutTime(e.target.value)}
+                type="number"
+                value={permissionBalance}
+                onChange={(e) => setPermissionBalance(Number(e.target.value))}
                 className="lmx-input"
               />
             </div>
-            <div className="flex items-end">
+            <div>
+              <label className="block text-xs font-semibold text-ink-muted mb-1.5 uppercase tracking-wider">Current Late Occurrences</label>
+              <input
+                type="number"
+                value={currentLateCount}
+                onChange={(e) => setCurrentLateCount(Number(e.target.value))}
+                className="lmx-input"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-ink-muted mb-1.5 uppercase tracking-wider">Unused CL Days</label>
+              <input
+                type="number"
+                value={unusedCLDays}
+                onChange={(e) => setUnusedCLDays(Number(e.target.value))}
+                className="lmx-input"
+              />
+            </div>
+
+            <div className="md:col-span-2 flex items-end">
               <button
                 type="submit"
                 disabled={loading}
                 className="tracker-btn-brand w-full flex items-center justify-center gap-2 cursor-pointer shadow-md"
               >
-                {loading ? 'Evaluating...' : '⚡ Run Simulation (Dry-Run)'}
+                {loading ? 'Evaluating Pipeline...' : '⚡ Run Multi-Tier Simulation'}
               </button>
             </div>
           </form>
@@ -176,39 +268,47 @@ export default function AttendancePreviewModal({ policy, isOpen, onClose }) {
           {previewResult && (
             <div className="border border-hairline rounded-xl bg-surface-1/40 p-4 space-y-4">
               <div className="flex items-center justify-between border-b border-hairline-soft pb-3">
-                <span className="text-xs font-semibold uppercase text-ink-subtle tracking-wider">Simulation Output</span>
+                <span className="text-xs font-semibold uppercase text-ink-subtle tracking-wider">Simulated Pipeline Result</span>
                 <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${
-                  previewResult.status === 'Present' || previewResult.status === 'Check-Out' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20' :
+                  previewResult.status === 'Present' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20' :
                   previewResult.status === 'Late Entry' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20' :
                   'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'
                 }`}>
                   <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
-                  {previewResult.status}
+                  {previewResult.status} ({previewResult.snapshot.payrollImpact.lopDays} LOP)
                 </span>
               </div>
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
                 <div className="bg-surface p-3 rounded-lg border border-hairline-soft">
-                  <div className="text-xs text-ink-subtle">Work Duration</div>
-                  <div className="text-base font-bold text-ink">{previewResult.workHours || 0} hrs</div>
+                  <div className="text-xs text-ink-subtle">Permission Consumed</div>
+                  <div className="text-base font-bold text-amber-600 dark:text-amber-400">
+                    {previewResult.snapshot.pipeline.permissionConsumedMinutes} mins
+                  </div>
                 </div>
                 <div className="bg-surface p-3 rounded-lg border border-hairline-soft">
-                  <div className="text-xs text-ink-subtle">Overtime</div>
-                  <div className="text-base font-bold text-[var(--module-accent)]">{previewResult.overtimeHours || 0} hrs</div>
+                  <div className="text-xs text-ink-subtle">Late Counter</div>
+                  <div className="text-base font-bold text-ink">
+                    {previewResult.snapshot.pipeline.occurrenceCountAfter} / {policy?.lateEscalationRules?.occurrenceThreshold || 3}
+                  </div>
                 </div>
                 <div className="bg-surface p-3 rounded-lg border border-hairline-soft">
-                  <div className="text-xs text-ink-subtle">Late Minutes</div>
-                  <div className="text-base font-bold text-amber-600 dark:text-amber-400">{previewResult.snapshot?.result?.lateMinutes || 0} mins</div>
+                  <div className="text-xs text-ink-subtle">LOP Penalty</div>
+                  <div className="text-base font-bold text-rose-600 dark:text-rose-400">
+                    {previewResult.snapshot.payrollImpact.lopDays} Days
+                  </div>
                 </div>
                 <div className="bg-surface p-3 rounded-lg border border-hairline-soft">
-                  <div className="text-xs text-ink-subtle">Fine Amount</div>
-                  <div className="text-base font-bold text-rose-600 dark:text-rose-400">₹ {previewResult.snapshot?.result?.fineAmount || 0}</div>
+                  <div className="text-xs text-ink-subtle">Unused CL Payout</div>
+                  <div className="text-base font-bold text-emerald-600 dark:text-emerald-400">
+                    {previewResult.snapshot.payrollImpact.unusedCLEncashmentAllowance}
+                  </div>
                 </div>
               </div>
 
-              {/* Frozen Snapshot JSON Preview */}
+              {/* Pipeline Breakdown JSON Preview */}
               <div>
-                <span className="text-xs font-semibold text-ink-muted block mb-1 uppercase tracking-wider">Generated Snapshot:</span>
+                <span className="text-xs font-semibold text-ink-muted block mb-1 uppercase tracking-wider">Calculation Snapshot Payload:</span>
                 <pre className="p-3 bg-surface border border-hairline-soft rounded-lg text-xs font-mono text-ink-muted overflow-x-auto">
                   {JSON.stringify(previewResult.snapshot, null, 2)}
                 </pre>

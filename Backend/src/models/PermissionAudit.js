@@ -1,10 +1,10 @@
-// models/PermissionAudit.js
+// models/permission_audit.js
 // Audit trail for UI permission changes
-// This does NOT replace AccessPolicies - it only tracks UI capability changes
+// This does NOT replace access_policies - it only tracks UI capability changes
 
 import mongoose from "mongoose";
 
-const PermissionAuditSchema = new mongoose.Schema({
+const permission_auditSchema = new mongoose.Schema({
   actor: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'employees',
@@ -32,14 +32,13 @@ const PermissionAuditSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.Mixed,
     default: {}
   }
-}, { 
+}, {
   timestamps: true,
-  collection: 'permissionaudits'
 });
 
 // Indexes for audit log queries
-PermissionAuditSchema.index({ actor: 1, timestamp: -1 });
-PermissionAuditSchema.index({ targetUser: 1, timestamp: -1 });
-PermissionAuditSchema.index({ timestamp: -1 });
+permission_auditSchema.index({ actor: 1, timestamp: -1 });
+permission_auditSchema.index({ targetUser: 1, timestamp: -1 });
+permission_auditSchema.index({ timestamp: -1 });
 
-export default mongoose.model("PermissionAudit", PermissionAuditSchema);
+export default mongoose.model("permission_audit", permission_auditSchema);

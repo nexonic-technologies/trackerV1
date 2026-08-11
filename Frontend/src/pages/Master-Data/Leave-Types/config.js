@@ -1,11 +1,11 @@
-import { leaveTypeFormFields, leaveTypeSubmit } from "../../../constants/masterDataForms";
+import { leaveTypeFormFields, leave_typesubmit } from "../../../constants/masterDataForms";
 import { buildSimpleModule } from "../buildSimpleModule";
 
-export const leaveTypesConfig = buildSimpleModule({
+export const leave_typesConfig = buildSimpleModule({
   folder: "Leave-Types",
-  model: "leavetypes",
+  model: "leave_types",
   title: "Leave Types",
   singularName: "Leave Type",
   fields: leaveTypeFormFields,
-  submitButton: leaveTypeSubmit,
+  submitButton: leave_typesubmit,
 });

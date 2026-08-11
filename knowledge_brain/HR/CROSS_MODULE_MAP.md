@@ -5,8 +5,8 @@
 |---|
 | clients |
 | departments |
-| leavepolicies |
+| leave_policies |
 | designations |
 | roles |
 | employees |
-| leavetypes |
+| leave_types |

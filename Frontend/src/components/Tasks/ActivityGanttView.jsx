@@ -34,7 +34,7 @@ export default function ActivityGanttView({ date = new Date(), filterUserId, fil
       dayEnd.setHours(23, 59, 59, 999);
 
       const [sRes, qRes, eRes, tRes] = await Promise.all([
-        axiosInstance.post("/populate/list/timetrackersessions", {
+        axiosInstance.post("/populate/list/time_tracker_sessions", {
           filter: { startTime: { $gte: dayStart.toISOString(), $lte: dayEnd.toISOString() } },
           sort: { startTime: 1 },
           limit: 300,
@@ -44,7 +44,7 @@ export default function ActivityGanttView({ date = new Date(), filterUserId, fil
             taskId: "title,estimatedHours"
           }
         }),
-        axiosInstance.post("/populate/read/employeetaskqueues", {
+        axiosInstance.post("/populate/read/employee_task_queues", {
           populateFields: { "queue.taskId": "title,estimatedHours,status,assignedTo,priorityLevel" }
         }),
         axiosInstance.post("/populate/read/employees", {
@@ -75,7 +75,7 @@ export default function ActivityGanttView({ date = new Date(), filterUserId, fil
     return employees.map((emp) => {
       const empId = emp._id;
       const empName = `${emp.basicInfo?.firstName || ""} ${emp.basicInfo?.lastName || ""}`.trim();
-      
+
       // Filter sessions for this employee
       const empSessions = sessions.filter(s => {
         const uid = typeof s.userId === "object" ? s.userId._id : s.userId;
@@ -109,7 +109,7 @@ export default function ActivityGanttView({ date = new Date(), filterUserId, fil
         const estHours = task.estimatedHours || 2; // Default estimation to 2h if empty
         const startTime = new Date(currentTimelineTime);
         const endTime = new Date(startTime.getTime() + estHours * 3600 * 1000);
-        
+
         // Advance current pointer for next task
         currentTimelineTime = endTime;
 
@@ -206,11 +206,11 @@ export default function ActivityGanttView({ date = new Date(), filterUserId, fil
         // Managers update directly
         const queueDoc = queues.find(q => q.employeeId === selectedEmployee.employee._id);
         if (queueDoc) {
-          await axiosInstance.put(`/populate/update/employeetaskqueues/${queueDoc._id}`, {
+          await axiosInstance.put(`/populate/update/employee_task_queues/${queueDoc._id}`, {
             queue: queueBody
           });
         } else {
-          await axiosInstance.post("/populate/create/employeetaskqueues", {
+          await axiosInstance.post("/populate/create/employee_task_queues", {
             employeeId: selectedEmployee.employee._id,
             queue: queueBody
           });
@@ -224,7 +224,7 @@ export default function ActivityGanttView({ date = new Date(), filterUserId, fil
         }));
       } else {
         // Regular employees submit an approval request
-        await axiosInstance.post("/populate/create/employeetaskqueuerequests", {
+        await axiosInstance.post("/populate/create/employee_task_queue_requests", {
           employeeId: selectedEmployee.employee._id,
           requestedQueue: queueBody
         });
@@ -278,14 +278,14 @@ export default function ActivityGanttView({ date = new Date(), filterUserId, fil
 
   return (
     <div className="flex flex-col h-full bg-white border border-slate-100 rounded-2xl overflow-hidden shadow-xs">
-      
+
       {/* ── Toolbar ── */}
       <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-slate-50/40">
         <div className="flex items-center gap-2">
           <Users size={16} className="text-indigo-500" />
           <h3 className="font-bold text-slate-800 text-sm">Gantt Work Activity Timeline</h3>
         </div>
-        
+
         <div className="flex items-center gap-4 text-xs font-semibold text-slate-500">
           <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Active Session</div>
           <div className="flex items-center gap-1.5"><div className="w-2.5 h-2.5 rounded bg-blue-500" /> Finished Session</div>
@@ -299,7 +299,7 @@ export default function ActivityGanttView({ date = new Date(), filterUserId, fil
       {/* ── Timeline Grid ── */}
       <div className="flex-1 overflow-auto" ref={containerRef}>
         <div style={{ minWidth: `${24 * HOUR_WIDTH + 200}px` }} className="relative select-none">
-          
+
           {/* Header Hour Rows */}
           <div className="flex h-8 bg-slate-50/50 border-b border-slate-100 sticky top-0 z-20">
             <div className="w-48 flex-shrink-0 bg-slate-50/80 border-r border-slate-100 sticky left-0 z-30 flex items-center px-4">
@@ -327,7 +327,7 @@ export default function ActivityGanttView({ date = new Date(), filterUserId, fil
             {employeeData.map((empData, idx) => (
               <div key={empData.employee._id || idx} className="flex group hover:bg-slate-50/30 transition-colors" style={{ height: ROW_HEIGHT }}>
                 {/* Employee Info Sidebar */}
-                <div 
+                <div
                   onClick={() => handleOpenQueue(empData)}
                   className="w-48 flex-shrink-0 bg-white group-hover:bg-slate-50/30 border-r border-slate-100 sticky left-0 z-20 flex items-center gap-2.5 px-4 cursor-pointer transition-colors"
                 >
@@ -361,18 +361,16 @@ export default function ActivityGanttView({ date = new Date(), filterUserId, fil
                     return (
                       <div
                         key={sIdx}
-                        className={`absolute top-2 rounded-lg flex items-center gap-1.5 px-2 text-white text-[10px] font-bold overflow-hidden cursor-pointer shadow-xs ${
-                          isLive ? "animate-pulse border border-white/20" : ""
-                        }`}
+                        className={`absolute top-2 rounded-lg flex items-center gap-1.5 px-2 text-white text-[10px] font-bold overflow-hidden cursor-pointer shadow-xs ${isLive ? "animate-pulse border border-white/20" : ""
+                          }`}
                         style={{
                           left: style.left,
                           width: Math.max(style.width, 24),
                           height: ROW_HEIGHT - 16,
                           backgroundColor: style.color
                         }}
-                        title={`${jobName}${taskTitle}\n${format(new Date(session.startTime), "HH:mm")} - ${
-                          session.endTime ? format(new Date(session.endTime), "HH:mm") : "Now"
-                        }`}
+                        title={`${jobName}${taskTitle}\n${format(new Date(session.startTime), "HH:mm")} - ${session.endTime ? format(new Date(session.endTime), "HH:mm") : "Now"
+                          }`}
                       >
                         <span className="truncate">{jobName}</span>
                         {isLive && <span className="w-1.5 h-1.5 rounded-full bg-white ml-auto flex-shrink-0 animate-ping" />}
@@ -427,7 +425,7 @@ export default function ActivityGanttView({ date = new Date(), filterUserId, fil
 
           {/* Drawer Content */}
           <div className="flex-1 overflow-y-auto p-6 space-y-6">
-            
+
             {/* Active Task (If any) */}
             {selectedEmployee.activeSession && (
               <div className="bg-emerald-50/50 border border-emerald-100 rounded-2xl p-4 space-y-2">
@@ -446,7 +444,7 @@ export default function ActivityGanttView({ date = new Date(), filterUserId, fil
             {/* Tasks Queue List */}
             <div className="space-y-3">
               <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Upcoming Queued Tasks</h4>
-              
+
               {selectedEmployee.queue.length === 0 ? (
                 <p className="text-xs text-slate-400 italic bg-slate-50 border border-slate-100/50 rounded-xl p-4 text-center">
                   No upcoming tasks scheduled in queue.
@@ -466,7 +464,7 @@ export default function ActivityGanttView({ date = new Date(), filterUserId, fil
                           </span>
                         </div>
                       </div>
-                      
+
                       {/* Controls (Move up/down/remove) */}
                       <div className="flex items-center gap-1">
                         <button

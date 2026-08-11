@@ -1,5 +1,7 @@
 import jwt from 'jsonwebtoken';
-import AgentToken from '../models/AgentToken.js';
+import models from '../models/Collection.js';
+
+const AgentToken = models.agent_tokens;
 
 export const agentAuthMiddleware = async (req, res, next) => {
   try {

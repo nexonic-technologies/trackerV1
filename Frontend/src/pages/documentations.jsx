@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { 
-  MdLayers, 
-  MdInfoOutline, 
+import {
+  MdLayers,
+  MdInfoOutline,
   MdOutlineLogin,
   MdOutlineConfirmationNumber,
   MdOutlineTask,
@@ -145,7 +145,7 @@ export default function Documentations() {
       <div className="relative z-10 w-full">
         {/* Content Pane containing all sections sequentially */}
         <div className="w-full bg-white/75 dark:bg-slate-900/60 backdrop-blur-lg border-y border-slate-200 dark:border-slate-800/80 py-8 px-6 md:px-8 shadow-2xl space-y-12 min-w-0">
-          
+
           {/* TAB 0: INTRODUCTION & STATUS ENGINE */}
           <div id="intro" className="scroll-mt-28 space-y-6">
             <div className="space-y-2">
@@ -154,7 +154,7 @@ export default function Documentations() {
                 Introduction & Dynamic Status Engine
               </h2>
               <p className="text-slate-600 dark:text-slate-400 text-sm leading-6">
-                Welcome to the WorkHub Developer reference. This hub provides all documentation needed to consume backend resources securely and format payload queries accurately. 
+                Welcome to the WorkHub Developer reference. This hub provides all documentation needed to consume backend resources securely and format payload queries accurately.
               </p>
             </div>
 
@@ -165,7 +165,7 @@ export default function Documentations() {
                 Dynamic Status Mapping Framework
               </h3>
               <p className="text-slate-600 dark:text-slate-400 text-xs md:text-sm leading-6">
-                Historically, backend models maintained hardcoded status values (like <code>Pending, Approved, Rejected</code>). To make workflows configurable, all hardcoded enums have been replaced by a dynamic <strong>Status Config Engine</strong>. Status values are now populated dynamically from the <code>statusconfigs</code> collection.
+                Historically, backend models maintained hardcoded status values (like <code>Pending, Approved, Rejected</code>). To make workflows configurable, all hardcoded enums have been replaced by a dynamic <strong>Status Config Engine</strong>. Status values are now populated dynamically from the <code>status_configss</code> collection.
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
@@ -199,7 +199,7 @@ export default function Documentations() {
             <div className="space-y-3 pt-2">
               <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">Cross-Module Status Mapping</h3>
               <p className="text-xs md:text-sm text-slate-600 dark:text-slate-400 leading-5">
-                When a model interacts with another (such as a <strong>Task</strong> linked to a <strong>Ticket</strong>), the system maps status transitions automatically based on configuration documents in the <code>statusmappings</code> collection.
+                When a model interacts with another (such as a <strong>Task</strong> linked to a <strong>Ticket</strong>), the system maps status transitions automatically based on configuration documents in the <code>status_mappings</code> collection.
               </p>
               <div className="overflow-x-auto border border-slate-100 dark:border-slate-800/80 rounded-xl">
                 <table className="w-full border-collapse text-left text-xs md:text-sm">
@@ -305,22 +305,22 @@ export default function Documentations() {
                     <tr>
                       <td className="py-2.5 px-3 font-semibold text-slate-950 dark:text-white">tasks</td>
                       <td className="py-2.5 px-3">Task.js</td>
-                      <td className="py-2.5 px-3">clients, projecttypes, tasktypes, employees</td>
+                      <td className="py-2.5 px-3">clients, project_types, task_types, employees</td>
                     </tr>
                     <tr>
-                      <td className="py-2.5 px-3 font-semibold text-slate-950 dark:text-white">dailyactivities</td>
+                      <td className="py-2.5 px-3 font-semibold text-slate-950 dark:text-white">daily_activities</td>
                       <td className="py-2.5 px-3">DailyActivity.js</td>
-                      <td className="py-2.5 px-3">employees, clients, projecttypes, tasktypes</td>
+                      <td className="py-2.5 px-3">employees, clients, project_types, task_types</td>
                     </tr>
                     <tr>
                       <td className="py-2.5 px-3 font-semibold text-slate-950 dark:text-white">attendances</td>
                       <td className="py-2.5 px-3">Attendance.js</td>
-                      <td className="py-2.5 px-3">employees, leavetypes</td>
+                      <td className="py-2.5 px-3">employees, leave_types</td>
                     </tr>
                     <tr>
                       <td className="py-2.5 px-3 font-semibold text-slate-950 dark:text-white">payrolls</td>
                       <td className="py-2.5 px-3">Payroll.js</td>
-                      <td className="py-2.5 px-3">employees, salarystructures, payrollruns</td>
+                      <td className="py-2.5 px-3">employees, salary_structures, payroll_runs</td>
                     </tr>
                   </tbody>
                 </table>
@@ -393,14 +393,14 @@ export default function Documentations() {
               <div className="bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800 rounded-2xl p-5 mt-4 space-y-3">
                 <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider">Example: Read Query with Aggregation Pipeline</h4>
                 <EndpointHeader method="POST" path="/api/populate/read/tickets" />
-                <CodeBlock 
+                <CodeBlock
                   code={`{
   "aggregate": true,
   "stages": [
     { "$match": { "priority": "High" } },
     { "$group": { "_id": "$status", "total": { "$sum": 1 } } }
   ]
-}`} 
+}`}
                 />
               </div>
             </div>
@@ -468,20 +468,20 @@ export default function Documentations() {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
                 <div className="bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800 rounded-2xl p-5">
                   <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2">Example 1: Tickets Status/Priority Sub-Group Report</h4>
-                  <CodeBlock 
+                  <CodeBlock
                     code={`// POST /api/populate/report/tickets
 {
   "type": "summary",
   "groupBy": "status",
   "subGroupBy": "priority",
   "populate": ["createdBy", "assignedTo"]
-}`} 
+}`}
                   />
                 </div>
 
                 <div className="bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-800 rounded-2xl p-5">
                   <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2">Example 2: Date-Ranged Expense Summary Report</h4>
-                  <CodeBlock 
+                  <CodeBlock
                     code={`// POST /api/populate/report/expenses
 {
   "type": "summary",
@@ -493,7 +493,7 @@ export default function Documentations() {
     "endDate": "2026-06-30T23:59:59.999Z",
     "dateField": "date"
   }
-}`} 
+}`}
                   />
                 </div>
               </div>
@@ -508,27 +508,27 @@ export default function Documentations() {
               <MdOutlineLogin className="text-indigo-500" />
               Auth & Session Lifecycle
             </h2>
-            
+
             <div className="space-y-4">
               <div>
                 <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2">Sign In</h3>
                 <EndpointHeader method="POST" path="/api/auth/login" />
                 <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300">Request Body</h4>
-                <CodeBlock 
+                <CodeBlock
                   code={`{
   "workEmail": "you@company.com",
   "password": "yourpassword",
   "platform": "mobile",
   "deviceUUID": "device_fingerprint_id"
-}`} 
+}`}
                 />
                 <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300 mt-4">Success Response (200 OK)</h4>
-                <CodeBlock 
+                <CodeBlock
                   code={`{
   "success": true,
   "accessToken": "eyJhbGciOiJIUzI1NiIsIn...",
   "sessionId": "session_mongodb_object_id"
-}`} 
+}`}
                 />
               </div>
 
@@ -553,11 +553,11 @@ export default function Documentations() {
                 <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2">Read Tickets List</h3>
                 <EndpointHeader method="POST" path="/api/populate/read/tickets" />
                 <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300">Request Payload</h4>
-                <CodeBlock 
+                <CodeBlock
                   code={`{
   "fields": "title,type,priority,status,dueDate,createdAt,assignedTo,createdBy,ticketId",
   "limit": 1000
-}`} 
+}`}
                 />
               </div>
 
@@ -565,7 +565,7 @@ export default function Documentations() {
                 <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2">Create Ticket</h3>
                 <EndpointHeader method="POST" path="/api/populate/create/tickets" />
                 <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300">Request Payload</h4>
-                <CodeBlock 
+                <CodeBlock
                   code={`{
   "title": "Database connection dropouts",
   "userStory": "Connection timed out during bulk insertions...",
@@ -575,7 +575,7 @@ export default function Documentations() {
   "dueDate": "2026-06-25T00:00:00.000Z",
   "createdBy": "user_mongodb_id",
   "status": "Open"
-}`} 
+}`}
                 />
               </div>
 
@@ -583,10 +583,10 @@ export default function Documentations() {
                 <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2">Update Ticket properties</h3>
                 <EndpointHeader method="POST" path="/api/populate/update/tickets/:id" />
                 <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300">Request Payload</h4>
-                <CodeBlock 
+                <CodeBlock
                   code={`{
   "status": "In Progress" // 'Open', 'In Progress', 'Review', 'Testing', 'Completed', 'Closed'
-}`} 
+}`}
                 />
               </div>
             </div>
@@ -606,7 +606,7 @@ export default function Documentations() {
                 <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2">Read Tasks Checklist</h3>
                 <EndpointHeader method="POST" path="/api/populate/read/tasks" />
                 <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300">Request Payload</h4>
-                <CodeBlock 
+                <CodeBlock
                   code={`{
   "limit": 500,
   "populateFields": {
@@ -614,14 +614,14 @@ export default function Documentations() {
     "projectTypeId": "name",
     "assignedTo": "basicInfo.firstName,basicInfo.lastName"
   }
-}`} 
+}`}
                 />
               </div>
 
               <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
                 <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2">Create Task</h3>
                 <EndpointHeader method="POST" path="/api/populate/create/tasks" />
-                <CodeBlock 
+                <CodeBlock
                   code={`{
   "title": "Complete Design Guidelines",
   "status": "To Do", // 'To Do', 'In Progress', 'In Review', 'Completed', 'Backlogs'
@@ -632,22 +632,22 @@ export default function Documentations() {
   "assignedTo": ["employee_id"],
   "dueDate": "2026-06-25T00:00:00.000Z",
   "createdBy": "user_id"
-}`} 
+}`}
                 />
               </div>
 
               <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
                 <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2">Add Comment to Task Thread</h3>
-                <EndpointHeader method="POST" path="/api/populate/update/commentsthreads/:id" />
+                <EndpointHeader method="POST" path="/api/populate/update/comments_threads/:id" />
                 <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300">Request Payload</h4>
-                <CodeBlock 
+                <CodeBlock
                   code={`{
   "comments": {
     "text": "Refactoring task detail screen implementation",
     "commentedBy": "employee_id",
     "commentedAt": "2026-06-18T10:00:00.000Z"
   }
-}`} 
+}`}
                 />
               </div>
             </div>
@@ -665,9 +665,9 @@ export default function Documentations() {
             <div className="space-y-6">
               <div>
                 <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2">Read Daily Activities</h3>
-                <EndpointHeader method="POST" path="/api/populate/read/dailyactivities" />
+                <EndpointHeader method="POST" path="/api/populate/read/daily_activities" />
                 <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300">Request Payload</h4>
-                <CodeBlock 
+                <CodeBlock
                   code={`{
   "filter": {
     "user": "employee_user_id",
@@ -681,15 +681,15 @@ export default function Documentations() {
     "projectType": "name",
     "taskType": "name"
   }
-}`} 
+}`}
                 />
               </div>
 
               <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
                 <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2">Log Daily Activity</h3>
-                <EndpointHeader method="POST" path="/api/populate/create/dailyactivities" />
+                <EndpointHeader method="POST" path="/api/populate/create/daily_activities" />
                 <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300">Request Payload</h4>
-                <CodeBlock 
+                <CodeBlock
                   code={`{
   "user": "current_user_id",
   "client": "client_mongodb_id",
@@ -697,7 +697,7 @@ export default function Documentations() {
   "taskType": "task_type_mongodb_id",
   "activity": "Resolved FlatList runtime exceptions and added API referencing screen.",
   "date": "2026-06-18T00:00:00.000Z"
-}`} 
+}`}
                 />
               </div>
             </div>
@@ -712,7 +712,7 @@ export default function Documentations() {
               Attendance, Leaves & Regularizations
             </h2>
             <p className="text-slate-600 dark:text-slate-400 text-sm leading-6">
-              Leaves, regularizations, and daily activities utilize dynamic configuration hooks. Mongoose schema enums are dynamically loaded from <code>statusconfigs</code> collection documents.
+              Leaves, regularizations, and daily activities utilize dynamic configuration hooks. Mongoose schema enums are dynamically loaded from <code>status_configss</code> collection documents.
             </p>
 
             <div className="space-y-6">
@@ -720,13 +720,13 @@ export default function Documentations() {
                 <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2">Daily Check-In</h3>
                 <EndpointHeader method="POST" path="/api/populate/create/attendances" />
                 <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300">Request Payload</h4>
-                <CodeBlock 
+                <CodeBlock
                   code={`{
   "employee": "employee_user_id",
   "date": "2026-06-18T00:00:00.000Z",
   "checkIn": "2026-06-18T09:00:00.000Z",
   "status": "Present"
-}`} 
+}`}
                 />
               </div>
 
@@ -734,10 +734,10 @@ export default function Documentations() {
                 <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2">Daily Check-Out</h3>
                 <EndpointHeader method="POST" path="/api/populate/update/attendances/:id" />
                 <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300">Request Payload</h4>
-                <CodeBlock 
+                <CodeBlock
                   code={`{
   "checkOut": "2026-06-18T18:00:00.000Z"
-}`} 
+}`}
                 />
               </div>
 
@@ -745,7 +745,7 @@ export default function Documentations() {
                 <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2">File Leave Request</h3>
                 <EndpointHeader method="POST" path="/api/populate/create/leaves" />
                 <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300">Request Payload</h4>
-                <CodeBlock 
+                <CodeBlock
                   code={`{
   "employeeId": "employee_user_id",
   "leaveType": "leavetype_id",
@@ -753,7 +753,7 @@ export default function Documentations() {
   "endDate": "2026-06-22T00:00:00.000Z",
   "reason": "Family gathering",
   "status": "Pending"
-}`} 
+}`}
                 />
               </div>
 
@@ -761,7 +761,7 @@ export default function Documentations() {
                 <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2">File Regularization Request</h3>
                 <EndpointHeader method="POST" path="/api/populate/create/regularizations" />
                 <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300">Request Payload</h4>
-                <CodeBlock 
+                <CodeBlock
                   code={`{
   "employeeId": "employee_user_id",
   "attendanceId": "attendance_record_id",
@@ -770,7 +770,7 @@ export default function Documentations() {
   "checkOut": "2026-06-18T18:00:00.000Z",
   "reason": "Forgot token card",
   "status": "Pending"
-}`} 
+}`}
                 />
               </div>
             </div>
@@ -785,30 +785,30 @@ export default function Documentations() {
               Payroll Engine Mappings
             </h2>
             <p className="text-slate-600 dark:text-slate-400 text-sm leading-6">
-              The payroll system is composed of salary structures, payroll calculations (overtime, PF/ESI limits, LOP penalties), and lifecycle stages: 
+              The payroll system is composed of salary structures, payroll calculations (overtime, PF/ESI limits, LOP penalties), and lifecycle stages:
               <span className="font-mono text-xs font-bold text-indigo-500 bg-slate-100 dark:bg-slate-950 px-1.5 py-0.5 rounded mx-1">Draft → Processing → Computed → Approved → Paid</span>.
             </p>
 
             <div className="space-y-6">
               <div>
                 <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2">Initiate Bulk Payroll Run</h3>
-                <EndpointHeader method="POST" path="/api/populate/create/payrollruns" />
+                <EndpointHeader method="POST" path="/api/populate/create/payroll_runs" />
                 <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300">Request Payload</h4>
-                <CodeBlock 
+                <CodeBlock
                   code={`{
   "month": 6,
   "year": 2026,
   "employeeIds": ["employee_id_1", "employee_id_2"],
   "status": "Draft"
-}`} 
+}`}
                 />
               </div>
 
               <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
                 <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2">Approve / Pay Run</h3>
-                <EndpointHeader method="POST" path="/api/populate/update/payrollruns/:id" />
+                <EndpointHeader method="POST" path="/api/populate/update/payroll_runs/:id" />
                 <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300">Request Payload</h4>
-                <CodeBlock 
+                <CodeBlock
                   code={`// Transition to Approved (freezes configurations)
 {
   "status": "Approved"
@@ -817,18 +817,18 @@ export default function Documentations() {
 // Transition to Paid (marks individual payroll files as Paid)
 {
   "status": "Paid"
-}`} 
+}`}
                 />
               </div>
 
               <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
                 <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2">Create Salary Structure</h3>
-                <EndpointHeader method="POST" path="/api/populate/create/salarystructures" />
+                <EndpointHeader method="POST" path="/api/populate/create/salary_structures" />
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   System automatically handles versioning: creates a new version, sets the previous open structure version's <code>effectiveTo = effectiveFrom - 1 day</code>.
                 </p>
                 <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300 mt-3">Request Payload</h4>
-                <CodeBlock 
+                <CodeBlock
                   code={`{
   "employeeId": "employee_user_id",
   "effectiveFrom": "2026-06-01T00:00:00.000Z",
@@ -844,7 +844,7 @@ export default function Documentations() {
   "pfCeiling": 15000,
   "esiApplicable": false,
   "overtimeRate": 1.5
-}`} 
+}`}
                 />
               </div>
             </div>
@@ -869,7 +869,7 @@ export default function Documentations() {
                 <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2">Fetch Expense Aggregated Statistics</h3>
                 <EndpointHeader method="POST" path="/api/populate/statistics/expenses" />
                 <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300">Response Data (200 OK)</h4>
-                <CodeBlock 
+                <CodeBlock
                   code={`{
   "success": true,
   "stats": {
@@ -879,7 +879,7 @@ export default function Documentations() {
     "totalAmount": 18450
   },
   "type": "statistics"
-}`} 
+}`}
                 />
               </div>
             </div>
@@ -897,12 +897,12 @@ export default function Documentations() {
             <div className="space-y-6">
               <div>
                 <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1">Fetch Clients with Project Types</h3>
-                <EndpointHeader method="GET" path="/api/populate/read/clients?populateFields={&quot;projectTypes&quot;:&quot;name&quot;}" />
+                <EndpointHeader method="GET" path="/api/populate/read/clients?populateFields={&quot;project_types&quot;:&quot;name&quot;}" />
               </div>
 
               <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
                 <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-1">Fetch Task Types (Dropdown categories)</h3>
-                <EndpointHeader method="GET" path="/api/populate/read/tasktypes" />
+                <EndpointHeader method="GET" path="/api/populate/read/task_types" />
               </div>
 
               <div className="pt-4 border-t border-slate-100 dark:border-slate-800">

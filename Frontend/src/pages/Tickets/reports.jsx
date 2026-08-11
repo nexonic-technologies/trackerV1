@@ -12,17 +12,17 @@ import toast from 'react-hot-toast';
 
 /* ── Fallback Color Tokens ── */
 const COLOR_TOKENS = {
-  'Open':        { bg: '#eff6ff', text: '#2563eb', border: '#bfdbfe', dot: '#3b82f6' },
+  'Open': { bg: '#eff6ff', text: '#2563eb', border: '#bfdbfe', dot: '#3b82f6' },
   'In Progress': { bg: '#eff6ff', text: '#2563eb', border: '#bfdbfe', dot: '#3b82f6' },
-  'Review':      { bg: '#faf5ff', text: '#9333ea', border: '#e9d5ff', dot: '#a855f7' },
-  'Testing':     { bg: '#f0fdf4', text: '#16a34a', border: '#bbf7d0', dot: '#22c55e' },
-  'Completed':   { bg: '#ecfdf5', text: '#059669', border: '#a7f3d0', dot: '#10b981' },
-  'Closed':      { bg: '#f8fafc', text: '#64748b', border: '#e2e8f0', dot: '#94a3b8' },
-  'Pending':     { bg: '#fffbeb', text: '#d97706', border: '#fde68a', dot: '#f59e0b' },
-  'High':        { bg: '#fef2f2', text: '#dc2626', border: '#fecaca', dot: '#ef4444' },
-  'Critical':    { bg: '#fef2f2', text: '#dc2626', border: '#fecaca', dot: '#ef4444' },
-  'Medium':      { bg: '#fffbeb', text: '#d97706', border: '#fde68a', dot: '#f59e0b' },
-  'Low':         { bg: '#f0fdf4', text: '#16a34a', border: '#bbf7d0', dot: '#22c55e' },
+  'Review': { bg: '#faf5ff', text: '#9333ea', border: '#e9d5ff', dot: '#a855f7' },
+  'Testing': { bg: '#f0fdf4', text: '#16a34a', border: '#bbf7d0', dot: '#22c55e' },
+  'Completed': { bg: '#ecfdf5', text: '#059669', border: '#a7f3d0', dot: '#10b981' },
+  'Closed': { bg: '#f8fafc', text: '#64748b', border: '#e2e8f0', dot: '#94a3b8' },
+  'Pending': { bg: '#fffbeb', text: '#d97706', border: '#fde68a', dot: '#f59e0b' },
+  'High': { bg: '#fef2f2', text: '#dc2626', border: '#fecaca', dot: '#ef4444' },
+  'Critical': { bg: '#fef2f2', text: '#dc2626', border: '#fecaca', dot: '#ef4444' },
+  'Medium': { bg: '#fffbeb', text: '#d97706', border: '#fde68a', dot: '#f59e0b' },
+  'Low': { bg: '#f0fdf4', text: '#16a34a', border: '#bbf7d0', dot: '#22c55e' },
 };
 
 const PALETTE = ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ec4899', '#6366f1', '#14b8a6', '#f97316'];
@@ -93,7 +93,7 @@ const TicketReports = () => {
   useEffect(() => {
     const fetchStatusMaster = async () => {
       try {
-        const res = await axiosInstance.post('/populate/read/statusconfigs', { limit: 50 });
+        const res = await axiosInstance.post('/populate/read/status_configss', { limit: 50 });
         const configs = res.data?.data || [];
         const map = {};
         configs.forEach(config => {
@@ -144,12 +144,12 @@ const TicketReports = () => {
 
   const getReportConfig = (type) => {
     const configs = {
-      status:   { type: 'summary', groupBy: 'status' },
+      status: { type: 'summary', groupBy: 'status' },
       priority: { type: 'summary', groupBy: 'priority' },
-      type:     { type: 'summary', groupBy: 'type' },
+      type: { type: 'summary', groupBy: 'type' },
       assignee: { type: 'summary', groupBy: 'assignedTo', populate: ['assignedTo'] },
-      product:  { type: 'summary', groupBy: 'product' },
-      monthly:  { type: 'summary', groupBy: 'createdAt', dateGrouping: 'month' }
+      product: { type: 'summary', groupBy: 'product' },
+      monthly: { type: 'summary', groupBy: 'createdAt', dateGrouping: 'month' }
     };
     return configs[type] || configs.status;
   };

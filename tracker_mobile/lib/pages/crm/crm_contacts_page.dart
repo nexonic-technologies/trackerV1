@@ -13,7 +13,7 @@ class CrmContactsPage extends StatefulWidget {
 class _CrmContactsPageState extends State<CrmContactsPage> {
   final ApiService _apiService = ApiService();
   final TextEditingController _searchController = TextEditingController();
-  
+
   bool _isLoading = false;
   String _searchQuery = '';
   List<Map<String, dynamic>> _contacts = [];
@@ -34,10 +34,14 @@ class _CrmContactsPageState extends State<CrmContactsPage> {
     setState(() => _isLoading = true);
     try {
       final res = await _apiService.readModel('crm_contacts');
-      if (res.statusCode == 200 && res.data != null && res.data['data'] != null) {
+      if (res.statusCode == 200 &&
+          res.data != null &&
+          res.data['data'] != null) {
         final List list = res.data['data'];
         setState(() {
-          _contacts = list.map((item) => Map<String, dynamic>.from(item)).toList();
+          _contacts = list
+              .map((item) => Map<String, dynamic>.from(item))
+              .toList();
         });
       }
     } catch (_) {
@@ -77,14 +81,17 @@ class _CrmContactsPageState extends State<CrmContactsPage> {
   }
 
   Future<void> _makeCall(String phone) async {
-    final Uri url = Uri(scheme: 'tel', path: phone.replaceAll(RegExp(r'[^0-9+]'), ''));
+    final Uri url = Uri(
+      scheme: 'tel',
+      path: phone.replaceAll(RegExp(r'[^0-9+]'), ''),
+    );
     if (await canLaunchUrl(url)) {
       await launchUrl(url);
     } else {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Calling $phone...')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Calling $phone...')));
       }
     }
   }
@@ -95,9 +102,9 @@ class _CrmContactsPageState extends State<CrmContactsPage> {
       await launchUrl(url);
     } else {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Emailing $email...')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Emailing $email...')));
       }
     }
   }
@@ -133,18 +140,28 @@ class _CrmContactsPageState extends State<CrmContactsPage> {
                 color: isDark ? AppColors.darkSurface0 : Colors.white,
                 borderRadius: BorderRadius.circular(14.0),
                 border: Border.all(
-                  color: isDark ? AppColors.darkBorder : const Color(0xFFCBD5E1),
+                  color: isDark
+                      ? AppColors.darkBorder
+                      : const Color(0xFFCBD5E1),
                 ),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.search_rounded, color: isDark ? AppColors.darkInkSubtle : AppColors.inkSubtle),
+                  Icon(
+                    Icons.search_rounded,
+                    color: isDark
+                        ? AppColors.darkInkSubtle
+                        : AppColors.inkSubtle,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: TextField(
                       controller: _searchController,
                       onChanged: (v) => setState(() => _searchQuery = v),
-                      style: TextStyle(fontSize: 14, color: isDark ? Colors.white : AppColors.inkMuted),
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: isDark ? Colors.white : AppColors.inkMuted,
+                      ),
                       decoration: const InputDecoration(
                         hintText: 'Search contacts by name or city...',
                         border: InputBorder.none,
@@ -161,110 +178,149 @@ class _CrmContactsPageState extends State<CrmContactsPage> {
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : filtered.isEmpty
-                    ? Center(
-                        child: Text(
-                          'No contacts found',
-                          style: TextStyle(color: isDark ? AppColors.darkInkSubtle : AppColors.inkSubtle),
-                        ),
-                      )
-                    : RefreshIndicator(
-                        onRefresh: _fetchContacts,
-                        child: ListView.separated(
-                          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                          itemCount: filtered.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 12),
-                          itemBuilder: (context, idx) {
-                            final item = filtered[idx];
-                            return Container(
-                              padding: const EdgeInsets.all(16.0),
-                              decoration: BoxDecoration(
-                                color: isDark ? AppColors.darkSurface0 : Colors.white,
-                                borderRadius: BorderRadius.circular(16.0),
-                                border: Border.all(
-                                  color: isDark ? AppColors.darkBorder : const Color(0xFFF1F5F9),
-                                ),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                ? Center(
+                    child: Text(
+                      'No contacts found',
+                      style: TextStyle(
+                        color: isDark
+                            ? AppColors.darkInkSubtle
+                            : AppColors.inkSubtle,
+                      ),
+                    ),
+                  )
+                : RefreshIndicator(
+                    onRefresh: _fetchContacts,
+                    child: ListView.separated(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16.0,
+                        vertical: 8.0,
+                      ),
+                      itemCount: filtered.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
+                      itemBuilder: (context, idx) {
+                        final item = filtered[idx];
+                        return Container(
+                          padding: const EdgeInsets.all(16.0),
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? AppColors.darkSurface0
+                                : Colors.white,
+                            borderRadius: BorderRadius.circular(16.0),
+                            border: Border.all(
+                              color: isDark
+                                  ? AppColors.darkBorder
+                                  : const Color(0xFFF1F5F9),
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          item['name'] ?? '',
-                                          style: TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w700,
-                                            color: isDark ? Colors.white : const Color(0xFF0F172A),
-                                          ),
-                                        ),
+                                  Expanded(
+                                    child: Text(
+                                      item['name'] ?? '',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w700,
+                                        color: isDark
+                                            ? Colors.white
+                                            : const Color(0xFF0F172A),
                                       ),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.brandSolid.withValues(alpha: 0.12),
-                                          borderRadius: BorderRadius.circular(20),
-                                        ),
-                                        child: Text(
-                                          item['status'] ?? 'Client',
-                                          style: const TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w600,
-                                            color: AppColors.brandSolid,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    'Contact: ${item['contactPerson'] ?? 'N/A'}',
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: isDark ? AppColors.darkInkSubtle : AppColors.inkMuted,
                                     ),
                                   ),
-                                  const SizedBox(height: 4),
-                                  Row(
-                                    children: [
-                                      Icon(Icons.location_on_outlined, size: 14, color: isDark ? AppColors.darkInkSubtle : AppColors.inkSubtle),
-                                      const SizedBox(width: 4),
-                                      Text(
-                                        item['city'] ?? '',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: isDark ? AppColors.darkInkSubtle : AppColors.inkSubtle,
-                                        ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.brandSolid.withValues(
+                                        alpha: 0.12,
                                       ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 14),
-                                  const Divider(height: 1),
-                                  const SizedBox(height: 10),
-
-                                  // Quick Call & Email actions
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: [
-                                      IconButton(
-                                        onPressed: () => _makeCall(item['phone'] ?? ''),
-                                        icon: const Icon(Icons.phone_outlined, color: Color(0xFF059669), size: 20),
-                                        tooltip: 'Call Phone',
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Text(
+                                      item['status'] ?? 'Client',
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.brandSolid,
                                       ),
-                                      IconButton(
-                                        onPressed: () => _sendEmail(item['email'] ?? ''),
-                                        icon: const Icon(Icons.mail_outline_rounded, color: Color(0xFF2563EB), size: 20),
-                                        tooltip: 'Send Email',
-                                      ),
-                                    ],
+                                    ),
                                   ),
                                 ],
                               ),
-                            );
-                          },
-                        ),
-                      ),
+                              const SizedBox(height: 6),
+                              Text(
+                                'Contact: ${item['contactPerson'] ?? 'N/A'}',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: isDark
+                                      ? AppColors.darkInkSubtle
+                                      : AppColors.inkMuted,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.location_on_outlined,
+                                    size: 14,
+                                    color: isDark
+                                        ? AppColors.darkInkSubtle
+                                        : AppColors.inkSubtle,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    item['city'] ?? '',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: isDark
+                                          ? AppColors.darkInkSubtle
+                                          : AppColors.inkSubtle,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 14),
+                              const Divider(height: 1),
+                              const SizedBox(height: 10),
+
+                              // Quick Call & Email actions
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  IconButton(
+                                    onPressed: () =>
+                                        _makeCall(item['phone'] ?? ''),
+                                    icon: const Icon(
+                                      Icons.phone_outlined,
+                                      color: Color(0xFF059669),
+                                      size: 20,
+                                    ),
+                                    tooltip: 'Call Phone',
+                                  ),
+                                  IconButton(
+                                    onPressed: () =>
+                                        _sendEmail(item['email'] ?? ''),
+                                    icon: const Icon(
+                                      Icons.mail_outline_rounded,
+                                      color: Color(0xFF2563EB),
+                                      size: 20,
+                                    ),
+                                    tooltip: 'Send Email',
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
           ),
         ],
       ),

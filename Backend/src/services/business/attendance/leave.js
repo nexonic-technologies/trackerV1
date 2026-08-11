@@ -1,6 +1,8 @@
 import mongoose from 'mongoose';
-import Leave from '../../../models/Leave.js';
-import WFHRequest from '../../../models/WFHRequest.js';
+import models from '../../../models/Collection.js';
+
+const Leave = models.leaves;
+const WFHRequest = models.wfh_requests;
 
 /**
  * Attendance Business Handler: leave

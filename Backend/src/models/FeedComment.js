@@ -5,8 +5,8 @@ const ReactionSchema = new Schema({
   reactionType: { type: String, required: true }
 }, { _id: false });
 
-const FeedCommentSchema = new Schema({
-  postId: { type: Schema.Types.ObjectId, ref: 'feedposts', required: true, index: true },
+const feed_commentsSchema = new Schema({
+  postId: { type: Schema.Types.ObjectId, ref: 'feed_posts', required: true, index: true },
   author: { type: Schema.Types.ObjectId, refPath: 'authorModel', required: true },
   authorModel: { type: String, enum: ['employees', 'agents'], default: 'employees' },
   content: { type: String, required: true }, // Rich text enabled from frontend
@@ -22,4 +22,4 @@ const FeedCommentSchema = new Schema({
   }]
 }, { timestamps: true });
 
-export default model('feedcomments', FeedCommentSchema);
+export default model('feed_comments', feed_commentsSchema);

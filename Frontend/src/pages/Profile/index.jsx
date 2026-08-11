@@ -108,27 +108,27 @@ const Profile = () => {
 
   const fetchProfile = async () => {
     try {
-      const pop = { 
-        'professionalInfo.designation': 'title,description', 
-        'professionalInfo.department': 'name,head', 
-        'professionalInfo.role': 'name', 
-        'professionalInfo.reportingManager': 'basicInfo.firstName,basicInfo.lastName,basicInfo.email', 
+      const pop = {
+        'professionalInfo.designation': 'title,description',
+        'professionalInfo.department': 'name,head',
+        'professionalInfo.role': 'name',
+        'professionalInfo.reportingManager': 'basicInfo.firstName,basicInfo.lastName,basicInfo.email',
         'professionalInfo.teamLead': 'basicInfo.firstName,basicInfo.lastName,basicInfo.email'
       };
-      const [empRes, leaveTypesRes] = await Promise.all([
+      const [empRes, leave_typesRes] = await Promise.all([
         axiosInstance.post(`/populate/read/employees/${user.id}`, { populateFields: pop }),
-        axiosInstance.post('/populate/read/leavetypes', {}).catch(() => null)
+        axiosInstance.post('/populate/read/leave_types', {}).catch(() => null)
       ]);
       let emp = empRes.data.data;
-      const leaveTypes = leaveTypesRes?.data?.data || [];
+      const leave_types = leave_typesRes?.data?.data || [];
       if (emp) {
         const p = v => { if (typeof v === 'string' && (v.startsWith('{') || v.startsWith('['))) { try { return JSON.parse(v); } catch { return v; } } return v; };
         emp.basicInfo = p(emp.basicInfo); emp.personalDocuments = p(emp.personalDocuments);
         emp.professionalDocuments = p(emp.professionalDocuments); emp.accountDetails = p(emp.accountDetails);
-        
-        if (emp.leaveStatus && leaveTypes.length > 0) {
+
+        if (emp.leaveStatus && leave_types.length > 0) {
           emp.leaveStatus = emp.leaveStatus.map(ls => {
-            const matchedType = leaveTypes.find(lt => lt._id === (ls.leaveType?._id || ls.leaveType));
+            const matchedType = leave_types.find(lt => lt._id === (ls.leaveType?._id || ls.leaveType));
             return {
               ...ls,
               leaveType: matchedType || ls.leaveType
@@ -285,154 +285,153 @@ const Profile = () => {
           />
         ) : (
           <>
-        {tab === 'personal' && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <Card icon={icons.user} title="Basic Info" color="indigo">
-                <Row icon={icons.user} label="First Name" value={employee.basicInfo?.firstName} />
-                <Row icon={icons.user} label="Last Name" value={employee.basicInfo?.lastName} />
-                <Row icon={icons.mail} label="Email" value={employee.basicInfo?.email} />
-                <Row icon={icons.phone} label="Phone" value={employee.basicInfo?.phone} />
-                <Row icon={icons.cal} label="DOB" value={fmtDate(employee.basicInfo?.dob)} />
-              </Card>
-              <Card icon={icons.user} title="Family" color="rose">
-                <Row icon={icons.user} label="Father" value={employee.basicInfo?.fatherName} />
-                <Row icon={icons.user} label="Mother" value={employee.basicInfo?.motherName} />
-                <Row icon={icons.user} label="Marital" value={employee.basicInfo?.maritalStatus} />
-              </Card>
-              <div className="lg:col-span-2">
-                <Card icon={icons.pin} title="Address" color="cyan">
-                  <Row icon={icons.pin} label="Street" value={employee.basicInfo?.address?.street} />
-                  <div className="grid grid-cols-2 sm:grid-cols-4">
-                    <Row icon={icons.bldg} label="City" value={extract(employee.basicInfo?.address?.city)} />
-                    <Row icon={icons.bldg} label="State" value={extract(employee.basicInfo?.address?.state)} />
-                    <Row icon={icons.bldg} label="Country" value={extract(employee.basicInfo?.address?.country)} />
-                    <Row icon={icons.hash} label="ZIP" value={employee.basicInfo?.address?.zip} />
+            {tab === 'personal' && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <Card icon={icons.user} title="Basic Info" color="indigo">
+                  <Row icon={icons.user} label="First Name" value={employee.basicInfo?.firstName} />
+                  <Row icon={icons.user} label="Last Name" value={employee.basicInfo?.lastName} />
+                  <Row icon={icons.mail} label="Email" value={employee.basicInfo?.email} />
+                  <Row icon={icons.phone} label="Phone" value={employee.basicInfo?.phone} />
+                  <Row icon={icons.cal} label="DOB" value={fmtDate(employee.basicInfo?.dob)} />
+                </Card>
+                <Card icon={icons.user} title="Family" color="rose">
+                  <Row icon={icons.user} label="Father" value={employee.basicInfo?.fatherName} />
+                  <Row icon={icons.user} label="Mother" value={employee.basicInfo?.motherName} />
+                  <Row icon={icons.user} label="Marital" value={employee.basicInfo?.maritalStatus} />
+                </Card>
+                <div className="lg:col-span-2">
+                  <Card icon={icons.pin} title="Address" color="cyan">
+                    <Row icon={icons.pin} label="Street" value={employee.basicInfo?.address?.street} />
+                    <div className="grid grid-cols-2 sm:grid-cols-4">
+                      <Row icon={icons.bldg} label="City" value={extract(employee.basicInfo?.address?.city)} />
+                      <Row icon={icons.bldg} label="State" value={extract(employee.basicInfo?.address?.state)} />
+                      <Row icon={icons.bldg} label="Country" value={extract(employee.basicInfo?.address?.country)} />
+                      <Row icon={icons.hash} label="ZIP" value={employee.basicInfo?.address?.zip} />
+                    </div>
+                  </Card>
+                </div>
+              </div>
+            )}
+
+            {tab === 'professional' && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                {editing && (
+                  <div className="lg:col-span-2 mb-2 p-4 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 rounded-lg text-sm flex items-center gap-2 border border-amber-200 dark:border-amber-800/30">
+                    {icons.shield} Professional information can only be updated by HR or Administrators.
                   </div>
+                )}
+                <Card icon={icons.case} title="Work Profile" color="emerald">
+                  <Row icon={icons.id} label="Employee ID" value={employee.professionalInfo?.empId} />
+                  <Row icon={icons.bldg} label="Department" value={employee.professionalInfo?.department?.name} />
+                  <Row icon={icons.star} label="Designation" value={employee.professionalInfo?.designation?.title} />
+                  <Row icon={icons.shield} label="Role" value={employee.professionalInfo?.role?.name} />
+                  <Row icon={icons.star} label="Level" value={employee.professionalInfo?.level} />
+                </Card>
+                <Card icon={icons.cal} title="Reporting & Dates" color="amber">
+                  <Row icon={icons.user} label="Manager" value={personName(employee.professionalInfo?.reportingManager)} />
+                  <Row icon={icons.user} label="Team Lead" value={personName(employee.professionalInfo?.teamLead)} />
+                  <Row icon={icons.cal} label="Joined" value={fmtDate(employee.professionalInfo?.doj)} />
+                  <Row icon={icons.cal} label="Probation" value={employee.professionalInfo?.probationPeriod} />
+                  <Row icon={icons.cal} label="Confirmed" value={fmtDate(employee.professionalInfo?.confirmDate)} />
                 </Card>
               </div>
-            </div>
-        )}
+            )}
 
-        {tab === 'professional' && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            {editing && (
-              <div className="lg:col-span-2 mb-2 p-4 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 rounded-lg text-sm flex items-center gap-2 border border-amber-200 dark:border-amber-800/30">
-                {icons.shield} Professional information can only be updated by HR or Administrators.
+            {tab === 'security' && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <Card icon={icons.shield} title="Security & SSO Linkage" color="indigo">
+                  <Row icon={icons.mail} label="Google Email" value={employee.authInfo?.googleEmail} />
+                  <Row icon={icons.shield} label="Google Sign-In" value={employee.authInfo?.googleLoginEnabled ? "Enabled" : "Disabled"} />
+                </Card>
               </div>
             )}
-            <Card icon={icons.case} title="Work Profile" color="emerald">
-              <Row icon={icons.id} label="Employee ID" value={employee.professionalInfo?.empId} />
-              <Row icon={icons.bldg} label="Department" value={employee.professionalInfo?.department?.name} />
-              <Row icon={icons.star} label="Designation" value={employee.professionalInfo?.designation?.title} />
-              <Row icon={icons.shield} label="Role" value={employee.professionalInfo?.role?.name} />
-              <Row icon={icons.star} label="Level" value={employee.professionalInfo?.level} />
-            </Card>
-            <Card icon={icons.cal} title="Reporting & Dates" color="amber">
-              <Row icon={icons.user} label="Manager" value={personName(employee.professionalInfo?.reportingManager)} />
-              <Row icon={icons.user} label="Team Lead" value={personName(employee.professionalInfo?.teamLead)} />
-              <Row icon={icons.cal} label="Joined" value={fmtDate(employee.professionalInfo?.doj)} />
-              <Row icon={icons.cal} label="Probation" value={employee.professionalInfo?.probationPeriod} />
-              <Row icon={icons.cal} label="Confirmed" value={fmtDate(employee.professionalInfo?.confirmDate)} />
-            </Card>
-          </div>
-        )}
 
-        {tab === 'security' && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <Card icon={icons.shield} title="Security & SSO Linkage" color="indigo">
-              <Row icon={icons.mail} label="Google Email" value={employee.authInfo?.googleEmail} />
-              <Row icon={icons.shield} label="Google Sign-In" value={employee.authInfo?.googleLoginEnabled ? "Enabled" : "Disabled"} />
-            </Card>
-          </div>
-        )}
+            {tab === 'financial' && (
+              <div className="max-w-lg">
+                <Card icon={icons.bank} title="Bank Account" color="emerald">
+                  <Row icon={icons.user} label="Holder" value={employee.accountDetails?.accountName} />
+                  <Row icon={icons.credit} label="Account No" value={employee.accountDetails?.accountNo} masked />
+                  <Row icon={icons.bldg} label="Bank" value={employee.accountDetails?.bankName} />
+                  <Row icon={icons.bldg} label="Branch" value={employee.accountDetails?.branch} />
+                  <Row icon={icons.hash} label="IFSC" value={employee.accountDetails?.ifscCode} />
+                </Card>
+              </div>
+            )}
 
-        {tab === 'financial' && (
-            <div className="max-w-lg">
-              <Card icon={icons.bank} title="Bank Account" color="emerald">
-                <Row icon={icons.user} label="Holder" value={employee.accountDetails?.accountName} />
-                <Row icon={icons.credit} label="Account No" value={employee.accountDetails?.accountNo} masked />
-                <Row icon={icons.bldg} label="Bank" value={employee.accountDetails?.bankName} />
-                <Row icon={icons.bldg} label="Branch" value={employee.accountDetails?.branch} />
-                <Row icon={icons.hash} label="IFSC" value={employee.accountDetails?.ifscCode} />
-              </Card>
-            </div>
-        )}
+            {tab === 'documents' && (
+              <div className="max-w-lg">
+                <Card icon={icons.doc} title="Identity Documents" color="amber">
+                  <Row icon={icons.shield} label="PAN" value={employee.personalDocuments?.pan} masked />
+                  <Row icon={icons.shield} label="Aadhar" value={employee.personalDocuments?.aadhar} masked />
+                  <Row icon={icons.shield} label="ESI" value={employee.personalDocuments?.esi} masked />
+                  <Row icon={icons.shield} label="PF" value={employee.personalDocuments?.pf} masked />
+                </Card>
+              </div>
+            )}
 
-        {tab === 'documents' && (
-            <div className="max-w-lg">
-              <Card icon={icons.doc} title="Identity Documents" color="amber">
-                <Row icon={icons.shield} label="PAN" value={employee.personalDocuments?.pan} masked />
-                <Row icon={icons.shield} label="Aadhar" value={employee.personalDocuments?.aadhar} masked />
-                <Row icon={icons.shield} label="ESI" value={employee.personalDocuments?.esi} masked />
-                <Row icon={icons.shield} label="PF" value={employee.personalDocuments?.pf} masked />
-              </Card>
-            </div>
-        )}
+            {tab === 'assets' && (
+              <MyAssetsView employeeId={user.id} />
+            )}
+            {tab === 'leaves' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {employee.leaveStatus && employee.leaveStatus.length > 0 ? (
+                  employee.leaveStatus.map((ls, idx) => (
+                    <div key={idx} className="tracker-card-plain bg-surface border border-hairline rounded-[14px] overflow-hidden shadow-sm">
+                      <div className="h-0.5 bg-gradient-to-r from-indigo-500 to-cyan-500" />
+                      <div className="p-5">
+                        <div className="flex justify-between items-start mb-4">
+                          <div>
+                            <h3 className="text-sm font-bold text-gray-900 dark:text-white">
+                              {ls.leaveType?.name || "Leave"}
+                            </h3>
+                            <p className="text-[11px] text-gray-400 dark:text-gray-500 uppercase tracking-wider font-semibold mt-0.5">
+                              Leave Bucket
+                            </p>
+                          </div>
+                          <div className={`px-2.5 py-1 text-xs font-bold rounded-lg ${ls.available > 0
+                              ? "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400"
+                              : "bg-red-50 dark:bg-red-950/20 text-red-700 dark:text-red-400"
+                            }`}>
+                            {ls.available > 0 ? "Active" : "Exhausted"}
+                          </div>
+                        </div>
 
-        {tab === 'assets' && (
-          <MyAssetsView employeeId={user.id} />
-        )}
-        {tab === 'leaves' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {employee.leaveStatus && employee.leaveStatus.length > 0 ? (
-              employee.leaveStatus.map((ls, idx) => (
-                <div key={idx} className="tracker-card-plain bg-surface border border-hairline rounded-[14px] overflow-hidden shadow-sm">
-                  <div className="h-0.5 bg-gradient-to-r from-indigo-500 to-cyan-500" />
-                  <div className="p-5">
-                    <div className="flex justify-between items-start mb-4">
-                      <div>
-                        <h3 className="text-sm font-bold text-gray-900 dark:text-white">
-                          {ls.leaveType?.name || "Leave"}
-                        </h3>
-                        <p className="text-[11px] text-gray-400 dark:text-gray-500 uppercase tracking-wider font-semibold mt-0.5">
-                          Leave Bucket
-                        </p>
-                      </div>
-                      <div className={`px-2.5 py-1 text-xs font-bold rounded-lg ${
-                        ls.available > 0 
-                          ? "bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400"
-                          : "bg-red-50 dark:bg-red-950/20 text-red-700 dark:text-red-400"
-                      }`}>
-                        {ls.available > 0 ? "Active" : "Exhausted"}
+                        <div className="grid grid-cols-2 gap-4 border-t border-gray-100 dark:border-white/[0.04] pt-4 mt-2">
+                          <div>
+                            <p className="text-[10px] text-gray-400 dark:text-gray-500 uppercase tracking-wider font-semibold">Available</p>
+                            <p className="text-xl font-bold text-gray-900 dark:text-white mt-1">
+                              {ls.available} <span className="text-xs font-medium text-gray-400 dark:text-gray-500">days</span>
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-[10px] text-gray-400 dark:text-gray-500 uppercase tracking-wider font-semibold">Used (Year)</p>
+                            <p className="text-xl font-bold text-gray-500 dark:text-gray-400 mt-1">
+                              {ls.usedThisYear} <span className="text-xs font-medium text-gray-400 dark:text-gray-500">days</span>
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-[10px] text-gray-400 dark:text-gray-500 uppercase tracking-wider font-semibold">Used (Month)</p>
+                            <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 mt-1">
+                              {ls.usedThisMonth} <span className="text-xs font-normal text-gray-400 dark:text-gray-500">days</span>
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-[10px] text-gray-400 dark:text-gray-500 uppercase tracking-wider font-semibold">Carried Over</p>
+                            <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 mt-1">
+                              {ls.carriedForward} <span className="text-xs font-normal text-gray-400 dark:text-gray-500">days</span>
+                            </p>
+                          </div>
+                        </div>
                       </div>
                     </div>
-
-                    <div className="grid grid-cols-2 gap-4 border-t border-gray-100 dark:border-white/[0.04] pt-4 mt-2">
-                      <div>
-                        <p className="text-[10px] text-gray-400 dark:text-gray-500 uppercase tracking-wider font-semibold">Available</p>
-                        <p className="text-xl font-bold text-gray-900 dark:text-white mt-1">
-                          {ls.available} <span className="text-xs font-medium text-gray-400 dark:text-gray-500">days</span>
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-[10px] text-gray-400 dark:text-gray-500 uppercase tracking-wider font-semibold">Used (Year)</p>
-                        <p className="text-xl font-bold text-gray-500 dark:text-gray-400 mt-1">
-                          {ls.usedThisYear} <span className="text-xs font-medium text-gray-400 dark:text-gray-500">days</span>
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-[10px] text-gray-400 dark:text-gray-500 uppercase tracking-wider font-semibold">Used (Month)</p>
-                        <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 mt-1">
-                          {ls.usedThisMonth} <span className="text-xs font-normal text-gray-400 dark:text-gray-500">days</span>
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-[10px] text-gray-400 dark:text-gray-500 uppercase tracking-wider font-semibold">Carried Over</p>
-                        <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 mt-1">
-                          {ls.carriedForward} <span className="text-xs font-normal text-gray-400 dark:text-gray-500">days</span>
-                        </p>
-                      </div>
-                    </div>
+                  ))
+                ) : (
+                  <div className="col-span-full tracker-card-plain bg-surface border border-hairline rounded-[14px] p-6 text-center text-gray-400 dark:text-gray-500 shadow-sm">
+                    No leave configuration found for this profile.
                   </div>
-                </div>
-              ))
-            ) : (
-              <div className="col-span-full tracker-card-plain bg-surface border border-hairline rounded-[14px] p-6 text-center text-gray-400 dark:text-gray-500 shadow-sm">
-                No leave configuration found for this profile.
+                )}
               </div>
             )}
-          </div>
-        )}
           </>
         )}
       </div>

@@ -29,7 +29,7 @@ const AddDailyEntry = () => {
     }));
 
     try {
-      await create("dailyactivities", payload, "Daily entry saved");
+      await create("daily_activities", payload, "Daily entry saved");
       navigate("/Attendance/Daily-tracker");
     } catch {
       // error toast handled by useGenericAPI

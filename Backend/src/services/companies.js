@@ -22,19 +22,19 @@ export default function companiesService() {
           {
             $facet: {
               currentRevenue: [
-                { $lookup: { from: 'orderacknowledgements', pipeline: [{ $match: { createdAt: { $gte: currentStart, $lte: currentEnd } } }], as: 'docs' } },
+                { $lookup: { from: 'order_acknowledgements', pipeline: [{ $match: { createdAt: { $gte: currentStart, $lte: currentEnd } } }], as: 'docs' } },
                 { $project: { total: { $sum: '$docs.totalOrderValue' } } }
               ],
               prevRevenue: [
-                { $lookup: { from: 'orderacknowledgements', pipeline: [{ $match: { createdAt: { $gte: prevStart, $lte: prevEnd } } }], as: 'docs' } },
+                { $lookup: { from: 'order_acknowledgements', pipeline: [{ $match: { createdAt: { $gte: prevStart, $lte: prevEnd } } }], as: 'docs' } },
                 { $project: { total: { $sum: '$docs.totalOrderValue' } } }
               ],
               currentCollections: [
-                { $lookup: { from: 'paymentjournals', pipeline: [{ $match: { createdAt: { $gte: currentStart, $lte: currentEnd } } }], as: 'docs' } },
+                { $lookup: { from: 'payment_journals', pipeline: [{ $match: { createdAt: { $gte: currentStart, $lte: currentEnd } } }], as: 'docs' } },
                 { $project: { total: { $sum: '$docs.amount' } } }
               ],
               prevCollections: [
-                { $lookup: { from: 'paymentjournals', pipeline: [{ $match: { createdAt: { $gte: prevStart, $lte: prevEnd } } }], as: 'docs' } },
+                { $lookup: { from: 'payment_journals', pipeline: [{ $match: { createdAt: { $gte: prevStart, $lte: prevEnd } } }], as: 'docs' } },
                 { $project: { total: { $sum: '$docs.amount' } } }
               ],
               currentPayroll: [
@@ -54,11 +54,11 @@ export default function companiesService() {
                 { $project: { total: { $sum: '$docs.totalAmount' } } }
               ],
               currentCapex: [
-                { $lookup: { from: 'assetpurchases', pipeline: [{ $match: { createdAt: { $gte: currentStart, $lte: currentEnd } } }], as: 'docs' } },
+                { $lookup: { from: 'assets_purchases', pipeline: [{ $match: { createdAt: { $gte: currentStart, $lte: currentEnd } } }], as: 'docs' } },
                 { $project: { total: { $sum: '$docs.totalAmount' } } }
               ],
               prevCapex: [
-                { $lookup: { from: 'assetpurchases', pipeline: [{ $match: { createdAt: { $gte: prevStart, $lte: prevEnd } } }], as: 'docs' } },
+                { $lookup: { from: 'assets_purchases', pipeline: [{ $match: { createdAt: { $gte: prevStart, $lte: prevEnd } } }], as: 'docs' } },
                 { $project: { total: { $sum: '$docs.totalAmount' } } }
               ],
               headcount: [

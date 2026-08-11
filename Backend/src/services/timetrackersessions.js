@@ -1,8 +1,9 @@
-import TimeTrackerSession from '../models/TimeTrackerSession.js';
-import Task from '../models/Tasks.js';
 import models from '../models/Collection.js';
 import { buildQuery } from '../utils/policy/policyEngine.js';
 import { syncAttendanceForTimeTracker } from './attendances.js';
+const time_tracker_session = models.time_tracker_sessions;
+const Task = models.tasks;
+
 
 /**
  * Resolve employee hourly rate based on Shift model working hours and salary.
@@ -14,11 +15,12 @@ async function resolveEmployeeHourlyRate(userId, jobType) {
   let annualWorkingHours = 2080; // Safe fallback if no shift assigned
 
   try {
-    const { Shift, ShiftAssignment } = await import('../models/Shift.js');
-    const shiftAssignment = await ShiftAssignment.findOne({
+    const Shift = getTenantModel('Shift');
+    const ShiftAssignment = getTenantModel('ShiftAssignment');
+    const shiftAssignment = ShiftAssignment ? await ShiftAssignment.findOne({
       employeeId: userId,
       isActive: true
-    }).lean();
+    }).lean() : null;
 
     if (shiftAssignment) {
       const shift = await Shift.findById(shiftAssignment.shiftId).lean();
@@ -36,7 +38,7 @@ async function resolveEmployeeHourlyRate(userId, jobType) {
   // Step 2: Resolve CTC
   // Priority 1: Active salary structure (most accurate)
   try {
-    const salary = await models.salarystructures?.findOne({
+    const salary = await models.salary_structures?.findOne({
       employeeId: userId,
       effectiveTo: null
     }).lean();
@@ -45,7 +47,7 @@ async function resolveEmployeeHourlyRate(userId, jobType) {
       return Math.round((salary.ctc / annualWorkingHours) * 100) / 100;
     }
   } catch (err) {
-    // salarystructures model may not exist yet
+    // salary_structures model may not exist yet
   }
 
   // Priority 2: Employee CTC from Employee model
@@ -69,7 +71,7 @@ async function resolveEmployeeHourlyRate(userId, jobType) {
  * Exported to be consumed by the attendance check-out hook.
  */
 export async function pauseActiveTimerOnCheckout(userId) {
-  const activeSession = await TimeTrackerSession.findOne({
+  const activeSession = await time_tracker_session.findOne({
     userId,
     status: 'active'
   });
@@ -84,7 +86,7 @@ export async function pauseActiveTimerOnCheckout(userId) {
       role: roleId || 'Super Admin',
       userId: userId.toString(),
       action: 'update',
-      modelName: 'timetrackersessions',
+      modelName: 'time_tracker_sessions',
       docId: activeSession._id.toString(),
       body: {
         status: 'paused'
@@ -98,17 +100,17 @@ export async function pauseActiveTimerOnCheckout(userId) {
  * Time Tracker Sessions Service
  * Manages task-timer tracking and links hours/status changes to Attendance.
  */
-export default function timetrackersessions() {
+export default function time_tracker_sessions() {
   /**
    * Check if time tracking period is closed
    */
   async function checkTimeTrackingPeriodLock(date, action) {
     try {
       const { default: models } = await import('../models/Collection.js');
-      if (!models.periodclosures) return;
+      if (!models.period_closures) return;
 
       const targetDate = new Date(date);
-      const closure = await models.periodclosures.findOne({
+      const closure = await models.period_closures.findOne({
         startDate: { $lte: targetDate },
         endDate: { $gte: targetDate },
         status: { $in: ['Closed', 'In Progress'] },
@@ -145,7 +147,7 @@ export default function timetrackersessions() {
 
       // Ensure only one active session per user globally
       if (body.status === 'active' || !body.status) {
-        const existingSession = await TimeTrackerSession.findOne({
+        const existingSession = await time_tracker_session.findOne({
           userId: targetUserId,
           status: 'active'
         });
@@ -163,7 +165,7 @@ export default function timetrackersessions() {
 
       // ── Activity-Centric: Resolve job type and cost snapshot ──
       if (body.jobTypeId) {
-        const jobType = await models.jobtypes.findById(body.jobTypeId).lean();
+        const jobType = await models.job_types.findById(body.jobTypeId).lean();
         if (!jobType) throw new Error('Invalid or inactive job type.');
         if (!jobType.isActive) throw new Error('This job type is inactive.');
 
@@ -186,9 +188,9 @@ export default function timetrackersessions() {
             // Denormalize clientId from task for direct client cost queries
             body.clientId = task.clientId || null;
 
-            // Check if stage is sequential in StatusConfig
+            // Check if stage is sequential in status_configs
             try {
-              const stageConfig = await models.statusconfigs?.findOne({
+              const stageConfig = await models.status_configss?.findOne({
                 modelName: 'tasks_delivery_stage'
               }).lean();
 
@@ -242,7 +244,7 @@ export default function timetrackersessions() {
     // ── BEFORE UPDATE ──────────────────────────────────────────────────────
     beforeUpdate: async (ctx) => {
       const { body, docId, userId } = ctx;
-      const session = await TimeTrackerSession.findById(docId);
+      const session = await time_tracker_session.findById(docId);
       if (!session) throw new Error('Session not found');
 
       const targetUserId = session.userId || userId;
@@ -320,7 +322,7 @@ export default function timetrackersessions() {
     afterUpdate: async (ctx) => {
       const { body, docId } = ctx;
       if (body.status === 'completed') {
-        const session = await TimeTrackerSession.findById(docId);
+        const session = await time_tracker_session.findById(docId);
         if (session && session.duration > 0 && session.taskId) {
           // Add elapsed time to Task.actualHours (duration in seconds → hours)
           const durationHours = session.duration / 3600;

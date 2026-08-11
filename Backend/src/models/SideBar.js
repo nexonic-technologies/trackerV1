@@ -28,6 +28,21 @@ const SideBarSchema = new mongoose.Schema({
     default: []
   }],
 
+  // Associated Module reference & key
+  moduleId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Module',
+    default: null,
+    index: true
+  },
+  moduleKey: {
+    type: String,
+    trim: true,
+    lowercase: true,
+    default: 'core',
+    index: true
+  },
+
   // Parent-child structure
   parentId: { type: mongoose.Schema.Types.ObjectId, ref: 'sidebars', default: null },
   hasChildren: { type: Boolean, default: false },
@@ -43,5 +58,7 @@ const SideBarSchema = new mongoose.Schema({
 SideBarSchema.index({ isActive: 1, order: 1 });
 SideBarSchema.index({ parentId: 1, order: 1 });
 SideBarSchema.index({ isParent: 1, hasChildren: 1 });
+SideBarSchema.index({ moduleId: 1, isActive: 1 });
+SideBarSchema.index({ moduleKey: 1, isActive: 1 });
 
 export default mongoose.model("sidebars", SideBarSchema);

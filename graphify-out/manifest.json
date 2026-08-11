@@ -144,7 +144,7 @@
     "ast_hash": "0421ef8a31397ab9e5bba7c3f86b91ee",
     "semantic_hash": "0421ef8a31397ab9e5bba7c3f86b91ee"
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\models\\AccessPolicies.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\models\\access_policies.js": {
     "mtime": 1783418852.9625926,
     "ast_hash": "eb2884f3859f5a8263b134897ac58007",
     "semantic_hash": ""
@@ -184,7 +184,7 @@
     "ast_hash": "cf220f3549ce14e7f12bec6f9c8c9eb1",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\models\\CommentsThreads.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\models\\comments_threads.js": {
     "mtime": 1779815716.6250904,
     "ast_hash": "8768728598b0a2808e2aa41beffc08d7",
     "semantic_hash": "8768728598b0a2808e2aa41beffc08d7"
@@ -204,7 +204,7 @@
     "ast_hash": "c17f2325c73f9b504e99e7cb4325ef9b",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\models\\EmailConfig.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\models\\email_config.js": {
     "mtime": 1779815716.6250904,
     "ast_hash": "888f3cb11451ffcc8109b4746b551632",
     "semantic_hash": "888f3cb11451ffcc8109b4746b551632"
@@ -224,7 +224,7 @@
     "ast_hash": "f9c786fbdb66b0997e82c09e3c2cccae",
     "semantic_hash": "f9c786fbdb66b0997e82c09e3c2cccae"
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\models\\HRPolicy.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\models\\hr_policies.js": {
     "mtime": 1782209993.5691557,
     "ast_hash": "cf43c3852780bc16ba6d0479b64973e6",
     "semantic_hash": "cf43c3852780bc16ba6d0479b64973e6"
@@ -244,7 +244,7 @@
     "ast_hash": "b1bac8e4cf2ad1f3c8365291c6d391a4",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\models\\LeaveTypes.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\models\\leave_types.js": {
     "mtime": 1780409699.822199,
     "ast_hash": "485110a683db08666180a136b483cc14",
     "semantic_hash": "485110a683db08666180a136b483cc14"
@@ -1244,7 +1244,7 @@
     "ast_hash": "1880bf219dcaefb99d38a2eb26bc0f7b",
     "semantic_hash": "1880bf219dcaefb99d38a2eb26bc0f7b"
   },
-  "E:\\Loigmax\\Tracker\\Ref Docs\\DB Ref\\AccessPolicies.json": {
+  "E:\\Loigmax\\Tracker\\Ref Docs\\DB Ref\\access_policies.json": {
     "mtime": 1780419979.7677126,
     "ast_hash": "e5ae4a90627d23660075ffb07fc63eaf",
     "semantic_hash": "e5ae4a90627d23660075ffb07fc63eaf"
@@ -1284,12 +1284,12 @@
     "ast_hash": "839825f400f0742880f6b6b41000c0da",
     "semantic_hash": "839825f400f0742880f6b6b41000c0da"
   },
-  "E:\\Loigmax\\Tracker\\Ref Docs\\DB Ref\\LeaveTypes.json": {
+  "E:\\Loigmax\\Tracker\\Ref Docs\\DB Ref\\leave_types.json": {
     "mtime": 1779815716.5680964,
     "ast_hash": "c811ad60078e401a9bef5044f96447a0",
     "semantic_hash": "c811ad60078e401a9bef5044f96447a0"
   },
-  "E:\\Loigmax\\Tracker\\Ref Docs\\DB Ref\\projectTypes.json": {
+  "E:\\Loigmax\\Tracker\\Ref Docs\\DB Ref\\project_types.json": {
     "mtime": 1779815716.5680964,
     "ast_hash": "b4248f99668d7f6d9ee00a63e7ba32a5",
     "semantic_hash": "b4248f99668d7f6d9ee00a63e7ba32a5"
@@ -1329,7 +1329,7 @@
     "ast_hash": "4c9e1ff0e80009651f5f6ade60fccbec",
     "semantic_hash": "4c9e1ff0e80009651f5f6ade60fccbec"
   },
-  "E:\\Loigmax\\Tracker\\Ref Docs\\DB Ref\\tracker.leavepolicies.json": {
+  "E:\\Loigmax\\Tracker\\Ref Docs\\DB Ref\\tracker.leave_policies.json": {
     "mtime": 1779815716.574351,
     "ast_hash": "bfa0d9071258aa207717cdf8f3e2bfd5",
     "semantic_hash": "bfa0d9071258aa207717cdf8f3e2bfd5"
@@ -1729,7 +1729,7 @@
     "ast_hash": "53600f1efc21606a12844d24f0538a5f",
     "semantic_hash": "53600f1efc21606a12844d24f0538a5f"
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\dailyactivities.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\daily_activities.js": {
     "mtime": 1783448571.7289236,
     "ast_hash": "dd3f8d161daf543a23905066ddaf4982",
     "semantic_hash": ""
@@ -1749,22 +1749,22 @@
     "ast_hash": "40b5a2a4ea1b072fab678ed19e5e4fff",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\feedchannels.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\feed_channels.js": {
     "mtime": 1783448571.732724,
     "ast_hash": "8853d2bceb0ed2d0e6f18587738068d8",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\feedcomments.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\feed_comments.js": {
     "mtime": 1783448571.732724,
     "ast_hash": "af1306e2c14361ccf58226fc937fb24e",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\feedgroups.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\feed_groups.js": {
     "mtime": 1783448571.732724,
     "ast_hash": "ece474c655ed726a39540f85b7b62be1",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\feedposts.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\feed_posts.js": {
     "mtime": 1783448571.7363198,
     "ast_hash": "9cf939eec2e4329872eac1803f9c2765",
     "semantic_hash": ""
@@ -1779,7 +1779,7 @@
     "ast_hash": "6f622d7cc68131012623d40e55d2713e",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\payrollruns.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\payroll_runs.js": {
     "mtime": 1783448571.754288,
     "ast_hash": "8868a0715a106ca1ae7c7b63d48cd0e7",
     "semantic_hash": ""
@@ -1789,7 +1789,7 @@
     "ast_hash": "208b98a0daa34093e0ce68372d64f0b2",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\salarystructures.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\salary_structures.js": {
     "mtime": 1783448571.761936,
     "ast_hash": "87847a8ecafdeec9f15888affae2b450",
     "semantic_hash": ""
@@ -2104,12 +2104,12 @@
     "ast_hash": "3dadaa895d6266be779c254582eec474",
     "semantic_hash": "3dadaa895d6266be779c254582eec474"
   },
-  "E:\\Loigmax\\Tracker\\frontend\\src\\pages\\Payroll\\PayrollRunsTab.jsx": {
+  "E:\\Loigmax\\Tracker\\frontend\\src\\pages\\Payroll\\payroll_runsTab.jsx": {
     "mtime": 1780676648.4984863,
     "ast_hash": "1e35c1d8a44ca75502993c1dffbd3482",
     "semantic_hash": "1e35c1d8a44ca75502993c1dffbd3482"
   },
-  "E:\\Loigmax\\Tracker\\frontend\\src\\pages\\Payroll\\SalaryStructuresTab.jsx": {
+  "E:\\Loigmax\\Tracker\\frontend\\src\\pages\\Payroll\\salary_structuresTab.jsx": {
     "mtime": 1780676723.8617902,
     "ast_hash": "6828523f69aa28f5db16978aa172df6e",
     "semantic_hash": "6828523f69aa28f5db16978aa172df6e"
@@ -2769,17 +2769,17 @@
     "ast_hash": "e056ae784856fe5795cf1af08613d609",
     "semantic_hash": "e056ae784856fe5795cf1af08613d609"
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\models\\StatusConfig.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\models\\status_configs.js": {
     "mtime": 1783418884.2715766,
     "ast_hash": "df7704604066e8779a05c0d6bc3ff802",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\models\\StatusMapping.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\models\\status_mapping.js": {
     "mtime": 1782209993.6171105,
     "ast_hash": "1aa1d45888732a5479741934a33c9c8a",
     "semantic_hash": "1aa1d45888732a5479741934a33c9c8a"
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\scripts\\seedStatusConfigs.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\scripts\\seedstatus_configss.js": {
     "mtime": 1783418884.2889562,
     "ast_hash": "c5388c159d61f190a4078023d99148cb",
     "semantic_hash": ""
@@ -2789,7 +2789,7 @@
     "ast_hash": "45436c9edb05ee154c06111a8dd28bce",
     "semantic_hash": "45436c9edb05ee154c06111a8dd28bce"
   },
-  "E:\\Loigmax\\Tracker\\backend\\fix_tasktypes.js": {
+  "E:\\Loigmax\\Tracker\\backend\\fix_task_types.js": {
     "mtime": 1782209993.4815216,
     "ast_hash": "52643395b3109cc8b6399b6a3f4b44c1",
     "semantic_hash": "52643395b3109cc8b6399b6a3f4b44c1"
@@ -2844,7 +2844,7 @@
     "ast_hash": "997b6e0d809ca8cf1899d9eeccd6097a",
     "semantic_hash": "997b6e0d809ca8cf1899d9eeccd6097a"
   },
-  "E:\\Loigmax\\Tracker\\frontend\\src\\pages\\feedposts\\[id].jsx": {
+  "E:\\Loigmax\\Tracker\\frontend\\src\\pages\\feed_posts\\[id].jsx": {
     "mtime": 1782209994.6621509,
     "ast_hash": "a785d2087d5b78fa60855314e43a4568",
     "semantic_hash": "a785d2087d5b78fa60855314e43a4568"
@@ -3214,7 +3214,7 @@
     "ast_hash": "f61438bebffd4fead3c7f9f2f7f31556",
     "semantic_hash": "f61438bebffd4fead3c7f9f2f7f31556"
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\scripts\\seedTicketAccessPolicies.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\scripts\\seedTicketaccess_policies.js": {
     "mtime": 1782210064.9939878,
     "ast_hash": "3aff5a9bcdbb0032f6bd182fe70f6b06",
     "semantic_hash": "3aff5a9bcdbb0032f6bd182fe70f6b06"
@@ -3344,7 +3344,7 @@
     "ast_hash": "9ddf88cf2b38ab187955593c9f0f5b1f",
     "semantic_hash": "9ddf88cf2b38ab187955593c9f0f5b1f"
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\models\\TimeTrackerSession.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\models\\time_tracker_session.js": {
     "mtime": 1783418884.2844906,
     "ast_hash": "463c171da7a57ab675fa3978d56376ff",
     "semantic_hash": ""
@@ -3369,7 +3369,7 @@
     "ast_hash": "bf4b0b733ad57dbc7dab1848ce110287",
     "semantic_hash": "bf4b0b733ad57dbc7dab1848ce110287"
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\scripts\\seedAssetAccessPolicies.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\scripts\\seedAssetaccess_policies.js": {
     "mtime": 1782328159.9906082,
     "ast_hash": "bad87fa005f0ffa0b8f86633ec9b07b4",
     "semantic_hash": ""
@@ -3379,12 +3379,12 @@
     "ast_hash": "88e26f9feb34144967e5e736228e7525",
     "semantic_hash": "88e26f9feb34144967e5e736228e7525"
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\scripts\\seedAssetAllocationStatusConfigs.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\scripts\\seedassets_allocationstatus_configss.js": {
     "mtime": 1782285445.2102757,
     "ast_hash": "42c7cc241bbd522b45e1bafd4312e55a",
     "semantic_hash": "42c7cc241bbd522b45e1bafd4312e55a"
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\scripts\\seedAssetCategories.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\scripts\\seedassets_categories.js": {
     "mtime": 1782285445.2102757,
     "ast_hash": "0a5f2f8c32d8a2d0093caf0675f62003",
     "semantic_hash": "0a5f2f8c32d8a2d0093caf0675f62003"
@@ -3394,7 +3394,7 @@
     "ast_hash": "ac1f3274ee01efc527b6cd334dcc3c98",
     "semantic_hash": "ac1f3274ee01efc527b6cd334dcc3c98"
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\scripts\\seedAssetIncidentStatusConfigs.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\scripts\\seedassets_incidentstatus_configss.js": {
     "mtime": 1782285445.2102757,
     "ast_hash": "2f40b329291ea2936e32fca396628cca",
     "semantic_hash": "2f40b329291ea2936e32fca396628cca"
@@ -3404,7 +3404,7 @@
     "ast_hash": "0432c9597b25cbdf990ca968a4695d02",
     "semantic_hash": "0432c9597b25cbdf990ca968a4695d02"
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\scripts\\seedDashboardWidgets.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\scripts\\seeddashboard_widgets.js": {
     "mtime": 1782285445.2102757,
     "ast_hash": "e253bd6ab0f7ac2ceb97102427bd6361",
     "semantic_hash": "e253bd6ab0f7ac2ceb97102427bd6361"
@@ -3429,12 +3429,12 @@
     "ast_hash": "cceb0c2b3f719e92282e02c7f2ca9bbc",
     "semantic_hash": "cceb0c2b3f719e92282e02c7f2ca9bbc"
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\assetallocations.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\assets_allocations.js": {
     "mtime": 1783448571.6930077,
     "ast_hash": "e51f70e73023311fbde6ce6028128017",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\assetcategories.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\assets_categories.js": {
     "mtime": 1783448571.6955001,
     "ast_hash": "6961ca08b85599c764a321b8bb049366",
     "semantic_hash": ""
@@ -3444,17 +3444,17 @@
     "ast_hash": "714241c6ff38351ad2988ea15767b7ab",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\assetincidents.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\assets_incidents.js": {
     "mtime": 1783448571.698524,
     "ast_hash": "d99f6eee066de0662f87cc1f8cf2e546",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\assetpurchases.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\assets_purchases.js": {
     "mtime": 1783448571.7077315,
     "ast_hash": "e4a5ea3d476a132b6fe19a29913582c3",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\assetrepairs.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\assets_repairs.js": {
     "mtime": 1783448571.7097468,
     "ast_hash": "42d2f8a2681b17d6ce0837d2656d7c38",
     "semantic_hash": ""
@@ -3464,12 +3464,12 @@
     "ast_hash": "1561104aaf1e8b76ee2e46ea03952252",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\attendancepolicies.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\attendance_policies.js": {
     "mtime": 1783448571.7141082,
     "ast_hash": "2605be06fd7872e9dfee0d05046884f0",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\compoffrequests.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\comp_off_requests.js": {
     "mtime": 1783448571.7223454,
     "ast_hash": "3480b6560a87971a6bf906c71c9bf9bc",
     "semantic_hash": ""
@@ -3484,7 +3484,7 @@
     "ast_hash": "c929ff8e2250231112366bd5bafcb5ad",
     "semantic_hash": "c929ff8e2250231112366bd5bafcb5ad"
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\notificationpreferences.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\notification_preferences.js": {
     "mtime": 1783448571.7457063,
     "ast_hash": "430fb45b0f709cc7b2ed003765eab542",
     "semantic_hash": ""
@@ -3494,12 +3494,12 @@
     "ast_hash": "b649cfd1fa83ecaa0cee6cd00db58a08",
     "semantic_hash": "b649cfd1fa83ecaa0cee6cd00db58a08"
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\timetrackersessions.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\time_tracker_sessions.js": {
     "mtime": 1783448571.7699666,
     "ast_hash": "326c88558ec5aa60cee9610526b0c4f3",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\wfhrequests.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\wfh_requests.js": {
     "mtime": 1783448571.7699666,
     "ast_hash": "5045eee7e31f7087d3ffbede47b6c3da",
     "semantic_hash": ""
@@ -3534,7 +3534,7 @@
     "ast_hash": "07faa89027cc33fba9b9492d24b31f9a",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\external\\app\\api\\statusconfigs\\route.ts": {
+  "E:\\Loigmax\\Tracker\\external\\app\\api\\status_configss\\route.ts": {
     "mtime": 1783483607.5388186,
     "ast_hash": "198c078e669ca92f58df4c2a466e9a6b",
     "semantic_hash": ""
@@ -3754,12 +3754,12 @@
     "ast_hash": "07658716a1c1849fcdf6a79bf16a1ec3",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\assetinvoices.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\assets_invoices.js": {
     "mtime": 1783448571.7013173,
     "ast_hash": "a304f73a50ef2e04193da90828791e0f",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\assetpayments.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\assets_payments.js": {
     "mtime": 1783448571.7033255,
     "ast_hash": "c617ea528e4563cff285784e131ce5b1",
     "semantic_hash": ""
@@ -3839,7 +3839,7 @@
     "ast_hash": "26873482cd517e934e19b45e7c89809d",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\commentsthreads.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\comments_threads.js": {
     "mtime": 1783448571.7206004,
     "ast_hash": "18fc1aad2ae7513291d8e01a4c8176f3",
     "semantic_hash": ""
@@ -4419,7 +4419,7 @@
     "ast_hash": "594c1bc58d66eff4be95e6adf62b10c7",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\accesspolicies.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\access_policies.js": {
     "mtime": 1783448571.681229,
     "ast_hash": "644cfe7bf2babbbccc9f73f60a878734",
     "semantic_hash": ""
@@ -4549,7 +4549,7 @@
     "ast_hash": "75d6ff4cb195821ee437f26d861ac9d9",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\models\\PermissionAudit.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\models\\permission_audit.js": {
     "mtime": 1783418884.2604856,
     "ast_hash": "fe9135f360e5f45771e09addb4c6114b",
     "semantic_hash": ""
@@ -4574,7 +4574,7 @@
     "ast_hash": "b97c4ea3c004eac06111d83d5d9b338e",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\scripts\\migrateAccessPoliciesToCBAC.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\scripts\\migrateaccess_policiesToCBAC.js": {
     "mtime": 1783418884.2844906,
     "ast_hash": "7cc5456e38a2f6577292c1c667c313d7",
     "semantic_hash": ""
@@ -4619,12 +4619,12 @@
     "ast_hash": "c707e08fdc07165fa77d674c1a6d6e10",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\crmactivities.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\crm_activities.js": {
     "mtime": 1783448571.7243514,
     "ast_hash": "90b933dd8f5a8f683689d611a765ea1f",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\crmmeetings.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\crm_meetings.js": {
     "mtime": 1783448571.7272494,
     "ast_hash": "b43bf9a668dc7a9e52b88130ddf5b228",
     "semantic_hash": ""
@@ -4634,17 +4634,17 @@
     "ast_hash": "94258d5718ef56610f1f9f71ff1ae4af",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\jobcategories.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\job_categories.js": {
     "mtime": 1783448571.7383294,
     "ast_hash": "542d8ef161ff130bda4240185122940e",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\jobopenings.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\job_openings.js": {
     "mtime": 1783448571.740355,
     "ast_hash": "f734a73b43e0350b0dbfcf75c289185d",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\jobtypes.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\job_types.js": {
     "mtime": 1783448571.740355,
     "ast_hash": "db1ce567d51e878f46122997dfa1acec",
     "semantic_hash": ""
@@ -5034,7 +5034,7 @@
     "ast_hash": "b0527163147a152ef95bd7e4a74a9dfe",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\models\\GeneralSettings.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\models\\general_settings.js": {
     "mtime": 1783595690.1611152,
     "ast_hash": "89a8b82e4effcb51553af7a4e2325f51",
     "semantic_hash": ""
@@ -5074,7 +5074,7 @@
     "ast_hash": "49604f6bda9abb3c83d1abeae38e2ec8",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\scripts\\seedCrmAccessPolicies.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\scripts\\seedCrmaccess_policies.js": {
     "mtime": 1783419020.4517777,
     "ast_hash": "027af495094ac9f98da74eda787803d7",
     "semantic_hash": ""
@@ -5084,12 +5084,12 @@
     "ast_hash": "8cd1282ddefc1199def929f99853ebf0",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\scripts\\seedCrmStatusConfigs.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\scripts\\seedCrmstatus_configss.js": {
     "mtime": 1783419020.525335,
     "ast_hash": "bdf33db772e7a5dcff43ddb681bd3ca3",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\clientledgers.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\clients_ledgers.js": {
     "mtime": 1783448571.7185938,
     "ast_hash": "06023033dd0bd07d7f1fadc6a3e85978",
     "semantic_hash": ""
@@ -5099,12 +5099,12 @@
     "ast_hash": "12deeb618413fd8c0d34f9806eb41a69",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\orderacknowledgements.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\order_acknowledgements.js": {
     "mtime": 1783448571.750126,
     "ast_hash": "3789a8098bed88b31a7ff025a8933a57",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\paymentjournals.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\payment_journals.js": {
     "mtime": 1783448571.752136,
     "ast_hash": "f15a51cb0fc938702ec1a4335c83b38f",
     "semantic_hash": ""
@@ -5189,12 +5189,12 @@
     "ast_hash": "7a192c078426654824c7e5225aa7497f",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\employeetaskqueuerequests.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\employee_task_queue_requests.js": {
     "mtime": 1783595938.4394245,
     "ast_hash": "2d0a166b0da29e19b3988a9e47e77f73",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\Tracker\\backend\\src\\services\\employeetaskqueues.js": {
+  "E:\\Loigmax\\Tracker\\backend\\src\\services\\employee_task_queues.js": {
     "mtime": 1783508960.581177,
     "ast_hash": "6d27e723771ffe97cd8b50fdf953f5d8",
     "semantic_hash": ""
@@ -5449,7 +5449,7 @@
     "ast_hash": "0421ef8a31397ab9e5bba7c3f86b91ee",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\models\\AccessPolicies.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\models\\access_policies.js": {
     "mtime": 1783418852.9625926,
     "ast_hash": "eb2884f3859f5a8263b134897ac58007",
     "semantic_hash": ""
@@ -5564,7 +5564,7 @@
     "ast_hash": "fd17d7c9973d905875a4a1c9161c6b32",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\models\\CommentsThreads.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\models\\comments_threads.js": {
     "mtime": 1779815716.6250904,
     "ast_hash": "8768728598b0a2808e2aa41beffc08d7",
     "semantic_hash": ""
@@ -5609,7 +5609,7 @@
     "ast_hash": "c17f2325c73f9b504e99e7cb4325ef9b",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\models\\EmailConfig.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\models\\email_config.js": {
     "mtime": 1779815716.6250904,
     "ast_hash": "888f3cb11451ffcc8109b4746b551632",
     "semantic_hash": ""
@@ -5664,7 +5664,7 @@
     "ast_hash": "6374b89f23fb149724bf075ba848ddbc",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\models\\GeneralSettings.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\models\\general_settings.js": {
     "mtime": 1783837201.4799118,
     "ast_hash": "0c6eef29f967965cdc40635035deb4e1",
     "semantic_hash": ""
@@ -5679,7 +5679,7 @@
     "ast_hash": "b0d500aa2ba9579f5248966a7173f835",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\models\\HRPolicy.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\models\\hr_policies.js": {
     "mtime": 1782209993.5691557,
     "ast_hash": "cf43c3852780bc16ba6d0479b64973e6",
     "semantic_hash": ""
@@ -5719,7 +5719,7 @@
     "ast_hash": "a1542008cb45c3360e729af519ee08fe",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\models\\LeaveTypes.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\models\\leave_types.js": {
     "mtime": 1780409699.822199,
     "ast_hash": "485110a683db08666180a136b483cc14",
     "semantic_hash": ""
@@ -5799,7 +5799,7 @@
     "ast_hash": "18f0535ec6b83020cf466df40d5d067a",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\models\\PermissionAudit.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\models\\permission_audit.js": {
     "mtime": 1783418884.2604856,
     "ast_hash": "fe9135f360e5f45771e09addb4c6114b",
     "semantic_hash": ""
@@ -5879,12 +5879,12 @@
     "ast_hash": "1cbf59514e1c837275205c767367080e",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\models\\StatusConfig.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\models\\status_configs.js": {
     "mtime": 1783418884.2715766,
     "ast_hash": "df7704604066e8779a05c0d6bc3ff802",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\models\\StatusMapping.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\models\\status_mapping.js": {
     "mtime": 1782209993.6171105,
     "ast_hash": "1aa1d45888732a5479741934a33c9c8a",
     "semantic_hash": ""
@@ -5939,7 +5939,7 @@
     "ast_hash": "c02379f6d000fdee1e2a186aed6c6159",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\models\\TimeTrackerSession.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\models\\time_tracker_session.js": {
     "mtime": 1783671632.6259246,
     "ast_hash": "04730ce26996a8330d760582eee9b220",
     "semantic_hash": ""
@@ -6114,7 +6114,7 @@
     "ast_hash": "d08c3bb20c03b42f31bfb24591986a4d",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\accesspolicies.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\access_policies.js": {
     "mtime": 1784200195.0215764,
     "ast_hash": "6f7acdbc58a941026baad7b50e1b36b6",
     "semantic_hash": ""
@@ -6134,12 +6134,12 @@
     "ast_hash": "0ff902149e02405faf81731a7df4c526",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\assetallocations.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\assets_allocations.js": {
     "mtime": 1784088402.300849,
     "ast_hash": "d66d5df6d29243e561fd4355c6dd24c1",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\assetcategories.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\assets_categories.js": {
     "mtime": 1783965699.3892179,
     "ast_hash": "ce0d36c11e3ce1b3eae53cb7481c2be8",
     "semantic_hash": ""
@@ -6149,27 +6149,27 @@
     "ast_hash": "714241c6ff38351ad2988ea15767b7ab",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\assetincidents.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\assets_incidents.js": {
     "mtime": 1783965699.3892179,
     "ast_hash": "b9677f5231f740d94de98f406080b12b",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\assetinvoices.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\assets_invoices.js": {
     "mtime": 1783965699.3892179,
     "ast_hash": "27c314aa542c9da4dea70c61b0306327",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\assetpayments.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\assets_payments.js": {
     "mtime": 1783965699.3892179,
     "ast_hash": "30d68e9e8e1f7e95870699cea6ed086f",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\assetpurchases.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\assets_purchases.js": {
     "mtime": 1783965699.3939705,
     "ast_hash": "700015282fdc01724075df18de3071ec",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\assetrepairs.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\assets_repairs.js": {
     "mtime": 1783965699.3939705,
     "ast_hash": "95029972798a9533c9439414a66ec12d",
     "semantic_hash": ""
@@ -6184,7 +6184,7 @@
     "ast_hash": "c265b15e802ac6e2f811fc0a39960433",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\attendancepolicies.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\attendance_policies.js": {
     "mtime": 1783965699.397724,
     "ast_hash": "1c4e5d02fc66144a0f41c50000506ad9",
     "semantic_hash": ""
@@ -6219,7 +6219,7 @@
     "ast_hash": "2691aba2a28125dcaad6160e95689846",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\clientledgers.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\clients_ledgers.js": {
     "mtime": 1783448571.7185938,
     "ast_hash": "06023033dd0bd07d7f1fadc6a3e85978",
     "semantic_hash": ""
@@ -6229,12 +6229,12 @@
     "ast_hash": "24667025a7b928eed4dadf964986a355",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\commentsthreads.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\comments_threads.js": {
     "mtime": 1783836595.776796,
     "ast_hash": "18fc1aad2ae7513291d8e01a4c8176f3",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\compoffrequests.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\comp_off_requests.js": {
     "mtime": 1783965699.397724,
     "ast_hash": "29086218c35845718a7efec6a25b4f8d",
     "semantic_hash": ""
@@ -6249,17 +6249,17 @@
     "ast_hash": "12deeb618413fd8c0d34f9806eb41a69",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\crmactivities.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\crm_activities.js": {
     "mtime": 1783448571.7243514,
     "ast_hash": "90b933dd8f5a8f683689d611a765ea1f",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\crmmeetings.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\crm_meetings.js": {
     "mtime": 1783448571.7272494,
     "ast_hash": "b43bf9a668dc7a9e52b88130ddf5b228",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\dailyactivities.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\daily_activities.js": {
     "mtime": 1783448571.7289236,
     "ast_hash": "dd3f8d161daf543a23905066ddaf4982",
     "semantic_hash": ""
@@ -6289,12 +6289,12 @@
     "ast_hash": "542e0431deebcd2d89a1af9951084d67",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\employeetaskqueuerequests.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\employee_task_queue_requests.js": {
     "mtime": 1783595938.4394245,
     "ast_hash": "2d0a166b0da29e19b3988a9e47e77f73",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\employeetaskqueues.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\employee_task_queues.js": {
     "mtime": 1783959992.8742912,
     "ast_hash": "3b5ea9de3f7fd228c1ab2b2d1555ef56",
     "semantic_hash": ""
@@ -6314,27 +6314,27 @@
     "ast_hash": "b8d3f11cad9cbb6f4a71f88a885febda",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\feedchannels.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\feed_channels.js": {
     "mtime": 1783884048.6266477,
     "ast_hash": "dda05e86ef1a79e30a0b0b02fa3c4b83",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\feedcomments.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\feed_comments.js": {
     "mtime": 1783884048.6279914,
     "ast_hash": "45f52d9cabfcd7b902d2b23d682bf06b",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\feedgroups.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\feed_groups.js": {
     "mtime": 1783448571.732724,
     "ast_hash": "ece474c655ed726a39540f85b7b62be1",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\feedposts.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\feed_posts.js": {
     "mtime": 1783959842.637407,
     "ast_hash": "e0406eddc334bda00f30aa1c9da9c066",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\generalsettings.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\general_settings.js": {
     "mtime": 1783837201.4997263,
     "ast_hash": "cb6cc3a5a91399705c1cd6266edb9b6a",
     "semantic_hash": ""
@@ -6349,12 +6349,12 @@
     "ast_hash": "03b0e446a12d138d23511671c1401581",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\jobcategories.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\job_categories.js": {
     "mtime": 1783612323.3971972,
     "ast_hash": "2ed8718c46391af510ad00516965dc09",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\jobopenings.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\job_openings.js": {
     "mtime": 1783448571.740355,
     "ast_hash": "f734a73b43e0350b0dbfcf75c289185d",
     "semantic_hash": ""
@@ -6364,7 +6364,7 @@
     "ast_hash": "367cabef53ed31f5263da36184ef2e9b",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\jobtypes.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\job_types.js": {
     "mtime": 1783612352.739393,
     "ast_hash": "32509812a15fc73f0fd8a57031b26fa7",
     "semantic_hash": ""
@@ -6389,7 +6389,7 @@
     "ast_hash": "cac4bff6efdee4387d23f9955e893186",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\notificationpreferences.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\notification_preferences.js": {
     "mtime": 1783965699.405389,
     "ast_hash": "d86f49045923e101ce7096160d938bd7",
     "semantic_hash": ""
@@ -6409,7 +6409,7 @@
     "ast_hash": "f544c753945465b635eba34b99ced493",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\orderacknowledgements.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\order_acknowledgements.js": {
     "mtime": 1783448571.750126,
     "ast_hash": "3789a8098bed88b31a7ff025a8933a57",
     "semantic_hash": ""
@@ -6419,7 +6419,7 @@
     "ast_hash": "2338ab4ffc1682c1d85c9fed44e4be10",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\paymentjournals.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\payment_journals.js": {
     "mtime": 1783448571.752136,
     "ast_hash": "f15a51cb0fc938702ec1a4335c83b38f",
     "semantic_hash": ""
@@ -6434,7 +6434,7 @@
     "ast_hash": "5f4b1870c51c3e6112d7308bef60e621",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\payrollruns.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\payroll_runs.js": {
     "mtime": 1783965699.4098947,
     "ast_hash": "a58cf25f27545b2fa97188c5415e05c0",
     "semantic_hash": ""
@@ -6449,7 +6449,7 @@
     "ast_hash": "01b44c60df966cc9c5514cd1e7066a99",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\periodclosures.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\period_closures.js": {
     "mtime": 1783676742.34005,
     "ast_hash": "9ddb44cbfcc2c7f0af637e11d71be7dd",
     "semantic_hash": ""
@@ -6484,7 +6484,7 @@
     "ast_hash": "780d0b980cb702ca4fd8e6dbc1fd312f",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\salarystructures.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\salary_structures.js": {
     "mtime": 1783448571.761936,
     "ast_hash": "87847a8ecafdeec9f15888affae2b450",
     "semantic_hash": ""
@@ -6534,12 +6534,12 @@
     "ast_hash": "aca1d5b160ebd3e6cb79edda5b191c5c",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\timetrackersessions.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\time_tracker_sessions.js": {
     "mtime": 1783677420.605201,
     "ast_hash": "5490320c2c42f73bba45eed004883d7e",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\wfhrequests.js": {
+  "E:\\Loigmax\\trackerV1\\Backend\\src\\services\\wfh_requests.js": {
     "mtime": 1783965699.413659,
     "ast_hash": "89c4f4c5704b4abe666a72f54895d100",
     "semantic_hash": ""
@@ -6919,7 +6919,7 @@
     "ast_hash": "c038795d7662fe3f2ae35afe2fef162c",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\External\\app\\api\\statusconfigs\\route.ts": {
+  "E:\\Loigmax\\trackerV1\\External\\app\\api\\status_configss\\route.ts": {
     "mtime": 1783959842.8375735,
     "ast_hash": "3758a2db8fef7f993d9abd408f706a4a",
     "semantic_hash": ""
@@ -8184,17 +8184,17 @@
     "ast_hash": "3dadaa895d6266be779c254582eec474",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Frontend\\src\\pages\\Payroll\\PayrollRunsTab.jsx": {
+  "E:\\Loigmax\\trackerV1\\Frontend\\src\\pages\\Payroll\\payroll_runsTab.jsx": {
     "mtime": 1780676648.4984863,
     "ast_hash": "1e35c1d8a44ca75502993c1dffbd3482",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Frontend\\src\\pages\\Payroll\\PeriodClosuresTab.jsx": {
+  "E:\\Loigmax\\trackerV1\\Frontend\\src\\pages\\Payroll\\period_closuresTab.jsx": {
     "mtime": 1783681002.054598,
     "ast_hash": "4b9f7740a546dee3e768efff536f6628",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Frontend\\src\\pages\\Payroll\\SalaryStructuresTab.jsx": {
+  "E:\\Loigmax\\trackerV1\\Frontend\\src\\pages\\Payroll\\salary_structuresTab.jsx": {
     "mtime": 1780676723.8617902,
     "ast_hash": "6828523f69aa28f5db16978aa172df6e",
     "semantic_hash": ""
@@ -8399,7 +8399,7 @@
     "ast_hash": "1880bf219dcaefb99d38a2eb26bc0f7b",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Ref Docs\\DB Ref\\AccessPolicies.json": {
+  "E:\\Loigmax\\trackerV1\\Ref Docs\\DB Ref\\access_policies.json": {
     "mtime": 1780419979.7677126,
     "ast_hash": "e5ae4a90627d23660075ffb07fc63eaf",
     "semantic_hash": ""
@@ -8439,12 +8439,12 @@
     "ast_hash": "839825f400f0742880f6b6b41000c0da",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Ref Docs\\DB Ref\\LeaveTypes.json": {
+  "E:\\Loigmax\\trackerV1\\Ref Docs\\DB Ref\\leave_types.json": {
     "mtime": 1779815716.5680964,
     "ast_hash": "c811ad60078e401a9bef5044f96447a0",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Ref Docs\\DB Ref\\projectTypes.json": {
+  "E:\\Loigmax\\trackerV1\\Ref Docs\\DB Ref\\project_types.json": {
     "mtime": 1779815716.5680964,
     "ast_hash": "b4248f99668d7f6d9ee00a63e7ba32a5",
     "semantic_hash": ""
@@ -8484,7 +8484,7 @@
     "ast_hash": "4c9e1ff0e80009651f5f6ade60fccbec",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Ref Docs\\DB Ref\\tracker.leavepolicies.json": {
+  "E:\\Loigmax\\trackerV1\\Ref Docs\\DB Ref\\tracker.leave_policies.json": {
     "mtime": 1779815716.574351,
     "ast_hash": "bfa0d9071258aa207717cdf8f3e2bfd5",
     "semantic_hash": ""
@@ -10949,17 +10949,17 @@
     "ast_hash": "3dadaa895d6266be779c254582eec474",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Frontend\\src\\pages\\payroll\\PayrollRunsTab.jsx": {
+  "E:\\Loigmax\\trackerV1\\Frontend\\src\\pages\\payroll\\payroll_runsTab.jsx": {
     "mtime": 1780676648.4984863,
     "ast_hash": "1e35c1d8a44ca75502993c1dffbd3482",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Frontend\\src\\pages\\payroll\\PeriodClosuresTab.jsx": {
+  "E:\\Loigmax\\trackerV1\\Frontend\\src\\pages\\payroll\\period_closuresTab.jsx": {
     "mtime": 1783681002.054598,
     "ast_hash": "4b9f7740a546dee3e768efff536f6628",
     "semantic_hash": ""
   },
-  "E:\\Loigmax\\trackerV1\\Frontend\\src\\pages\\payroll\\SalaryStructuresTab.jsx": {
+  "E:\\Loigmax\\trackerV1\\Frontend\\src\\pages\\payroll\\salary_structuresTab.jsx": {
     "mtime": 1780676723.8617902,
     "ast_hash": "6828523f69aa28f5db16978aa172df6e",
     "semantic_hash": ""

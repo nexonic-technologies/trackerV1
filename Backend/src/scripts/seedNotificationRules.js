@@ -21,7 +21,7 @@ async function seed() {
   try {
     const { default: models } = await import('../models/Collection.js');
     const NotificationRule = models.notificationrules;
-    const GeneralSettings = models.generalsettings;
+    const general_settings = models.general_settings;
 
     if (!NotificationRule) {
       throw new Error('NotificationRule model not registered in Collection.js');
@@ -53,7 +53,7 @@ async function seed() {
       },
       {
         name: "Task Comment Updates",
-        modelName: "commentsthreads",
+        modelName: "comments_threads",
         trigger: "create",
         enabled: true,
         priority: 10,
@@ -75,7 +75,7 @@ async function seed() {
       },
       {
         name: "Task Comment Mentions",
-        modelName: "commentsthreads",
+        modelName: "comments_threads",
         trigger: "create",
         enabled: true,
         priority: 20, // Run mentions before comments to avoid notification collisions if needed
@@ -121,7 +121,7 @@ async function seed() {
       },
       {
         name: "Feed Group Post Alerts",
-        modelName: "feedposts",
+        modelName: "feed_posts",
         trigger: "create",
         enabled: true,
         priority: 10,
@@ -132,7 +132,7 @@ async function seed() {
           ]
         },
         recipients: {
-          customResolvers: ["feedposts.groupMembers"]
+          customResolvers: ["feed_posts.groupMembers"]
         },
         template: {
           title: "New Post in Group",
@@ -143,7 +143,7 @@ async function seed() {
       },
       {
         name: "Feed Channel Post Alerts",
-        modelName: "feedposts",
+        modelName: "feed_posts",
         trigger: "create",
         enabled: true,
         priority: 10,
@@ -154,7 +154,7 @@ async function seed() {
           ]
         },
         recipients: {
-          customResolvers: ["feedposts.channelMembers"]
+          customResolvers: ["feed_posts.channelMembers"]
         },
         template: {
           title: "New Post in Channel",
@@ -168,17 +168,17 @@ async function seed() {
     console.log('Inserting seed notification rules...');
     await NotificationRule.insertMany(rules);
 
-    console.log('Enabling dynamic notifications flag in GeneralSettings...');
-    const settingsCount = await GeneralSettings.countDocuments();
+    console.log('Enabling dynamic notifications flag in general_settings...');
+    const settingsCount = await general_settings.countDocuments();
     if (settingsCount > 0) {
-      await GeneralSettings.updateOne({}, {
+      await general_settings.updateOne({}, {
         $set: {
           'notification.useDynamicNotifications': true,
           'notification.enabled': true
         }
       });
     } else {
-      await GeneralSettings.create({
+      await general_settings.create({
         version: 1,
         notification: {
           enabled: true,

@@ -1,4 +1,4 @@
-export default function clientledgers() {
+export default function clients_ledgers() {
   return {
     async beforeCreate(ctx) {
       const { body, user } = ctx;
@@ -9,7 +9,7 @@ export default function clientledgers() {
       if (!body.entryBy && userId) body.entryBy = userId;
 
       // Find the last ledger entry for this client to compute running balance
-      const lastEntry = await models.clientledgers.findOne({ clientId: body.clientId })
+      const lastEntry = await models.clients_ledgers.findOne({ clientId: body.clientId })
         .sort({ date: -1, createdAt: -1 });
 
       const lastBalance = lastEntry ? lastEntry.runningBalance : 0;

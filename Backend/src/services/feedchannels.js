@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-export default function feedchannelsService() {
+export default function feed_channelsService() {
   /**
    * Normalize the members array from plain IDs to { employee: ObjectId } subdocuments.
    */
@@ -50,7 +50,7 @@ export default function feedchannelsService() {
       }
 
       const userObjectId = new mongoose.Types.ObjectId(userId.toString());
-      
+
       const visibilityFilter = {
         $or: [
           { 'members.employee': userObjectId },

@@ -15,15 +15,15 @@ const COLOR_PALETTE = [
 
 const KNOWN_MODELS = [
   "tasks", "tickets", "leaves", "expenses", "regularizations",
-  "payrolls", "payrollruns", "attendances", "dailyactivities",
+  "payrolls", "payroll_runs", "attendances", "daily_activities",
 ];
 
 // meta-status options with color + description
 const META_STATUS_OPTIONS = [
-  { value: "active",   label: "Active",   color: "#10B981", desc: "Currently being worked on" },
-  { value: "draft",    label: "Draft",    color: "#6B7280", desc: "Not started / awaiting action" },
-  { value: "archive",  label: "Archive",  color: "#8B5CF6", desc: "Done, kept for reference" },
-  { value: "deleted",  label: "Deleted",  color: "#EF4444", desc: "Soft-deleted / removed" },
+  { value: "active", label: "Active", color: "#10B981", desc: "Currently being worked on" },
+  { value: "draft", label: "Draft", color: "#6B7280", desc: "Not started / awaiting action" },
+  { value: "archive", label: "Archive", color: "#8B5CF6", desc: "Done, kept for reference" },
+  { value: "deleted", label: "Deleted", color: "#EF4444", desc: "Soft-deleted / removed" },
 ];
 
 const capitalize = (s) => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
@@ -62,28 +62,28 @@ const TerminalBadge = () => (
 
 // ─── Default Meta Statuses ───────────────────────────────────────────────────
 const DEFAULT_META_STATUSES = [
-  { key: "active",   label: "Active",   color: "#10B981", order: 0, isDefault: true },
+  { key: "active", label: "Active", color: "#10B981", order: 0, isDefault: true },
   { key: "inactive", label: "Inactive", color: "#6B7280", order: 1 },
-  { key: "draft",    label: "Draft",    color: "#3B82F6", order: 2 },
-  { key: "archive",  label: "Archive",  color: "#8B5CF6", order: 3 },
-  { key: "deleted",  label: "Deleted",  color: "#EF4444", order: 4 },
+  { key: "draft", label: "Draft", color: "#3B82F6", order: 2 },
+  { key: "archive", label: "Archive", color: "#8B5CF6", order: 3 },
+  { key: "deleted", label: "Deleted", color: "#EF4444", order: 4 },
 ];
 
 // ─── Status Config Panel ──────────────────────────────────────────────────────
-const StatusConfigPanel = () => {
+const status_configsPanel = () => {
   const [configs, setConfigs] = useState([]);
   const [selectedModel, setSelectedModel] = useState(null);
   const [editConfig, setEditConfig] = useState(null);
   const [subTab, setSubTab] = useState("workflow"); // "workflow" | "meta"
   const [loading, setLoading] = useState(false);
-  
+
   const BLANK_STATUS = { key: "", label: "", color: COLOR_PALETTE[0], isTerminal: false, isDefault: false };
   const [newStatus, setNewStatus] = useState(BLANK_STATUS);
 
   const fetchConfigs = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await axiosInstance.post("/populate/read/statusconfigs", {});
+      const res = await axiosInstance.post("/populate/read/status_configss", {});
       setConfigs(res.data.data || []);
     } catch { toast.error("Failed to load status configs"); }
     finally { setLoading(false); }
@@ -161,9 +161,9 @@ const StatusConfigPanel = () => {
       delete payload.updatedAt;
       delete payload.__v;
       if (editConfig._id) {
-        await axiosInstance.put(`/populate/update/statusconfigs/${editConfig._id}`, payload);
+        await axiosInstance.put(`/populate/update/status_configss/${editConfig._id}`, payload);
       } else {
-        await axiosInstance.post("/populate/create/statusconfigs", payload);
+        await axiosInstance.post("/populate/create/status_configss", payload);
       }
       toast.success("Saved successfully!");
       fetchConfigs();
@@ -407,7 +407,7 @@ const StatusConfigPanel = () => {
 };
 
 // ─── Status Mapping Panel ─────────────────────────────────────────────────────
-const StatusMappingPanel = () => {
+const status_mappingPanel = () => {
   const [mappings, setMappings] = useState([]);
   const [configs, setConfigs] = useState([]);
   const [selected, setSelected] = useState(null);
@@ -418,8 +418,8 @@ const StatusMappingPanel = () => {
     setLoading(true);
     try {
       const [mRes, cRes] = await Promise.all([
-        axiosInstance.post("/populate/read/statusmappings", {}),
-        axiosInstance.post("/populate/read/statusconfigs", {}),
+        axiosInstance.post("/populate/read/status_mappings", {}),
+        axiosInstance.post("/populate/read/status_configss", {}),
       ]);
       setMappings(mRes.data.data || []);
       setConfigs(cRes.data.data || []);
@@ -460,9 +460,9 @@ const StatusMappingPanel = () => {
       delete payload.updatedAt;
       delete payload.__v;
       if (selected === "__new__") {
-        await axiosInstance.post("/populate/create/statusmappings", payload);
+        await axiosInstance.post("/populate/create/status_mappings", payload);
       } else {
-        await axiosInstance.put(`/populate/update/statusmappings/${selected}`, payload);
+        await axiosInstance.put(`/populate/update/status_mappings/${selected}`, payload);
       }
       toast.success("Mapping saved!"); fetchAll();
     } catch { toast.error("Save failed"); }
@@ -470,7 +470,7 @@ const StatusMappingPanel = () => {
 
   const toggleActive = async (m) => {
     try {
-      await axiosInstance.put(`/populate/update/statusmappings/${m._id}`, { isActive: !m.isActive });
+      await axiosInstance.put(`/populate/update/status_mappings/${m._id}`, { isActive: !m.isActive });
       toast.success(m.isActive ? "Deactivated" : "Activated"); fetchAll();
     } catch { toast.error("Failed"); }
   };
@@ -478,7 +478,7 @@ const StatusMappingPanel = () => {
   const deleteMapping = async (id) => {
     if (!window.confirm("Delete this mapping?")) return;
     try {
-      await axiosInstance.delete(`/populate/delete/statusmappings/${id}`);
+      await axiosInstance.delete(`/populate/delete/status_mappings/${id}`);
       toast.success("Deleted");
       if (selected === id) { setSelected(null); setEditMapping(null); }
       fetchAll();
@@ -632,16 +632,16 @@ const StatusMasterPage = () => {
 
   useEffect(() => {
     axiosInstance.post("/config/seed-model-policies", {
-      models: ["statusconfigs", "statusmappings"],
+      models: ["status_configss", "status_mappings"],
       permissions: { read: true, create: true, update: true, delete: true },
-    }).catch(() => {});
+    }).catch(() => { });
   }, []);
 
   const handleManualSeed = async () => {
     setSeeding(true);
     try {
       const res = await axiosInstance.post("/config/seed-model-policies", {
-        models: ["statusconfigs", "statusmappings"],
+        models: ["status_configss", "status_mappings"],
         permissions: { read: true, create: true, update: true, delete: true },
       });
       toast.success(res.data.message || "Permissions set up!");
@@ -679,8 +679,8 @@ const StatusMasterPage = () => {
         ))}
       </div>
 
-      {tab === "config"  && <StatusConfigPanel />}
-      {tab === "mapping" && <StatusMappingPanel />}
+      {tab === "config" && <status_configsPanel />}
+      {tab === "mapping" && <status_mappingPanel />}
     </div>
   );
 };

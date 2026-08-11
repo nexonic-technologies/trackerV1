@@ -150,7 +150,7 @@ Every designation gets **AT MOST** 3 vertical sections above the fold (≤900px 
 1. **Alert Banner (32px, conditional):** Only appears when critical items exist. Collapses to 0px when clean.
 2. **Workforce Pulse (36px):** **Team-scoped.** Shows "8/10 present" with a segmented bar. Not org-level — only direct reports. Single line. No card border.
 3. **Stat Row (88px, 3 cards):** Pending Approvals | Overdue Tasks | Open Tickets. Each card is 88px tall. Value + trend text only. Clickable to module.
-4. **Action Center (left, 60%):** Urgency-ranked. Max 5 items visible. Inline approve/deny/view buttons. Items sourced from `leaves`, `regularizations`, `wfhrequests`, `compoffrequests`, `tasks` (overdue, team), `Ticket` (critical, team).
+4. **Action Center (left, 60%):** Urgency-ranked. Max 5 items visible. Inline approve/deny/view buttons. Items sourced from `leaves`, `regularizations`, `wfh_requests`, `comp_off_requests`, `tasks` (overdue, team), `Ticket` (critical, team).
 5. **Team Today (right, 40%):** Compact list of direct reports with status icon + check-in time. Sorted: unchecked first → late → leave → present. Max 10 visible.
 
 **What's killed for Manager:**
@@ -360,7 +360,7 @@ Attendance status is inline in the header row. Leave balance is a sidebar panel.
 |------|-------|-------|-------------|---------------|
 | ALL Pending Approvals | `COUNT(all pending across org)` | "+N today" | Action Center | **HR sees ALL departments' queues.** |
 | Attendance Issues | `COUNT(Late Entry) + COUNT(LOP) + COUNT(Unchecked)` with breakdown "Late:3 LOP:2" | vs yesterday | Attendance module | **Compliance flag. LOP affects payroll.** |
-| Payroll Status | Current month `payrollruns.status` | "closes in X days" | Payroll module | **Monthly critical path. Missed payroll = crisis.** |
+| Payroll Status | Current month `payroll_runs.status` | "closes in X days" | Payroll module | **Monthly critical path. Missed payroll = crisis.** |
 
 ### Executive: 3 stat cards
 

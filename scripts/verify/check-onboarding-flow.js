@@ -19,7 +19,7 @@ async function runOnboardingSanityCheck() {
   try {
     // 1. Verify Models Registration
     const Onboarding = models.onboardings;
-    const OnboardingTemplate = models.onboardingtemplates;
+    const OnboardingTemplate = models.onboarding_templates;
     const Employee = models.employees;
     const Company = models.company;
 

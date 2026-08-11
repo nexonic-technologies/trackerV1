@@ -33,13 +33,25 @@ export function getComponent(type, name) {
   return component;
 }
 
+import { getTenantModel } from '../tenant/tenantContext.js';
+import { getCanonicalModelName } from '../models/canonicalModelMap.js';
+
 /**
- * Helper to retrieve a model synchronously.
+ * Helper to retrieve a model synchronously (consults active tenant context store first).
  * @param {string} name
  * @returns {any}
  */
 export function getModel(name) {
-  return getComponent('models', name);
+  const canonicalName = getCanonicalModelName(name) || name;
+  const tenantModel = getTenantModel(canonicalName) || getTenantModel(name);
+  if (tenantModel) {
+    return tenantModel;
+  }
+  try {
+    return getComponent('models', canonicalName) || getComponent('models', name);
+  } catch (_) {
+    throw new Error(`[appRegistry] Model "${name}" (canonical: "${canonicalName}") is not registered on active tenant context`);
+  }
 }
 
 /**
@@ -48,7 +60,12 @@ export function getModel(name) {
  * @returns {any}
  */
 export function getService(name) {
-  return getComponent('services', name);
+  const canonicalName = getCanonicalModelName(name) || name;
+  try {
+    return getComponent('services', canonicalName);
+  } catch (_) {
+    return getComponent('services', name);
+  }
 }
 
 /**
@@ -59,3 +76,4 @@ export function getService(name) {
 export function getProvider(name) {
   return getComponent('providers', name);
 }
+

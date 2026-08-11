@@ -24,11 +24,11 @@ const Reports = () => {
   const fetchReportData = async () => {
     try {
       setLoading(true);
-      
+
       // 1. Fetch assets to aggregate statistics client-side
       const assetsRes = await axiosInstance.post("/populate/read/assets", { limit: 5000 });
       const assets = assetsRes.data?.data || [];
-      
+
       let avail = 0;
       let alloc = 0;
       let rep = 0;
@@ -53,7 +53,7 @@ const Reports = () => {
       });
 
       // 2. Fetch stock ledger entries
-      const ledgerRes = await axiosInstance.post("/populate/read/assetstockledgers", {
+      const ledgerRes = await axiosInstance.post("/populate/read/assets_stock_ledgers", {
         limit: 2000,
         populateFields: {
           assetId: "name,assetId",
@@ -79,7 +79,7 @@ const Reports = () => {
     const asset = item.assetId || {};
     const actor = item.performedBy || {};
     const actorName = actor.basicInfo ? `${actor.basicInfo.firstName} ${actor.basicInfo.lastName}` : "System";
-    
+
     return {
       _id: item._id,
       transactionDate: item.transactionDate,
@@ -117,7 +117,7 @@ const Reports = () => {
         <div className="space-y-6">
           {/* KPI Dashboard Cards */}
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-            
+
             {/* Stat: Total Inventory Value */}
             <div className="tracker-card p-4 flex flex-col justify-between" style={{ borderLeftColor: "var(--module-hr)" }}>
               <div>
@@ -184,11 +184,10 @@ const Reports = () => {
               customColumns={["transactionDate", "assetName", "assetIdCode", "type", "triggerType", "previousState", "newState", "performedBy"]}
               customRender={{
                 type: (row) => (
-                  <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold ${
-                    row.type === "IN" 
-                      ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" 
+                  <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold ${row.type === "IN"
+                      ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                       : "bg-rose-500/10 text-rose-600 dark:text-rose-400"
-                  }`}>
+                    }`}>
                     {row.type}
                   </span>
                 ),

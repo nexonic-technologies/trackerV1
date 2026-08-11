@@ -37,7 +37,7 @@ class StorageProviderFacade {
   }
 
   getProvider() {
-    // In V1, default is local. In future, fetch from GeneralSettings config
+    // In V1, default is local. In future, fetch from general_settings config
     return this.providers.local;
   }
 

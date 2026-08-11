@@ -20,11 +20,11 @@ const fmtCurrency = (n) => {
 };
 
 const STATUS_COLORS = {
-  Draft:      { bg: "bg-slate-100 dark:bg-slate-800", text: "text-slate-600 dark:text-slate-300" },
+  Draft: { bg: "bg-slate-100 dark:bg-slate-800", text: "text-slate-600 dark:text-slate-300" },
   Processing: { bg: "bg-sky-100 dark:bg-sky-900/20", text: "text-sky-700 dark:text-sky-300" },
-  Processed:  { bg: "bg-amber-100 dark:bg-amber-900/20", text: "text-amber-700 dark:text-amber-300" },
-  Approved:   { bg: "bg-emerald-100 dark:bg-emerald-900/20", text: "text-emerald-700 dark:text-emerald-300" },
-  Paid:       { bg: "bg-blue-100 dark:bg-blue-900/20", text: "text-blue-700 dark:text-blue-300" },
+  Processed: { bg: "bg-amber-100 dark:bg-amber-900/20", text: "text-amber-700 dark:text-amber-300" },
+  Approved: { bg: "bg-emerald-100 dark:bg-emerald-900/20", text: "text-emerald-700 dark:text-emerald-300" },
+  Paid: { bg: "bg-blue-100 dark:bg-blue-900/20", text: "text-blue-700 dark:text-blue-300" },
 };
 
 const PayrollDashboard = () => {
@@ -46,7 +46,7 @@ const PayrollDashboard = () => {
             populateFields: { employeeId: "basicInfo.firstName,basicInfo.lastName,professionalInfo.department" },
             limit: 5000
           }),
-          read("payrollruns", { filter: { month, year }, limit: 1, sort: { createdAt: -1 } })
+          read("payroll_runs", { filter: { month, year }, limit: 1, sort: { createdAt: -1 } })
         ]);
         setPayrolls(payrollRes?.data || []);
         setPayrollRun(runRes?.data?.[0] || null);
@@ -92,11 +92,11 @@ const PayrollDashboard = () => {
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        <StatCard title="Employees"       value={analytics.count}                          icon={Users}         color="blue" />
-        <StatCard title="Total Gross"      value={fmtCurrency(analytics.totalGross)}       icon={DollarSign}    color="green" />
-        <StatCard title="Total Net"        value={fmtCurrency(analytics.totalNet)}         icon={TrendingUp}    color="purple" />
-        <StatCard title="Deductions"       value={fmtCurrency(analytics.totalDeductions)}  icon={AlertTriangle} color="red" />
-        <StatCard title="Overtime Pay"     value={fmtCurrency(analytics.totalOvertime)}    icon={Clock}         color="yellow" />
+        <StatCard title="Employees" value={analytics.count} icon={Users} color="blue" />
+        <StatCard title="Total Gross" value={fmtCurrency(analytics.totalGross)} icon={DollarSign} color="green" />
+        <StatCard title="Total Net" value={fmtCurrency(analytics.totalNet)} icon={TrendingUp} color="purple" />
+        <StatCard title="Deductions" value={fmtCurrency(analytics.totalDeductions)} icon={AlertTriangle} color="red" />
+        <StatCard title="Overtime Pay" value={fmtCurrency(analytics.totalOvertime)} icon={Clock} color="yellow" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

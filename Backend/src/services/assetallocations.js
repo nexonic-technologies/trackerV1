@@ -1,8 +1,9 @@
-// services/assetallocations.js
-// Service hooks for the assetallocations collection.
+// services/assets_allocations.js
+// Service hooks for the assets_allocations collection.
 // Loaded automatically by servicesCache.js — filename must match collection key in Collection.js.
 
 import models from '../models/Collection.js';
+
 import approvalEngine from '../utils/approval/approvalEngine.js';
 import { writeLedgerEntry } from './assetHooksService.js';
 
@@ -63,7 +64,7 @@ export default function () {
       data.metaStatus = 'active';
 
       // 6. Duplicate request guard
-      const activeOrPending = await models.assetallocations.findOne({
+      const activeOrPending = await models.assets_allocations.findOne({
         assetId: data.assetId,
         status: { $in: ['Active', 'Pending Approval'] },
         metaStatus: 'active'
@@ -122,11 +123,11 @@ export default function () {
      */
     afterCreate: async (ctx) => {
       const { docId } = ctx;
-      const doc = await models.assetallocations.findById(docId);
+      const doc = await models.assets_allocations.findById(docId);
       if (!doc) return;
 
       // 1. Initialize approval workflow
-      await approvalEngine.initializeWorkflow('assetallocations', doc);
+      await approvalEngine.initializeWorkflow('assets_allocations', doc);
 
       // 2. Reserve the asset
       await models.assets.findByIdAndUpdate(doc.assetId, { status: 'Reserved' });
@@ -143,7 +144,7 @@ export default function () {
       const data = body;
 
       if (data.status !== undefined) {
-        const current = await models.assetallocations.findById(docId)
+        const current = await models.assets_allocations.findById(docId)
           .select('status')
           .lean();
 
@@ -201,14 +202,14 @@ export default function () {
       const statusChanged = data.status && data.status !== beforeDoc.status;
       if (!statusChanged) return;
 
-      const allocation = await models.assetallocations.findById(docId).lean();
+      const allocation = await models.assets_allocations.findById(docId).lean();
       if (!allocation) return;
 
       // ── 1. Approved (Pending Approval -> Active) ──────────────────────────────────
       if (allocation.status === 'Active') {
         // If it is a transfer, close the previous allocation
         if (allocation.allocationType === 'Transfer') {
-          const prevAllocation = await models.assetallocations.findOne({
+          const prevAllocation = await models.assets_allocations.findOne({
             assetId: allocation.assetId,
             employeeId: allocation.transferFromEmployee,
             status: 'Active',
@@ -231,7 +232,7 @@ export default function () {
             newState: 'Available',
             quantity: 1,
             performedBy: userId || allocation.createdBy,
-            referenceModel: 'assetallocations',
+            referenceModel: 'assets_allocations',
             referenceId: prevAllocation ? prevAllocation._id : docId
           });
         }
@@ -252,7 +253,7 @@ export default function () {
           newState: 'Allocated',
           quantity: 1,
           performedBy: userId || allocation.createdBy,
-          referenceModel: 'assetallocations',
+          referenceModel: 'assets_allocations',
           referenceId: docId
         });
       }
@@ -305,7 +306,7 @@ export default function () {
           newState: nextAssetStatus === 'Lost' ? 'Disposed' : nextAssetStatus,
           quantity: 1,
           performedBy: userId,
-          referenceModel: 'assetallocations',
+          referenceModel: 'assets_allocations',
           referenceId: docId
         });
       }

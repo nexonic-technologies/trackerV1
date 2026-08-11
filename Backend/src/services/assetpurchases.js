@@ -1,17 +1,18 @@
-// services/assetpurchases.js
+// services/assets_purchases.js
 import models from '../models/Collection.js';
+
 import { handleGRNReceipt } from './assetHooksService.js';
 
 const ALLOWED_TRANSITIONS = {
-  'Draft':            ['Pending Approval', 'Cancelled'],
+  'Draft': ['Pending Approval', 'Cancelled'],
   'Pending Approval': ['Approved', 'Cancelled'],
-  'Approved':         ['Received', 'Cancelled'],
-  'Received':         [], // Terminal state
-  'Cancelled':        [], // Terminal state
+  'Approved': ['Received', 'Cancelled'],
+  'Received': [], // Terminal state
+  'Cancelled': [], // Terminal state
 };
 
 async function generatePoNumber() {
-  const count = await models.assetpurchases.countDocuments();
+  const count = await models.assets_purchases.countDocuments();
   return `PO-${new Date().getFullYear()}-${String(count + 1).padStart(4, '0')}`;
 }
 
@@ -28,7 +29,7 @@ export default function () {
         data.poNumber = await generatePoNumber();
       } else {
         data.poNumber = data.poNumber.trim();
-        const duplicate = await models.assetpurchases.findOne({ poNumber: data.poNumber }).lean();
+        const duplicate = await models.assets_purchases.findOne({ poNumber: data.poNumber }).lean();
         if (duplicate) {
           throw new Error(`PO Number "${data.poNumber}" is already registered.`);
         }
@@ -56,13 +57,13 @@ export default function () {
       const { role, userId, docId } = ctx;
       if (Array.isArray(docId)) {
         for (const id of docId) {
-          const doc = await models.assetpurchases.findById(id);
+          const doc = await models.assets_purchases.findById(id);
           if (doc && doc.status === 'Received') {
             await handleGRNReceipt(doc, userId);
           }
         }
       } else {
-        const doc = await models.assetpurchases.findById(docId);
+        const doc = await models.assets_purchases.findById(docId);
         if (doc && doc.status === 'Received') {
           await handleGRNReceipt(doc, userId);
         }
@@ -78,7 +79,7 @@ export default function () {
       if (!docId) return data;
 
       if (data.status !== undefined) {
-        const current = await models.assetpurchases.findById(docId).select('status').lean();
+        const current = await models.assets_purchases.findById(docId).select('status').lean();
         if (!current) {
           throw new Error('Asset purchase record not found.');
         }
@@ -102,7 +103,7 @@ export default function () {
       const statusChanged = data.status && data.status !== beforeDoc.status;
       if (!statusChanged) return;
 
-      const purchase = await models.assetpurchases.findById(docId).lean();
+      const purchase = await models.assets_purchases.findById(docId).lean();
       if (!purchase) return;
 
       if (purchase.status === 'Received') {

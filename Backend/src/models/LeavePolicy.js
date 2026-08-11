@@ -4,7 +4,7 @@ import { Schema, model } from 'mongoose';
 const LeavePolicySchema = new Schema({
   name: { type: String, trim: true, required: true, index: true },
   leaves: [{
-    leaveType: { type: Schema.Types.ObjectId, ref: 'leavetypes', required: true },
+    leaveType: { type: Schema.Types.ObjectId, ref: 'leave_types', required: true },
     maxDaysPerMonth: { type: Number, default: 0, min: 0 },
     maxDaysPerYear: { type: Number, default: 0, min: 0 },
     carryForward: { type: Boolean, default: false }
@@ -25,4 +25,4 @@ const LeavePolicySchema = new Schema({
 LeavePolicySchema.index({ isActive: 1, name: 1 });
 LeavePolicySchema.index({ applicableRoles: 1, isActive: 1 });
 
-export default model('leavepolicies', LeavePolicySchema);
+export default model('leave_policies', LeavePolicySchema);

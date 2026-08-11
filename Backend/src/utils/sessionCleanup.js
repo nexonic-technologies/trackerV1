@@ -1,4 +1,6 @@
-import Session from '../models/Session.js';
+import models from '../models/Collection.js';
+
+const Session = models.sessions;
 
 export const cleanupStaleSessions = async () => {
   try {

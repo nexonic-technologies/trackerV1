@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-export default function feedgroupsService() {
+export default function feed_groupsService() {
   /**
    * Normalize the members array from plain IDs to { employee: ObjectId } subdocuments.
    */
@@ -35,7 +35,7 @@ export default function feedgroupsService() {
 
     async beforeRead({ filter, userId }) {
       const userObjectId = new mongoose.Types.ObjectId(userId.toString());
-      
+
       const visibilityFilter = {
         $or: [
           { 'members.employee': userObjectId },

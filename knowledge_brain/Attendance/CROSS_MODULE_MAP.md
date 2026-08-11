@@ -4,10 +4,10 @@
 | Target Collection |
 |---|
 | employees |
-| leavetypes |
+| leave_types |
 | clients |
-| projecttypes |
-| tasktypes |
+| project_types |
+| task_types |
 | departments |
 | roles |
 | attendances |

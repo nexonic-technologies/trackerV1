@@ -1,8 +1,8 @@
 /**
- * jobopenings.js — Service hooks for job openings.
+ * job_openings.js — Service hooks for job openings.
  * Handles status lifecycle and auto-publish timestamp.
  */
-export default function jobopenings() {
+export default function job_openings() {
   return {
     async beforeCreate(ctx) {
       const { body, userId } = ctx;
@@ -14,7 +14,7 @@ export default function jobopenings() {
     async beforeUpdate(ctx) {
       const { body, docId } = ctx;
       if (!docId) return body;
-      
+
       if (body.status === 'Published') {
         body.publishedAt = body.publishedAt || new Date();
       }

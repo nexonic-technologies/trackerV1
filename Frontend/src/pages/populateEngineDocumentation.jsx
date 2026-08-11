@@ -65,9 +65,8 @@ const ScrollRevealSection = ({ children, id }) => {
     <div
       ref={ref}
       id={id}
-      className={`transform transition-all duration-700 ${
-        isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-      }`}
+      className={`transform transition-all duration-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+        }`}
     >
       {children}
     </div>
@@ -123,11 +122,10 @@ const TabGroup = ({ tabs }) => {
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`px-4 py-2 text-sm font-semibold whitespace-nowrap border-b-2 transition-all ${
-              activeTab === tab.id
+            className={`px-4 py-2 text-sm font-semibold whitespace-nowrap border-b-2 transition-all ${activeTab === tab.id
                 ? "border-indigo-600 text-indigo-600 dark:text-indigo-400"
                 : "border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-300"
-            }`}
+              }`}
           >
             {tab.label}
           </button>
@@ -211,7 +209,7 @@ export default function PopulateEngineDocumentation() {
 
         {/* Main Content (Single-Scroll Container utilizing full width) */}
         <div className="w-full bg-white/75 dark:bg-slate-900/60 backdrop-blur-lg border-y border-slate-200 dark:border-slate-800/80 py-8 px-6 md:px-8 space-y-12 pb-20">
-          
+
           {/* OVERVIEW */}
           <div id="overview" className="scroll-mt-28">
             <ScrollRevealSection id="overview-intro">
@@ -1642,8 +1640,8 @@ grep -r "\${traceId}" logs/
                 </SectionCard>
 
                 <SectionCard icon={MdAssignment} title="Audit Log Inspection" description="Debug by checking what actually happened" className="mt-6">
-                  <CodeBlock code={`// Check MongoDB AuditLogs collection
-db.auditlogs.find({ traceId: "abc123xyz789" })
+                  <CodeBlock code={`// Check MongoDB audit_logs collection
+db.audit_logs.find({ traceId: "abc123xyz789" })
 
 // Returns:
 {

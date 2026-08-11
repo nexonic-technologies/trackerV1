@@ -1,7 +1,7 @@
-// src/services/generalsettings.js
+// src/services/general_settings.js
 import { encrypt } from '../utils/cryptoHelper.js';
 
-export default function generalsettingsService() {
+export default function general_settingsService() {
   return {
     async beforeCreate(ctx) {
       const { body } = ctx;

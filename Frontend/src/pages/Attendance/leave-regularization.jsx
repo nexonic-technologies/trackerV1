@@ -78,7 +78,7 @@ const LeaveAndRegularization = ({ onClose, onSuccess, onFailed, defaultType = ""
 
       const issues = (res?.data || []).filter(record => {
         return !record.checkIn || !record.checkOut ||
-               record.status === 'Absent' || record.status === 'Half Day';
+          record.status === 'Absent' || record.status === 'Half Day';
       });
 
       setAttendanceIssues(issues);
@@ -205,7 +205,7 @@ const LeaveAndRegularization = ({ onClose, onSuccess, onFailed, defaultType = ""
 
     if (formType === "wfh") {
       try {
-        await create('wfhrequests', { ...data, employeeId: userData._id }, "WFH requested successfully!");
+        await create('wfh_requests', { ...data, employeeId: userData._id }, "WFH requested successfully!");
         onSuccess?.();
         onClose ? onClose() : navigate(-1);
       } catch (err) { onFailed?.(err); }
@@ -214,7 +214,7 @@ const LeaveAndRegularization = ({ onClose, onSuccess, onFailed, defaultType = ""
 
     if (formType === "compoff") {
       try {
-        await create('compoffrequests', { ...data, employeeId: userData._id }, "Comp-Off requested successfully!");
+        await create('comp_off_requests', { ...data, employeeId: userData._id }, "Comp-Off requested successfully!");
         onSuccess?.();
         onClose ? onClose() : navigate(-1);
       } catch (err) { onFailed?.(err); }
@@ -376,48 +376,44 @@ const LeaveAndRegularization = ({ onClose, onSuccess, onFailed, defaultType = ""
           <div className="flex gap-1 p-1 bg-[#f5f1ec] rounded-[8px] mb-5">
             <button
               onClick={() => { setFormType("leave"); setShowDateSelection(false); setSelectedDate(null); }}
-              className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-[6px] text-[13px] font-medium transition-all cursor-pointer ${
-                formType === "leave" 
-                  ? "bg-white text-[#111111] shadow-sm" 
-                  : "text-[#626260] hover:text-[#111111]"
-              }`}
+              className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-[6px] text-[13px] font-medium transition-all cursor-pointer ${formType === "leave"
+                ? "bg-white text-[#111111] shadow-sm"
+                : "text-[#626260] hover:text-[#111111]"
+                }`}
             >
               <Calendar className="h-4 w-4" />
               Leave
             </button>
             <button
-              onClick={() => { 
+              onClick={() => {
                 if (formType !== "regularization") {
                   handleRegularizationClick();
                 }
               }}
-              className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-[6px] text-[13px] font-medium transition-all cursor-pointer ${
-                formType === "regularization"
-                  ? "bg-white text-[#111111] shadow-sm" 
-                  : "text-[#626260] hover:text-[#111111]"
-              }`}
+              className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-[6px] text-[13px] font-medium transition-all cursor-pointer ${formType === "regularization"
+                ? "bg-white text-[#111111] shadow-sm"
+                : "text-[#626260] hover:text-[#111111]"
+                }`}
             >
               <Clock className="h-4 w-4" />
               Regularize
             </button>
             <button
               onClick={() => { setFormType("wfh"); setShowDateSelection(false); setSelectedDate(null); }}
-              className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-[6px] text-[13px] font-medium transition-all cursor-pointer ${
-                formType === "wfh" 
-                  ? "bg-white text-[#111111] shadow-sm" 
-                  : "text-[#626260] hover:text-[#111111]"
-              }`}
+              className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-[6px] text-[13px] font-medium transition-all cursor-pointer ${formType === "wfh"
+                ? "bg-white text-[#111111] shadow-sm"
+                : "text-[#626260] hover:text-[#111111]"
+                }`}
             >
               <Home className="h-4 w-4" />
               WFH
             </button>
             <button
               onClick={() => { setFormType("compoff"); setShowDateSelection(false); setSelectedDate(null); }}
-              className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-[6px] text-[13px] font-medium transition-all cursor-pointer ${
-                formType === "compoff" 
-                  ? "bg-white text-[#111111] shadow-sm" 
-                  : "text-[#626260] hover:text-[#111111]"
-              }`}
+              className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-[6px] text-[13px] font-medium transition-all cursor-pointer ${formType === "compoff"
+                ? "bg-white text-[#111111] shadow-sm"
+                : "text-[#626260] hover:text-[#111111]"
+                }`}
             >
               <Briefcase className="h-4 w-4" />
               Comp-Off

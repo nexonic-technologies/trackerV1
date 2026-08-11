@@ -3,7 +3,7 @@
 > **Module:** Tasks
 > **Version:** 1.0 — July 2026
 > **Covers:** Tasks · Sprints · Time Tracking · Daily Activity
-> **Source Models:** `Tasks`, `Sprint`, `MileStone`, `TimeTrackerSession`, `DailyActivity`, `TaskType`, `Client`, `Employee`
+> **Source Models:** `Tasks`, `Sprint`, `MileStone`, `time_tracker_session`, `DailyActivity`, `TaskType`, `Client`, `Employee`
 
 ---
 
@@ -340,7 +340,7 @@ By Employee → by Client → by Task.
 | Billable (Y/N) | Finance | — |
 
 #### Drill Down
-- Row → individual TimeTrackerSession record
+- Row → individual time_tracker_session record
 
 #### Exports
 Excel, CSV
@@ -384,7 +384,7 @@ Excel, PDF
 | Row-level scope by `assignedTo` ∈ `managedEmployees` | T-01, T-02, T-06, T-07, T-08 |
 | `isSelf` scope | T-05 |
 | Date-bucketed aggregation (daily) | T-04 burndown |
-| Cross-model join: Tasks + TimeTrackerSession | T-08 |
+| Cross-model join: Tasks + time_tracker_session | T-08 |
 | Cross-model join: Tasks + Sprint | T-03, T-04 |
 
 ### Computed Fields Required (Not Stored)
@@ -410,5 +410,5 @@ GET  /api/reports/tasks/:reportId/export  — Export
 ## 6. Future Considerations (Architecture Only)
 
 1. **Daily Task Snapshot Cron:** A nightly job that records task counts by status per day enables accurate burndown charts and trend analysis without expensive historical re-aggregation.
-2. **Billable Hours Flag:** Add `isBillable` boolean to `TimeTrackerSession` once billing module is introduced. T-08 already has the column slot.
+2. **Billable Hours Flag:** Add `isBillable` boolean to `time_tracker_session` once billing module is introduced. T-08 already has the column slot.
 3. **Milestone Progress Report:** Once `MileStone` model is populated, add a Milestone delivery report showing % completion toward key project milestones.

@@ -1,5 +1,7 @@
 // src/middlewares/maintenanceMiddleware.js
-import { getModel } from "../utils/appRegistry.js";
+import models from '../models/Collection.js';
+
+const general_settings = models.general_settings;
 
 export async function maintenanceMiddleware(req, res, next) {
   // Exclude auth endpoints to allow admins to login and handle session checks
@@ -17,10 +19,9 @@ export async function maintenanceMiddleware(req, res, next) {
   }
 
   try {
-    const GeneralSettings = getModel('generalsettings');
-    if (!GeneralSettings) return next();
+    if (!general_settings) return next();
 
-    const settings = await GeneralSettings.findOne().lean();
+    const settings = await general_settings.findOne().lean();
     if (!settings) return next();
 
     const isGlobal = settings.maintenance?.globalEnabled;
@@ -45,12 +46,12 @@ export async function maintenanceMiddleware(req, res, next) {
       }
 
       // Per-platform role bypass — no DB lookup, uses req.user.role from JWT
-      const userRole     = (user?.role || '').toString().toLowerCase().trim();
+      const userRole = (user?.role || '').toString().toLowerCase().trim();
       const isSuperAdmin = user?.isSuperAdmin === true;
 
       // Determine which bypass list applies based on the request source platform
-      const platform        = clientSource === 'mobile' ? 'mobile' : 'web';
-      const platformBypass  = (settings.maintenance?.bypassRoles?.[platform] || [])
+      const platform = clientSource === 'mobile' ? 'mobile' : 'web';
+      const platformBypass = (settings.maintenance?.bypassRoles?.[platform] || [])
         .map(r => r.toLowerCase().trim());
 
       const isBypassed = isSuperAdmin || platformBypass.includes(userRole);

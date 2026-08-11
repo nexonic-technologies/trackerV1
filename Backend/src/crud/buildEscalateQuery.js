@@ -1,19 +1,22 @@
-import models from "../models/Collection.js";
+import { getModel } from "../utils/appRegistry.js";
 import escalationEngine from "../utils/workflow/escalationEngine.js";
 
 /**
  * Handles custom 'escalate' action dynamically for any model
  */
-export default async function buildEscalateQuery({
-  role,
-  userId,
-  modelName,
-  docId,
-  filter = {},
-  body = {},
-  policy
-}) {
-  const Model = models[modelName];
+export default async function buildEscalateQuery(ctx) {
+  const {
+    role,
+    userId,
+    modelName,
+    docId,
+    filter = {},
+    body = {},
+    policy,
+    tenantContext
+  } = ctx;
+
+  const Model = tenantContext?.getModel ? tenantContext.getModel(modelName) : getModel(modelName);
   if (!Model) throw new Error(`Invalid model: ${modelName}`);
 
   // 1. Check permission using standard update policy

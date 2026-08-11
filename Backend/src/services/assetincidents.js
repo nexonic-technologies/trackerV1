@@ -1,15 +1,16 @@
-// services/assetincidents.js
-// Service hooks for the assetincidents collection.
+// services/assets_incidents.js
+// Service hooks for the assets_incidents collection.
 // Loaded automatically by servicesCache.js — filename must match collection key in Collection.js.
 
 import models from '../models/Collection.js';
 
+
 const ALLOWED_TRANSITIONS = {
-  'Reported':            ['Under Investigation', 'Approved', 'Rejected'],
+  'Reported': ['Under Investigation', 'Approved', 'Rejected'],
   'Under Investigation': ['Approved', 'Rejected'],
-  'Approved':            ['Closed'],
-  'Rejected':            ['Closed'],
-  'Closed':              [],
+  'Approved': ['Closed'],
+  'Rejected': ['Closed'],
+  'Closed': [],
 };
 
 export default function () {
@@ -81,12 +82,12 @@ export default function () {
      */
     afterCreate: async (ctx) => {
       const { docId } = ctx;
-      const doc = await models.assetincidents.findById(docId);
+      const doc = await models.assets_incidents.findById(docId);
       if (!doc) return;
 
       // 1. Initialize approval workflow
       const approvalEngine = (await import('../utils/approval/approvalEngine.js')).default;
-      await approvalEngine.initializeWorkflow('assetincidents', doc);
+      await approvalEngine.initializeWorkflow('assets_incidents', doc);
 
       // 2. Re-fetch or update asset status based on incident type
       let nextAssetStatus = 'Under Repair';
@@ -107,7 +108,7 @@ export default function () {
       const data = body;
       if (!docId) return data;
 
-      const current = await models.assetincidents.findById(docId).select('status').lean();
+      const current = await models.assets_incidents.findById(docId).select('status').lean();
       if (!current) {
         throw new Error('Asset incident record not found.');
       }
@@ -136,20 +137,20 @@ export default function () {
       const { docId, data, beforeDoc, userId } = ctx;
       if (!docId) return;
 
-      const doc = await models.assetincidents.findById(docId);
+      const doc = await models.assets_incidents.findById(docId);
       if (!doc) return;
 
       const prevStatus = beforeDoc.status;
       const newStatus = doc.status;
 
-      if ((prevStatus === 'Reported' || prevStatus === 'Under Investigation') && 
-          (newStatus === 'Approved' || newStatus === 'Rejected')) {
-        
+      if ((prevStatus === 'Reported' || prevStatus === 'Under Investigation') &&
+        (newStatus === 'Approved' || newStatus === 'Rejected')) {
+
         const approvalEngine = (await import('../utils/approval/approvalEngine.js')).default;
         const result = await approvalEngine.advanceWorkflow(
-          doc, 
-          userId, 
-          newStatus, 
+          doc,
+          userId,
+          newStatus,
           data.approverComment || data.managerComments || data.notes || ''
         );
 

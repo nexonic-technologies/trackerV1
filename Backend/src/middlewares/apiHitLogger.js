@@ -1,5 +1,6 @@
-// middleware/apiHitLogger.js
-import ApiHitLog from "../models/ApiHitLog.js";
+import models from "../models/Collection.js";
+
+const ApiHitLog = models.apihit_logs;
 
 export async function apiHitLogger(req, res, next) {
   try {

@@ -20,6 +20,7 @@ import reportRoutes from "./routes/reportRoutes.js";
 
 import { apiHitLogger } from "./middlewares/apiHitLogger.js";
 import { authMiddleware } from "./Controller/AuthController.js";
+import { requireGlobalAdmin } from "./middlewares/requireGlobalAdmin.js";
 import { agentAuthMiddleware } from "./middlewares/agentAuthMiddleware.js";
 import { errorHandler } from "./middlewares/errorHandler.js";
 import { requestTracer } from "./middlewares/requestTracer.js";
@@ -82,6 +83,12 @@ app.use(rateLimitMiddleware({ enabled: true }));
 app.use(raceConditionMiddleware({ enabled: true }));
 app.use(maintenanceMiddleware);
 
+import { tenantMiddleware } from "./middlewares/tenantMiddleware.js";
+import { moduleGateMiddleware } from "./middlewares/moduleGateMiddleware.js";
+
+// ─── Global Tenant Context Middleware ──────────────────────────────────────
+app.use("/api", tenantMiddleware);
+
 // ─── Routes ───────────────────────────────────────────────────────────────────
 app.get('/test', (req, res) => {
   res.json({ message: 'Server is working', timestamp: new Date().toISOString() });
@@ -90,12 +97,12 @@ app.get('/test', (req, res) => {
 app.use("/api/agent", agentRoutes);
 app.use("/api/agent-invite", agentInviteRoutes);
 app.use("/api/auth", AuthRouter);
-app.use("/api/populate", populateHelper);
+app.use("/api/populate", moduleGateMiddleware, populateHelper);
 app.use("/api/files", authMiddleware, fileRoutes);
 app.use("/api", locationRoutes);
 app.use("/api", bankRoutes);
 app.use("/api/config", configRoutes);
-app.use("/api/admin", adminSystemRoutes);
+app.use("/api/admin", authMiddleware, requireGlobalAdmin, adminSystemRoutes);
 app.use("/api/export", exportRoutes);
 app.use("/api/reports", reportRoutes);
 app.use("/api/dashboard", authMiddleware, dashboardRoutes);
@@ -174,7 +181,7 @@ io.on("connection", (socket) => {
       const { default: models } = await import("./models/Collection.js");
 
       // Save to MongoDB
-      const savedMessage = await models.teammessages.create({
+      const savedMessage = await models.team_messages.create({
         conversationId,
         sender: senderId,
         recipient: recipientId,
@@ -186,7 +193,7 @@ io.on("connection", (socket) => {
         sentAt: new Date()
       });
 
-      const populatedMsg = await models.teammessages
+      const populatedMsg = await models.team_messages
         .findById(savedMessage._id)
         .populate('sender', 'basicInfo.firstName basicInfo.lastName basicInfo.profileImage')
         .populate('recipient', 'basicInfo.firstName basicInfo.lastName basicInfo.profileImage')
@@ -240,7 +247,7 @@ io.on("connection", (socket) => {
       const { default: models } = await import("./models/Collection.js");
       const readAt = new Date();
 
-      await models.teammessages.updateMany(
+      await models.team_messages.updateMany(
         {
           _id: { $in: messageIds },
           recipient: connection.userId
@@ -251,7 +258,7 @@ io.on("connection", (socket) => {
       );
 
       // Notify sender that messages were read
-      const sampleMsg = await models.teammessages.findOne({ _id: { $in: messageIds } }).lean();
+      const sampleMsg = await models.team_messages.findOne({ _id: { $in: messageIds } }).lean();
       if (sampleMsg?.sender) {
         io.to(sampleMsg.sender.toString()).emit("chat_read_receipt", {
           conversationId,
@@ -307,6 +314,8 @@ setInterval(() => {
   }
 }, 60000);
 
+import { initGlobalModels } from "./models/global/index.js";
+
 // Memory leak detection
 process.on('warning', (warning) => {
   if (warning.name === 'MaxListenersExceededWarning') {
@@ -319,6 +328,9 @@ export async function initApp() {
   // 1. Connect to MongoDB — everything else depends on this
   await connectDB();
 
+  // Initialize Global DB models
+  initGlobalModels();
+
   // Populate Application Registry
   try {
     const { default: models } = await import("./models/Collection.js");
@@ -330,13 +342,13 @@ export async function initApp() {
     }
     registerComponent('providers', 'storage', StorageProvider);
 
-    // Seed default GeneralSettings if not present
+    // Seed default general_settings if not present
     try {
-      const GeneralSettings = models.generalsettings;
-      const count = await GeneralSettings.countDocuments();
+      const general_settings = models.general_settings;
+      const count = await general_settings.countDocuments();
       if (count === 0) {
-        console.log("Seeding default GeneralSettings...");
-        await GeneralSettings.create({
+        console.log("Seeding default general_settings...");
+        await general_settings.create({
           version: 1,
           organization: {
             companyName: "Work Hub ERP",
@@ -385,10 +397,10 @@ export async function initApp() {
             { jobName: "OnboardingCron", enabled: true, cronExpression: "30 01 * * *", timezone: "Asia/Kolkata" }
           ]
         });
-        console.log("Seeding default GeneralSettings completed successfully.");
+        console.log("Seeding default general_settings completed successfully.");
       }
     } catch (seedErr) {
-      console.error("[initApp] Failed to seed default GeneralSettings:", seedErr.message);
+      console.error("[initApp] Failed to seed default general_settings:", seedErr.message);
     }
 
     // Load and Register Cron Jobs
@@ -418,14 +430,14 @@ export async function initApp() {
     try {
       const { getComponent } = await import("./utils/appRegistry.js");
       const Scheduler = (await import("./providers/SchedulerProvider.js")).default;
-      const GeneralSettings = getComponent('models', 'generalsettings');
-      const settings = await GeneralSettings.findOne().lean();
+      const general_settings = getComponent('models', 'general_settings');
+      const settings = await general_settings.findOne().lean();
 
       if (settings && Array.isArray(settings.cron)) {
         console.log("[initApp] Initializing scheduler configurations...");
         for (const cronConfig of settings.cron) {
           if (!cronConfig.enabled) {
-            console.log(`[initApp] Cron job "${cronConfig.jobName}" is disabled in GeneralSettings.`);
+            console.log(`[initApp] Cron job "${cronConfig.jobName}" is disabled in general_settings.`);
             continue;
           }
 

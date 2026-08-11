@@ -21,15 +21,15 @@ class ApiConfig {
   static const String updateTask = '/populate/update/tasks';
 
   // Daily Tracker/Activities endpoints
-  static const String readDailyActivities = '/populate/read/dailyactivities';
-  static const String createDailyActivity = '/populate/create/dailyactivities';
-  static const String updateDailyActivity = '/populate/update/dailyactivities';
+  static const String readdaily_activities = '/populate/read/daily_activities';
+  static const String createDailyActivity = '/populate/create/daily_activities';
+  static const String updateDailyActivity = '/populate/update/daily_activities';
 
   // Client / Project types endpoints
   static const String readClients = '/populate/read/clients';
-  static const String readTaskTypes = '/populate/read/tasktypes';
+  static const String readtask_types = '/populate/read/task_types';
 
-  // attendance 
+  // attendance
   static const String readAttanance = '/populate/read/attendance';
   static const String checkIn = 'populate/create/attendance';
   static const String checkOut = 'populate/update/attendance';

@@ -23,7 +23,7 @@
 │   └── Service Layer (/services/)
 ├── 🛡️ Security & Access Control
 │   ├── JWT Authentication (JWT_SECRET + JWT_REFRESH_SECRET)
-│   ├── Role-Based Access Control (AccessPolicies.json)
+│   ├── Role-Based Access Control (access_policies.json)
 │   ├── Field-Level Permissions (forbiddenAccess/allowAccess)
 │   └── Registry-Based Conditions (isRef, isSelf, isManager, isHR)
 ├── 🔄 Real-time Features

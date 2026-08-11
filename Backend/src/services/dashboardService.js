@@ -7,6 +7,7 @@ import { getPolicy, getRoleLevel } from '../utils/cache.js';
 import models from '../models/Collection.js';
 import mongoose from 'mongoose';
 
+
 // ─── Layout Variant Mapping (level-driven, zero role names) ───────────────────
 
 const LEVEL_RANGES = [
@@ -191,14 +192,14 @@ async function computeStatCards(roleId, userId, level, today, todayEnd) {
         approvalCount += await models.regularizations.countDocuments({ ...managerFilter, status: 'Pending', metaStatus: 'active' });
       } catch (e) { /* skip */ }
     }
-    if (canRead(roleId, 'wfhrequests')) {
+    if (canRead(roleId, 'wfh_requests')) {
       try {
-        approvalCount += await models.wfhrequests.countDocuments({ ...managerFilter, status: 'Pending' });
+        approvalCount += await models.wfh_requests.countDocuments({ ...managerFilter, status: 'Pending' });
       } catch (e) { /* skip */ }
     }
-    if (canRead(roleId, 'compoffrequests')) {
+    if (canRead(roleId, 'comp_off_requests')) {
       try {
-        approvalCount += await models.compoffrequests.countDocuments({ ...managerFilter, status: 'Pending' });
+        approvalCount += await models.comp_off_requests.countDocuments({ ...managerFilter, status: 'Pending' });
       } catch (e) { /* skip */ }
     }
 
@@ -254,7 +255,7 @@ async function computeStatCards(roleId, userId, level, today, todayEnd) {
             'professionalInfo.reportingManager': new mongoose.Types.ObjectId(userId),
             status: 'Active'
           }).select('_id').lean();
-          
+
           const count = await models.tickets.countDocuments({
             assignedTo: { $in: teamMembers.map(m => m._id) },
             status: { $nin: ['Resolved', 'Closed'] },
@@ -293,18 +294,18 @@ async function computeStatCards(roleId, userId, level, today, todayEnd) {
   }
 
   // --- Payroll Status (Admin 7-8, Executive 9, MD 10) ---
-  if (canRead(roleId, 'payrollruns')) {
-    if (canRead(roleId, 'payrollruns')) {
+  if (canRead(roleId, 'payroll_runs')) {
+    if (canRead(roleId, 'payroll_runs')) {
       try {
         const now = new Date();
         const currentMonth = now.getMonth() + 1;
         const currentYear = now.getFullYear();
-        const run = await models.payrollruns.findOne({ month: currentMonth, year: currentYear })
+        const run = await models.payroll_runs.findOne({ month: currentMonth, year: currentYear })
           .sort({ createdAt: -1 })
           .select('status totalNet totalEmployees')
           .lean();
 
-        if (canRead(roleId, 'payrollruns')) {
+        if (canRead(roleId, 'payroll_runs')) {
           // Admin: show status
           stats.payrollStatus = {
             value: run?.status || 'Not Started',
@@ -312,7 +313,7 @@ async function computeStatCards(roleId, userId, level, today, todayEnd) {
             year: currentYear
           };
         }
-        if (canRead(roleId, 'payrollruns')) {
+        if (canRead(roleId, 'payroll_runs')) {
           // Executive: show cost
           stats.payrollCost = {
             value: run?.totalNet || 0,
@@ -367,18 +368,18 @@ async function computeStatCards(roleId, userId, level, today, todayEnd) {
       stats.assetTotalCount = { value: await models.assets.countDocuments({ metaStatus: 'active' }) };
       stats.assetAvailableCount = { value: await models.assets.countDocuments({ status: 'Available', metaStatus: 'active' }) };
       stats.assetAllocatedCount = { value: await models.assets.countDocuments({ status: 'Allocated', metaStatus: 'active' }) };
-      
-      if (canRead(roleId, 'assetallocations')) {
+
+      if (canRead(roleId, 'assets_allocations')) {
         const managerFilter = (!hasFullRead(roleId, 'assets')) ? { managerId: new mongoose.Types.ObjectId(userId) } : {};
         stats.assetPendingApproval = {
-          value: await models.assetallocations.countDocuments({
+          value: await models.assets_allocations.countDocuments({
             ...managerFilter,
             status: 'Pending Approval',
             metaStatus: 'active'
           })
         };
         stats.assetPendingReturn = {
-          value: await models.assetallocations.countDocuments({
+          value: await models.assets_allocations.countDocuments({
             ...managerFilter,
             status: 'Active',
             expectedReturn: { $lt: today },
@@ -386,14 +387,14 @@ async function computeStatCards(roleId, userId, level, today, todayEnd) {
           })
         };
 
-        const activeAllocations = await models.assetallocations.find({
+        const activeAllocations = await models.assets_allocations.find({
           ...managerFilter,
           status: 'Active',
           metaStatus: 'active'
         }).populate('employeeId', 'status').lean();
 
         stats.assetClearancePending = {
-          value: activeAllocations.filter(alloc => 
+          value: activeAllocations.filter(alloc =>
             alloc.employeeId && (alloc.employeeId.status === 'Inactive' || alloc.employeeId.status === 'Terminated')
           ).length
         };
@@ -445,7 +446,7 @@ function computeUrgencyScore(baseType, createdAt, affectsCount = 1, affectsPayro
 async function computeActionCenter(roleId, userId, level, today, todayEnd) {
   const items = [];
   const managerFilter = (!hasFullRead(roleId, 'leaves')) ? { managerId: new mongoose.Types.ObjectId(userId) } : {};
- 
+
   // Pending leaves, regularizations, WFH, comp-off
   if (canRead(roleId, 'leaves') || canRead(roleId, 'regularizations')) {
     // Pending Leaves
@@ -504,9 +505,9 @@ async function computeActionCenter(roleId, userId, level, today, todayEnd) {
     }
 
     // Pending WFH
-    if (canRead(roleId, 'wfhrequests')) {
+    if (canRead(roleId, 'wfh_requests')) {
       try {
-        const pending = await models.wfhrequests.find({ ...managerFilter, status: 'Pending' })
+        const pending = await models.wfh_requests.find({ ...managerFilter, status: 'Pending' })
           .sort({ createdAt: -1 })
           .limit(20)
           .select('employeeId departmentId startDate endDate createdAt')
@@ -524,7 +525,7 @@ async function computeActionCenter(roleId, userId, level, today, todayEnd) {
             subtitle: `${empName} · ${new Date(w.startDate).toLocaleDateString()}`,
             department: w.departmentId?.name || null,
             actions: ['approve', 'deny'],
-            sourceModel: 'wfhrequests',
+            sourceModel: 'wfh_requests',
             sourceId: w._id,
             createdAt: w.createdAt
           });
@@ -533,9 +534,9 @@ async function computeActionCenter(roleId, userId, level, today, todayEnd) {
     }
 
     // Pending Comp-Off
-    if (canRead(roleId, 'compoffrequests')) {
+    if (canRead(roleId, 'comp_off_requests')) {
       try {
-        const pending = await models.compoffrequests.find({ ...managerFilter, status: 'Pending' })
+        const pending = await models.comp_off_requests.find({ ...managerFilter, status: 'Pending' })
           .sort({ createdAt: -1 })
           .limit(20)
           .select('employeeId departmentId workedDate hoursWorked createdAt')
@@ -553,7 +554,7 @@ async function computeActionCenter(roleId, userId, level, today, todayEnd) {
             subtitle: `${empName} · ${c.hoursWorked}h worked`,
             department: c.departmentId?.name || null,
             actions: ['approve', 'deny'],
-            sourceModel: 'compoffrequests',
+            sourceModel: 'comp_off_requests',
             sourceId: c._id,
             createdAt: c.createdAt
           });
@@ -747,17 +748,17 @@ function computeAlerts(stats, pulse, actionCenter) {
 
 async function computeTeamGrid(roleId, userId, level, today, todayEnd) {
   if (!canRead(roleId, 'attendances') || !canRead(roleId, 'employees')) return null;
- 
+
   try {
     const isAdminScope = hasFullRead(roleId, 'attendances');
 
     const employeeQuery = isAdminScope
       ? { status: 'Active', isActive: true }
       : {
-          'professionalInfo.reportingManager': new mongoose.Types.ObjectId(userId),
-          status: 'Active',
-          isActive: true
-        };
+        'professionalInfo.reportingManager': new mongoose.Types.ObjectId(userId),
+        status: 'Active',
+        isActive: true
+      };
 
     const members = await models.employees.find(employeeQuery)
       .select('basicInfo.firstName basicInfo.lastName basicInfo.profileImage')
@@ -803,11 +804,11 @@ export async function getDashboardStats(userId, roleId) {
   // Resolve company timezone dynamically from General Settings
   let tz = 'Asia/Kolkata';
   try {
-    const settings = await models.generalsettings.findOne().lean();
+    const settings = await models.general_settings.findOne().lean();
     if (settings?.localization?.timezone) {
       tz = settings.localization.timezone;
     }
-  } catch (e) {}
+  } catch (e) { }
 
   const formatter = new Intl.DateTimeFormat('en-US', {
     timeZone: tz,

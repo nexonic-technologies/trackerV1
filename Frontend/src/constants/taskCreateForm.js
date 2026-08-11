@@ -85,13 +85,13 @@ export function buildTaskCreateFields(selectedClient) {
       name: "projectTypeId",
       label: "Product Type",
       type: "AutoComplete",
-      source: "/populate/read/projecttypes",
+      source: "/populate/read/project_types",
     },
     {
       name: "taskTypeId",
       label: "Task Type",
       type: "AutoComplete",
-      source: "/populate/read/tasktypes",
+      source: "/populate/read/task_types",
     },
     {
       name: "clientId",

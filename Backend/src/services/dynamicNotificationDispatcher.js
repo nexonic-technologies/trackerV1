@@ -1,35 +1,35 @@
-// src/services/dynamicNotificationDispatcher.js
 import { getRules } from '../utils/ruleCache.js';
 import { getModel } from '../utils/appRegistry.js';
 import models from '../models/Collection.js';
 import NotificationDispatcher from './NotificationDispatcher.js';
 
+
 // Custom resolvers registry for complex receiver extraction
 const CUSTOM_RESOLVERS = {
-  'feedposts.groupMembers': async (doc) => {
+  'feed_posts.groupMembers': async (doc) => {
     if (!doc.group) return [];
     try {
-      const group = await models.feedgroups.findById(doc.group).select('members.employee').lean();
+      const group = await models.feed_groups.findById(doc.group).select('members.employee').lean();
       return group?.members?.map(m => m.employee.toString()) || [];
     } catch (err) {
-      console.error('[CustomResolver] feedposts.groupMembers failed:', err.message);
+      console.error('[CustomResolver] feed_posts.groupMembers failed:', err.message);
       return [];
     }
   },
-  'feedposts.channelMembers': async (doc) => {
+  'feed_posts.channelMembers': async (doc) => {
     if (!doc.channel) return [];
     try {
-      const channel = await models.feedchannels.findById(doc.channel).select('members.employee groups').lean();
+      const channel = await models.feed_channels.findById(doc.channel).select('members.employee groups').lean();
       const receivers = channel?.members?.map(m => m.employee.toString()) || [];
       if (channel?.groups?.length > 0) {
-        const groups = await models.feedgroups.find({ _id: { $in: channel.groups } }).select('members.employee').lean();
+        const groups = await models.feed_groups.find({ _id: { $in: channel.groups } }).select('members.employee').lean();
         groups.forEach(g => {
           if (g.members) receivers.push(...g.members.map(m => m.employee.toString()));
         });
       }
       return [...new Set(receivers)];
     } catch (err) {
-      console.error('[CustomResolver] feedposts.channelMembers failed:', err.message);
+      console.error('[CustomResolver] feed_posts.channelMembers failed:', err.message);
       return [];
     }
   },
@@ -202,14 +202,14 @@ class DynamicNotificationDispatcher {
             name: { $in: rule.recipients.roles },
             isActive: true
           }).select('_id').lean();
-          
+
           if (matchedRoles.length > 0) {
             const roleIds = matchedRoles.map(r => r._id);
             const matchedEmployees = await models.employees.find({
               'professionalInfo.role': { $in: roleIds },
               status: 'Active'
             }).select('_id').lean();
-            
+
             matchedEmployees.forEach(emp => recipientsSet.add(emp._id.toString()));
           }
         }

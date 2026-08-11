@@ -22,16 +22,16 @@ function formatCurrency(amount) {
 
 export default function PeriodClosureReportsPage() {
   const [loading, setLoading] = useState(true);
-  const [periodClosures, setPeriodClosures] = useState([]);
+  const [period_closures, setperiod_closures] = useState([]);
 
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
-      const closuresRes = await axiosInstance.post("/populate/read/periodclosures", {
+      const closuresRes = await axiosInstance.post("/populate/read/period_closures", {
         limit: 1000,
         sort: { createdAt: -1 }
       });
-      setPeriodClosures(closuresRes.data?.data || []);
+      setperiod_closures(closuresRes.data?.data || []);
     } catch (error) {
       toast.error("Failed to load period closure data");
       console.error(error);
@@ -62,7 +62,7 @@ export default function PeriodClosureReportsPage() {
       />
 
       {/* Period Closures Content */}
-      {periodClosures.length === 0 ? (
+      {period_closures.length === 0 ? (
         <EmptyState
           icon={Calendar}
           title="No period closures defined"
@@ -70,7 +70,7 @@ export default function PeriodClosureReportsPage() {
         />
       ) : (
         <div className="space-y-4">
-          {periodClosures.map((closure) => (
+          {period_closures.map((closure) => (
             <div key={closure._id} className="pay-card p-4 border border-hairline-soft shadow-sm hover:shadow transition-shadow">
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-3">
@@ -99,9 +99,8 @@ export default function PeriodClosureReportsPage() {
                   {Object.entries(closure.modules || {}).map(([moduleName, moduleData]) => (
                     <div
                       key={moduleName}
-                      className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium ${
-                        moduleData.closed ? "bg-slate-100 text-slate-700" : "bg-emerald-50 text-emerald-700"
-                      }`}
+                      className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium ${moduleData.closed ? "bg-slate-100 text-slate-700" : "bg-emerald-50 text-emerald-700"
+                        }`}
                     >
                       {moduleData.closed ? <Lock size={11} /> : <Unlock size={11} />}
                       <span className="capitalize">{moduleName}</span>

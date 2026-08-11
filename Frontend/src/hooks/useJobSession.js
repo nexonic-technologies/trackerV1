@@ -5,7 +5,7 @@ import axiosInstance from '../api/axiosInstance';
  * useJobSession — manages the lifecycle of an activity-centric timer session.
  * 
  * Handles: start (with job type), pause, resume, complete, and live elapsed timer.
- * Talks to the backend via Populate API (timetrackersessions).
+ * Talks to the backend via Populate API (time_tracker_sessions).
  * 
  * @param {string} taskId - The task ID to track time against
  * @param {string} userId - The current user's employee ID
@@ -23,7 +23,7 @@ export default function useJobSession(taskId, userId) {
     if (!taskId || !userId) return;
     setLoading(true);
     try {
-      const res = await axiosInstance.post('/populate/list/timetrackersessions', {
+      const res = await axiosInstance.post('/populate/list/time_tracker_sessions', {
         filter: {
           taskId,
           userId,
@@ -96,7 +96,7 @@ export default function useJobSession(taskId, userId) {
       if (jobTypeId) body.jobTypeId = jobTypeId;
       if (notes) body.notes = notes;
 
-      const res = await axiosInstance.post('/populate/create/timetrackersessions', body);
+      const res = await axiosInstance.post('/populate/create/time_tracker_sessions', body);
       setSession(res.data?.data);
       setElapsed(0);
       return res.data?.data;
@@ -114,7 +114,7 @@ export default function useJobSession(taskId, userId) {
     if (!session?._id) return;
     setLoading(true);
     try {
-      const res = await axiosInstance.put(`/populate/update/timetrackersessions/${session._id}`, {
+      const res = await axiosInstance.put(`/populate/update/time_tracker_sessions/${session._id}`, {
         status: 'paused'
       });
       setSession(prev => ({ ...prev, status: 'paused' }));
@@ -131,7 +131,7 @@ export default function useJobSession(taskId, userId) {
     if (!session?._id) return;
     setLoading(true);
     try {
-      const res = await axiosInstance.put(`/populate/update/timetrackersessions/${session._id}`, {
+      const res = await axiosInstance.put(`/populate/update/time_tracker_sessions/${session._id}`, {
         status: 'active'
       });
       setSession(prev => ({ ...prev, status: 'active' }));
@@ -148,7 +148,7 @@ export default function useJobSession(taskId, userId) {
     if (!session?._id) return;
     setLoading(true);
     try {
-      const res = await axiosInstance.put(`/populate/update/timetrackersessions/${session._id}`, {
+      const res = await axiosInstance.put(`/populate/update/time_tracker_sessions/${session._id}`, {
         status: 'completed'
       });
       setSession(null);

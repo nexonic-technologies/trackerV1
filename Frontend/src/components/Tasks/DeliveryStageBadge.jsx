@@ -3,7 +3,7 @@ import axiosInstance from '../../api/axiosInstance';
 
 /**
  * DeliveryStageBadge — Shows and allows editing of task delivery stage.
- * Fetches delivery stage config from StatusConfig for color/label rendering.
+ * Fetches delivery stage config from status_configs for color/label rendering.
  * 
  * @param {string} stage - Current delivery stage key (e.g., "Development", "QAT")
  * @param {function} onChange - Called with new stage key when user selects one
@@ -29,7 +29,7 @@ export default function DeliveryStageBadge({ stage, onChange, editable = false }
   useEffect(() => {
     const fetchStages = async () => {
       try {
-        const res = await axiosInstance.post('/populate/list/statusconfigs', {
+        const res = await axiosInstance.post('/populate/list/status_configss', {
           filter: { modelName: 'tasks_delivery_stage' },
           limit: 1
         });

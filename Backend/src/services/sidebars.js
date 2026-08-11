@@ -1,10 +1,11 @@
-import models from "../models/Collection.js";
+import models from '../models/Collection.js';
+
 import { getPolicy } from "../utils/cache.js";
 import { clearNavigationCache } from "../utils/contextBuilder.js";
 
 // REMOVED: Hardcoded ROUTE_MODEL_MAP
 // Each SideBar document now has a `resourceKey` field that links directly to
-// the AccessPolicies modelName. The context builder (contextBuilder.js) handles
+// the access_policies modelName. The context builder (contextBuilder.js) handles
 // the filtering for the /me/context endpoint. This service hook still handles
 // the legacy /populate/read/sidebars endpoint used by the sidebar itself.
 

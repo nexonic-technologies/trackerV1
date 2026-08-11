@@ -86,7 +86,7 @@ When a Mongoose `ref` or shared collection changes:
 | Populate | `backend/src/helper/populateHelper.js`, `backend/src/crud/` |
 | FE pages | `frontend/src/pages/` |
 | FE components | `frontend/src/components/` |
-| Policies | `Ref Docs/DB Ref/AccessPolicies.json` (access rules; not in brain by default) |
+| Policies | `Ref Docs/DB Ref/access_policies.json` (access rules; not in brain by default) |
 
 ## Graphify (optional)
 

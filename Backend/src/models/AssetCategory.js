@@ -4,7 +4,7 @@ import { Schema, model } from 'mongoose';
 /**
  * AssetCategory — Master lookup table for asset types.
  * Pattern: isActive boolean only (no status/metaStatus workflow).
- * Matches: roles, leavetypes, designations.
+ * Matches: roles, leave_types, designations.
  */
 const AssetCategorySchema = new Schema({
   name: {
@@ -56,4 +56,4 @@ const AssetCategorySchema = new Schema({
 AssetCategorySchema.index({ name: 1, isActive: 1 });
 AssetCategorySchema.index({ isActive: 1, createdAt: -1 });
 
-export default model('assetcategories', AssetCategorySchema);
+export default model('assets_categories', AssetCategorySchema);

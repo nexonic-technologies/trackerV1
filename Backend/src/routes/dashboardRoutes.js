@@ -20,7 +20,7 @@ const router = express.Router();
  *   Level 10  → MD layout (workforce health, financial exposure, max 3 attention items)
  *
  * Auth: requires valid JWT (authMiddleware applied at mount in index.js)
- * Permissions: each model query respects AccessPolicies — missing read permissions
+ * Permissions: each model query respects access_policies — missing read permissions
  *              cause stat omission (not errors).
  */
 router.get('/stats', async (req, res) => {

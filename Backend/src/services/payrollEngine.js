@@ -1,7 +1,7 @@
 /**
  * payrollEngine.js
  * Pure computation library — no Express, no direct HTTP.
- * Called by service hooks (payrolls.js, payrollruns.js) and Bull workers.
+ * Called by service hooks (payrolls.js, payroll_runs.js) and Bull workers.
  */
 
 import mongoose from 'mongoose';
@@ -20,6 +20,40 @@ function lastDayOfMonth(month, year) {
 
 function getDayName(date) {
   return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][date.getDay()];
+}
+
+/**
+ * Calculates hourly salary rate dynamically based on policy configuration, actual working days, and shift working hours.
+ * Basis options: BASIC_ONLY | GROSS_SALARY | CTC | BASIC_PLUS_DA
+ */
+export function calculateHourlyRate({
+  salaryStructure,
+  basis = 'BASIC_ONLY',
+  workingDays,
+  workingHours
+}) {
+  if (!salaryStructure || !workingDays || workingDays <= 0 || !workingHours || workingHours <= 0) return 0;
+
+  let monthlyAmount = 0;
+
+  if (basis === 'BASIC_ONLY') {
+    const basicEntry = salaryStructure.earnings?.find(e => e.name.toLowerCase() === 'basic');
+    monthlyAmount = basicEntry ? basicEntry.amount : 0;
+  } else if (basis === 'GROSS_SALARY') {
+    monthlyAmount = salaryStructure.earnings?.reduce((sum, e) => sum + (e.amount || 0), 0) || 0;
+  } else if (basis === 'CTC') {
+    monthlyAmount = (salaryStructure.ctc || 0) / 12;
+  } else if (basis === 'BASIC_PLUS_DA') {
+    const basic = salaryStructure.earnings?.find(e => e.name.toLowerCase() === 'basic')?.amount || 0;
+    const da = salaryStructure.earnings?.find(e => e.name.toLowerCase() === 'da' || e.name.toLowerCase() === 'dearness allowance')?.amount || 0;
+    monthlyAmount = basic + da;
+  } else {
+    const basicEntry = salaryStructure.earnings?.find(e => e.name.toLowerCase() === 'basic');
+    monthlyAmount = basicEntry ? basicEntry.amount : 0;
+  }
+
+  const hourlyRate = monthlyAmount / (workingDays * workingHours);
+  return Math.round(hourlyRate * 100) / 100;
 }
 
 // ─── resolveStructure ─────────────────────────────────────────────────────────
@@ -196,7 +230,7 @@ function resolveStatutory(name, grossSalary, basicEarned, structure) {
  * Compute employer-side statutory contributions.
  * These are NOT deducted from the employee — they are the company's cost.
  * PF employer: same % as employee, on same ceiling.
- * ESI employer: 3.25% (configurable via GeneralSettings.payroll.esiEmployerPercent)
+ * ESI employer: 3.25% (configurable via general_settings.payroll.esiEmployerPercent)
  */
 function computeEmployerContributions(grossSalary, basicEarned, structure) {
   const pfBase = Math.min(basicEarned, structure.pfCeiling || 15000);
@@ -213,7 +247,7 @@ function computeEmployerContributions(grossSalary, basicEarned, structure) {
 
 // ─── computeSalary ────────────────────────────────────────────────────────────
 
-export function computeSalary(attendanceSummary, structure) {
+export function computeSalary(attendanceSummary, structure, clEncashmentAmount = 0) {
   const { workingDays, presentDays, lopDays, overtimeHours } = attendanceSummary;
   const earnedRatio = workingDays > 0 ? presentDays / workingDays : 0;
 
@@ -234,6 +268,11 @@ export function computeSalary(attendanceSummary, structure) {
       earned = entry.amount;
     }
     earnedBreakdown[entry.name] = Math.round(earned * 100) / 100;
+  }
+
+  // Inject Unused CL Encashment as non-attendance earning line-item
+  if (clEncashmentAmount > 0) {
+    earnedBreakdown['Unused CL Encashment'] = Math.round(clEncashmentAmount * 100) / 100;
   }
 
   const hourlyRate = (basicMonthly > 0 && workingDays > 0) ? (basicMonthly / (workingDays * 8)) : 0;
@@ -259,23 +298,24 @@ export function computeSalary(attendanceSummary, structure) {
       deducted = resolveStatutory(entry.name, grossSalary, basicEarned, structure);
     }
     deductionBreakdown[entry.name] = Math.round(deducted * 100) / 100;
-    if (attendanceSummary.fineDeductions > 0) {
-      deductionBreakdown['Attendance Fine'] = attendanceSummary.fineDeductions;
-    }
-
-    const totalDeductions = Object.values(deductionBreakdown).reduce((s, v) => s + v, 0);
-    const netSalary = Math.round((grossSalary - totalDeductions) * 100) / 100;
-
-    const { pfEmployerContribution, esiEmployerContribution } = computeEmployerContributions(
-      grossSalary, basicEarned, structure
-    );
-
-    return {
-      earnedBreakdown, deductionBreakdown, grossSalary, netSalary,
-      lopDays, overtimePay, fineDeductions: attendanceSummary.fineDeductions || 0,
-      pfEmployerContribution, esiEmployerContribution
-    };
   }
+
+  if (attendanceSummary.fineDeductions > 0) {
+    deductionBreakdown['Attendance Fine'] = attendanceSummary.fineDeductions;
+  }
+
+  const totalDeductions = Object.values(deductionBreakdown).reduce((s, v) => s + v, 0);
+  const netSalary = Math.round((grossSalary - totalDeductions) * 100) / 100;
+
+  const { pfEmployerContribution, esiEmployerContribution } = computeEmployerContributions(
+    grossSalary, basicEarned, structure
+  );
+
+  return {
+    earnedBreakdown, deductionBreakdown, grossSalary, netSalary,
+    lopDays, overtimePay, fineDeductions: attendanceSummary.fineDeductions || 0,
+    pfEmployerContribution, esiEmployerContribution
+  };
 }
 
 // ─── computePayrollPayload (computes but does NOT save to DB) ─────────────────

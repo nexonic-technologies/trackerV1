@@ -34,11 +34,11 @@ export async function runProjectLifecycle() {
   const { buildQuery } = await import('../../utils/policy/policyEngine.js');
 
   const Client = mongoose.model('clients');
-  const ProjectType = mongoose.model('projecttypes');
+  const ProjectType = mongoose.model('project_types');
   const Milestone = mongoose.model('milestones');
-  const TaskType = mongoose.model('tasktypes');
+  const TaskType = mongoose.model('task_types');
   const Task = mongoose.model('tasks');
-  const TimeTrackerSession = mongoose.model('TimeTrackerSession');
+  const time_tracker_session = mongoose.model('time_tracker_session');
   const Employee = mongoose.model('employees');
   const Role = mongoose.model('roles');
 
@@ -60,10 +60,10 @@ export async function runProjectLifecycle() {
   const cleanup = async () => {
     console.log('\n🧹 Cleaning up project E2E test data...');
     try {
-      if (createdDocs.sessionId) await TimeTrackerSession.deleteMany({ _id: createdDocs.sessionId });
+      if (createdDocs.sessionId) await time_tracker_session.deleteMany({ _id: createdDocs.sessionId });
       if (createdDocs.taskId) {
         await Task.deleteMany({ _id: createdDocs.taskId });
-        const { default: CommentsThread } = await import('../../models/CommentsThreads.js');
+        const { default: CommentsThread } = await import('../../models/comments_threads.js');
         await CommentsThread.deleteMany({ taskId: createdDocs.taskId });
       }
       if (createdDocs.taskTypeId) await TaskType.deleteMany({ _id: createdDocs.taskTypeId });
@@ -110,13 +110,13 @@ export async function runProjectLifecycle() {
     createdDocs.clientId = client._id;
     console.log(`✅ Client created: ${client.name} (${client._id})`);
 
-    // --- STEP 2: CREATE PROJECT (PROJECTTYPES) ---
+    // --- STEP 2: CREATE PROJECT (project_types) ---
     console.log('\n--- STEP 2: Creating Project ---');
     const project = await buildQuery({
       role: superAdminRole._id.toString(),
       userId: adminEmp._id.toString(),
       action: 'create',
-      modelName: 'projecttypes',
+      modelName: 'project_types',
       body: {
         name: projectName,
         description: 'E2E project container',
@@ -136,7 +136,7 @@ export async function runProjectLifecycle() {
       modelName: 'clients',
       docId: client._id.toString(),
       body: {
-        projectTypes: [project._id.toString()]
+        project_types: [project._id.toString()]
       }
     });
     console.log('✅ Project linked to Client.');
@@ -219,7 +219,7 @@ export async function runProjectLifecycle() {
       role: superAdminRole._id.toString(),
       userId: adminEmp._id.toString(),
       action: 'create',
-      modelName: 'timetrackersessions',
+      modelName: 'time_tracker_sessions',
       body: {
         taskId: task._id.toString(),
         projectId: project._id.toString(),
@@ -238,7 +238,7 @@ export async function runProjectLifecycle() {
       role: superAdminRole._id.toString(),
       userId: adminEmp._id.toString(),
       action: 'update',
-      modelName: 'timetrackersessions',
+      modelName: 'time_tracker_sessions',
       docId: session._id.toString(),
       body: {
         endTime: endTime,
@@ -250,10 +250,10 @@ export async function runProjectLifecycle() {
     console.log('✅ Time Tracker session completed (logged 3 hours).');
 
     // Verify time entry recorded.
-    // NOTE: The timetrackersessions service auto-calculates duration from (now - startTime)
+    // NOTE: The time_tracker_sessions service auto-calculates duration from (now - startTime)
     // and ignores any 'duration' field in the update body. The stored value will be
     // >= 10800 (3h) due to real elapsed time during test execution. Use a lower-bound check.
-    const sessionCheck = await TimeTrackerSession.findById(session._id).lean();
+    const sessionCheck = await time_tracker_session.findById(session._id).lean();
     const expectedMinDuration = 10790; // 3h minus 10s tolerance for test execution time
     if (!sessionCheck || sessionCheck.status !== 'completed' || sessionCheck.duration < expectedMinDuration) {
       throw new Error(`Expected completed session with duration >= ${expectedMinDuration}s, found status: ${sessionCheck?.status}, duration: ${sessionCheck?.duration}`);

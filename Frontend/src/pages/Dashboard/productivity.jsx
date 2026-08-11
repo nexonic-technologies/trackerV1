@@ -1,22 +1,22 @@
 import React, { useState, useEffect } from 'react';
 import axiosInstance from '../../api/axiosInstance';
-import { 
-  TrendingUp, 
-  DollarSign, 
-  Users, 
+import {
+  TrendingUp,
+  DollarSign,
+  Users,
   CheckCircle,
   BarChart3,
   ArrowUpRight,
   ArrowDownRight
 } from 'lucide-react';
-import { 
-  BarChart, 
-  Bar, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  ResponsiveContainer, 
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
   Cell,
   PieChart,
   Pie
@@ -32,12 +32,12 @@ const ProductivityDashboard = () => {
 
   const fetchStats = async () => {
     try {
-      const [clientsRes, oasRes, expensesRes, tasksRes, taskTypesRes, paymentsRes, employeesRes] = await Promise.all([
+      const [clientsRes, oasRes, expensesRes, tasksRes, task_typesRes, paymentsRes, employeesRes] = await Promise.all([
         axiosInstance.post('/populate/read/clients', { limit: 1000, select: 'name _id Status' }),
         axiosInstance.post('/populate/read/orderacknowledgments', { filter: { status: 'Approved' }, limit: 1000 }),
         axiosInstance.post('/populate/read/expenses', { filter: { status: 'approved' }, limit: 1000 }),
         axiosInstance.post('/populate/read/tasks', { limit: 5000, select: 'clientId actualHours taskTypeId assignedTo' }),
-        axiosInstance.post('/populate/read/tasktypes', { limit: 100 }),
+        axiosInstance.post('/populate/read/task_types', { limit: 100 }),
         axiosInstance.post('/populate/read/payments', { filter: { status: 'Confirmed' }, limit: 1000 }),
         axiosInstance.post('/populate/read/employees', { limit: 1000, select: 'salaryDetails.ctc' })
       ]);
@@ -46,13 +46,13 @@ const ProductivityDashboard = () => {
       const oas = oasRes.data?.data || [];
       const expenses = expensesRes.data?.data || [];
       const tasks = tasksRes.data?.data || [];
-      const taskTypes = taskTypesRes.data?.data || [];
+      const task_types = task_typesRes.data?.data || [];
       const payments = paymentsRes.data?.data || [];
       const employees = employeesRes.data?.data || [];
 
       // Map task types to categories for quick lookup
       const typeCategoryMap = {};
-      taskTypes.forEach(t => typeCategoryMap[t._id] = t.category);
+      task_types.forEach(t => typeCategoryMap[t._id] = t.category);
 
       // Average hourly rate calculation (fallback if not specified)
       const getHourlyRate = (empIds) => {
@@ -69,7 +69,7 @@ const ProductivityDashboard = () => {
         const clientExpenses = expenses.filter(e => e.clientId === client._id);
         const clientTasks = tasks.filter(t => t.clientId === client._id);
         const clientPayments = payments.filter(p => p.clientId === client._id);
-        
+
         const actualPrice = clientOAs.reduce((sum, o) => sum + (o.committedPrice || 0), 0);
         const reimbursableExpenses = clientExpenses.reduce((sum, e) => sum + (e.dayTotal || 0), 0);
         const getPaid = clientPayments.reduce((sum, p) => sum + (p.amount || 0), 0);
@@ -84,7 +84,7 @@ const ProductivityDashboard = () => {
           resourceUsageHours += hours;
           const rate = getHourlyRate(task.assignedTo);
           const cost = hours * rate;
-          
+
           const category = typeCategoryMap[task.taskTypeId];
           if (category === 'Development') devCost += cost;
           else if (category === 'Support' || category === 'Meeting') supportCost += cost;
@@ -152,10 +152,10 @@ const ProductivityDashboard = () => {
           <p className="text-ink-muted max-w-md mt-2">Real-time analysis of client revenue vs. operational expenses.</p>
         </div>
         <div className="relative z-10 flex gap-4">
-           <button className="tracker-btn-secondary flex items-center gap-2">
-             <BarChart3 size={18} />
-             <span>Export PDF Report</span>
-           </button>
+          <button className="tracker-btn-secondary flex items-center gap-2">
+            <BarChart3 size={18} />
+            <span>Export PDF Report</span>
+          </button>
         </div>
       </div>
 
@@ -197,16 +197,16 @@ const ProductivityDashboard = () => {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.clientStats} margin={{ top: 20, right: 30, left: 20, bottom: 60 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                <XAxis 
-                  dataKey="name" 
-                  angle={-45} 
-                  textAnchor="end" 
-                  interval={0} 
+                <XAxis
+                  dataKey="name"
+                  angle={-45}
+                  textAnchor="end"
+                  interval={0}
                   tick={{ fontSize: 10, fontWeight: 600 }}
                   stroke="#64748B"
                 />
                 <YAxis tick={{ fontSize: 10 }} stroke="#64748B" />
-                <Tooltip 
+                <Tooltip
                   contentStyle={{ backgroundColor: '#fff', borderRadius: '12px', border: '1px solid #E2E8F0', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }}
                   cursor={{ fill: '#F8FAFC' }}
                 />
@@ -264,7 +264,7 @@ const ProductivityDashboard = () => {
       {/* Detailed Table */}
       <div className="bg-surface rounded-tracker-xl border border-hairline shadow-card overflow-hidden">
         <div className="p-6 border-b border-hairline">
-           <h3 className="text-lg font-bold text-ink">Commercial Ledger</h3>
+          <h3 className="text-lg font-bold text-ink">Commercial Ledger</h3>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left">
@@ -292,10 +292,10 @@ const ProductivityDashboard = () => {
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="inline-flex items-center gap-2 px-3 py-1 bg-brand/5 rounded-full">
-                       <div className="w-16 bg-hairline h-1 rounded-full overflow-hidden">
-                          <div className="bg-brand h-full" style={{ width: `${Math.min(100, Math.max(0, client.marginPercent))}%` }} />
-                       </div>
-                       <span className="text-[10px] font-black text-brand uppercase">{client.marginPercent}%</span>
+                      <div className="w-16 bg-hairline h-1 rounded-full overflow-hidden">
+                        <div className="bg-brand h-full" style={{ width: `${Math.min(100, Math.max(0, client.marginPercent))}%` }} />
+                      </div>
+                      <span className="text-[10px] font-black text-brand uppercase">{client.marginPercent}%</span>
                     </div>
                   </td>
                 </tr>

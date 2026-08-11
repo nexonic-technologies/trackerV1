@@ -20,7 +20,7 @@ export async function runSecurityTests() {
     const hrRole = "68d8b980f397d1d97620ba96";
 
     const employeePolicy = getPolicy(employeeRole, "employees");
-    const hrPolicy = getPolicy(hrRole, "employees");
+    const hr_policies = getPolicy(hrRole, "employees");
 
     if (employeePolicy) {
       // console.log("✅ Employee policy found");
@@ -28,7 +28,7 @@ export async function runSecurityTests() {
       // console.log("❌ Employee policy NOT found");
     }
 
-    if (hrPolicy) {
+    if (hr_policies) {
       // console.log("✅ HR policy found");
     } else {
       // console.log("❌ HR policy NOT found");

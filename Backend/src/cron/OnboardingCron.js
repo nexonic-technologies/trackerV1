@@ -1,6 +1,6 @@
 import cron from 'node-cron';
 import Onboarding from '../models/Onboarding.js';
-import GeneralSettings from '../models/GeneralSettings.js';
+import general_settings from '../models/GeneralSettings.js';
 import asyncNotificationService from '../services/asyncNotificationService.js';
 
 class OnboardingCron {
@@ -10,12 +10,12 @@ class OnboardingCron {
 
   async init() {
     try {
-      const settings = await GeneralSettings.findOne().lean();
+      const settings = await general_settings.findOne().lean();
       const cronSchedule = settings?.cron?.onboardingCronSchedule || '0 8 * * *'; // Default 8:00 AM daily
       const isEnabled = settings?.cron?.onboardingCronEnabled !== false;
 
       if (!isEnabled) {
-        console.log('ℹ️ Onboarding Cron is disabled in GeneralSettings.');
+        console.log('ℹ️ Onboarding Cron is disabled in general_settings.');
         return;
       }
 

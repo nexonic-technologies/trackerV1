@@ -5,7 +5,7 @@ const LeaveSchema = new mongoose.Schema({
   employeeId: { type: mongoose.Schema.Types.ObjectId, ref: "employees", required: true, index: true },
   employeeName: { type: String, index: true },
   departmentId: { type: mongoose.Schema.Types.ObjectId, ref: "departments", index: true },
-  leaveTypeId: { type: mongoose.Schema.Types.ObjectId, ref: "leavetypes", index: true },
+  leaveTypeId: { type: mongoose.Schema.Types.ObjectId, ref: "leave_types", index: true },
   leaveName: { type: String },
   startDate: { type: Date, required: true, index: true },
   endDate: { type: Date, required: true, index: true },

@@ -3,7 +3,7 @@
 // One document per role — admins configure this via the Role Permissions page.
 import mongoose from "mongoose";
 
-const DashboardWidgetSchema = new mongoose.Schema({
+const dashboard_widgetschema = new mongoose.Schema({
   role: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "roles",
@@ -22,4 +22,4 @@ const DashboardWidgetSchema = new mongoose.Schema({
   },
 }, { timestamps: true });
 
-export default mongoose.model("dashboardwidgets", DashboardWidgetSchema);
+export default mongoose.model("dashboard_widgets", dashboard_widgetschema);

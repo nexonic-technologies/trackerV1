@@ -22,7 +22,7 @@ const ServiceProviderSchema = new mongoose.Schema({
     branch: { type: String, trim: true },
     ifscCode: { type: String, trim: true, uppercase: true }
   },
-  services: [{ type: mongoose.Schema.Types.ObjectId, ref: 'projecttypes' }],
+  services: [{ type: mongoose.Schema.Types.ObjectId, ref: 'project_types' }],
   Status: { type: String, enum: ['Active', 'Inactive'], default: 'Active', index: true }
 }, { timestamps: true });
 

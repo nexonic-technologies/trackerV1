@@ -29,7 +29,7 @@ async function checkAbacFields() {
     // Fetch all roles
     const roles = await mongoose.connection.db.collection('roles').find({ isActive: true }).toArray();
     // Fetch all access policies
-    const policies = await mongoose.connection.db.collection('accesspolicies').find({}).toArray();
+    const policies = await mongoose.connection.db.collection('access_policies').find({}).toArray();
 
     // Map policies by roleId + modelName
     const policyMap = new Map();
@@ -40,7 +40,7 @@ async function checkAbacFields() {
     // Check each standard role (non-SuperAdmin, non-Admin, non-HR)
     for (const role of roles) {
       if (role.isSuperAdmin) continue;
-      
+
       const roleNameLower = role.name.toLowerCase();
       if (roleNameLower.includes('admin') || roleNameLower.includes('hr')) {
         // Skip admins and HR as they legitimately require access to some sensitive fields
@@ -64,7 +64,7 @@ async function checkAbacFields() {
             // A. It is in forbiddenAccess array (explicit block)
             // B. Or allowAccess is NOT empty, does NOT include '*', and does NOT include the sensitive field
             const isForbidden = forbidden.some(f => f === field || f.startsWith(field + '.'));
-            
+
             let isAllowed = false;
             if (allowed.includes('*')) {
               isAllowed = true;
@@ -74,7 +74,7 @@ async function checkAbacFields() {
               // If allowed is empty, then by default everything is allowed unless forbidden?
               // In our fail-safe policy design, if allowed is empty, it means no whitelist applies,
               // so it falls back to whether it's in forbidden.
-              isAllowed = true; 
+              isAllowed = true;
             }
 
             if (isAllowed && !isForbidden) {
@@ -114,7 +114,7 @@ async function checkAbacFields() {
   }
 
   if (errors === 0) {
-    console.log(`✅ PASS: Sensitive fields are properly gated in AccessPolicies. Warnings: ${warnings}`);
+    console.log(`✅ PASS: Sensitive fields are properly gated in access_policies. Warnings: ${warnings}`);
   } else {
     console.error(`❌ FAILED: ${errors} sensitive field protection issues found.`);
   }

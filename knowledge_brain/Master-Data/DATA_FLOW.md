@@ -33,36 +33,36 @@ Extracted from React Components targeting the generic API endpoint.
 - **index.jsx** -> `PUT /populate/update/hrpolicies/${row._id}`
 - **index.jsx** -> `PUT /populate/update/hrpolicies/${editingItem._id}`
 - **index.jsx** -> `POST /populate/create/hrpolicies`
-- **index.jsx** -> `POST /populate/read/leadtypes`
-- **index.jsx** -> `DELETE /populate/delete/leadtypes/${row._id}`
-- **index.jsx** -> `PUT /populate/update/leadtypes/${row._id}`
-- **index.jsx** -> `PUT /populate/update/leadtypes/${editingItem._id}`
-- **index.jsx** -> `POST /populate/create/leadtypes`
+- **index.jsx** -> `POST /populate/read/lead_types`
+- **index.jsx** -> `DELETE /populate/delete/lead_types/${row._id}`
+- **index.jsx** -> `PUT /populate/update/lead_types/${row._id}`
+- **index.jsx** -> `PUT /populate/update/lead_types/${editingItem._id}`
+- **index.jsx** -> `POST /populate/create/lead_types`
 - **index.jsx** -> `POST /populate/read/leavepolicy`
 - **index.jsx** -> `DELETE /populate/delete/leavepolicy/${row._id}`
 - **index.jsx** -> `PUT /populate/update/leavepolicy/${row._id}`
 - **index.jsx** -> `PUT /populate/update/leavepolicy/${editingItem._id}`
 - **index.jsx** -> `POST /populate/create/leavepolicy`
-- **index.jsx** -> `POST /populate/read/leavetypes`
-- **index.jsx** -> `DELETE /populate/delete/leavetypes/${row._id}`
-- **index.jsx** -> `PUT /populate/update/leavetypes/${row._id}`
-- **index.jsx** -> `PUT /populate/update/leavetypes/${editingItem._id}`
-- **index.jsx** -> `POST /populate/create/leavetypes`
+- **index.jsx** -> `POST /populate/read/leave_types`
+- **index.jsx** -> `DELETE /populate/delete/leave_types/${row._id}`
+- **index.jsx** -> `PUT /populate/update/leave_types/${row._id}`
+- **index.jsx** -> `PUT /populate/update/leave_types/${editingItem._id}`
+- **index.jsx** -> `POST /populate/create/leave_types`
 - **index.jsx** -> `POST /populate/read/milestones`
 - **index.jsx** -> `DELETE /populate/delete/milestones/${row._id}`
 - **index.jsx** -> `PUT /populate/update/milestones/${row._id}`
 - **index.jsx** -> `PUT /populate/update/milestones/${editingItem._id}`
 - **index.jsx** -> `POST /populate/create/milestones`
-- **index.jsx** -> `POST /populate/read/projecttypes`
-- **index.jsx** -> `DELETE /populate/delete/projecttypes/${row._id}`
-- **index.jsx** -> `PUT /populate/update/projecttypes/${row._id}`
-- **index.jsx** -> `PUT /populate/update/projecttypes/${editingItem._id}`
-- **index.jsx** -> `POST /populate/create/projecttypes`
-- **index.jsx** -> `POST /populate/read/referencetypes`
-- **index.jsx** -> `DELETE /populate/delete/referencetypes/${row._id}`
-- **index.jsx** -> `PUT /populate/update/referencetypes/${row._id}`
-- **index.jsx** -> `PUT /populate/update/referencetypes/${editingItem._id}`
-- **index.jsx** -> `POST /populate/create/referencetypes`
+- **index.jsx** -> `POST /populate/read/project_types`
+- **index.jsx** -> `DELETE /populate/delete/project_types/${row._id}`
+- **index.jsx** -> `PUT /populate/update/project_types/${row._id}`
+- **index.jsx** -> `PUT /populate/update/project_types/${editingItem._id}`
+- **index.jsx** -> `POST /populate/create/project_types`
+- **index.jsx** -> `POST /populate/read/reference_types`
+- **index.jsx** -> `DELETE /populate/delete/reference_types/${row._id}`
+- **index.jsx** -> `PUT /populate/update/reference_types/${row._id}`
+- **index.jsx** -> `PUT /populate/update/reference_types/${editingItem._id}`
+- **index.jsx** -> `POST /populate/create/reference_types`
 - **index.jsx** -> `POST /populate/read/roles`
 - **index.jsx** -> `DELETE /populate/delete/roles/${row._id}`
 - **index.jsx** -> `PUT /populate/update/roles/${row._id}`
@@ -73,27 +73,27 @@ Extracted from React Components targeting the generic API endpoint.
 - **index.jsx** -> `PUT /populate/update/shifts/${row._id}`
 - **index.jsx** -> `PUT /populate/update/shifts/${editingItem._id}`
 - **index.jsx** -> `POST /populate/create/shifts`
-- **index.jsx** -> `POST /populate/read/tasktypes`
-- **index.jsx** -> `DELETE /populate/delete/tasktypes/${row._id}`
-- **index.jsx** -> `PUT /populate/update/tasktypes/${row._id}`
-- **index.jsx** -> `PUT /populate/update/tasktypes/${editingItem._id}`
-- **index.jsx** -> `POST /populate/create/tasktypes`
+- **index.jsx** -> `POST /populate/read/task_types`
+- **index.jsx** -> `DELETE /populate/delete/task_types/${row._id}`
+- **index.jsx** -> `PUT /populate/update/task_types/${row._id}`
+- **index.jsx** -> `PUT /populate/update/task_types/${editingItem._id}`
+- **index.jsx** -> `POST /populate/create/task_types`
 
 ## Status-Master UI (added 2026-06-10)
 
 The Status Master page (`frontend/src/pages/Master-Data/Status-Master/index.jsx`) manages two collections:
 
-### StatusConfig Panel
+### status_configs Panel
 | Component | Method | URL | Payload |
 |---|---|---|---|
-| StatusConfigPanel | GET | `/api/config/status-configs` | — returns all StatusConfig docs |
-| StatusConfigPanel | PUT | `/api/config/status-configs/:modelName` | `{ metaStatuses[], workflowStatuses[] }` (strip `_id`, `__v`, timestamps before send) |
+| status_configsPanel | GET | `/api/config/status-configs` | — returns all status_configs docs |
+| status_configsPanel | PUT | `/api/config/status-configs/:modelName` | `{ metaStatuses[], workflowStatuses[] }` (strip `_id`, `__v`, timestamps before send) |
 
-### StatusMapping Panel
+### status_mapping Panel
 | Component | Method | URL | Payload |
 |---|---|---|---|
-| StatusMappingPanel | GET | `/api/config/status-mappings` | — returns all StatusMapping docs |
-| StatusMappingPanel | PUT | `/api/config/status-mappings/:id` | `{ sourceModel, targetModel, linkField, reverseLinkField, mappings[], isActive }` (strip `_id`, `__v`, timestamps before send) |
+| status_mappingPanel | GET | `/api/config/status-mappings` | — returns all status_mapping docs |
+| status_mappingPanel | PUT | `/api/config/status-mappings/:id` | `{ sourceModel, targetModel, linkField, reverseLinkField, mappings[], isActive }` (strip `_id`, `__v`, timestamps before send) |
 
 > ⚠️ **Known gotcha**: `_id` must be deleted from the payload before PUT or Mongoose throws `Field "_id" cannot be modified`. This was fixed in the Status-Master save handlers (2026-06-10).
 

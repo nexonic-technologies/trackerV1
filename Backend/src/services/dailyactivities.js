@@ -1,4 +1,4 @@
-export default function dailyactivities() {
+export default function daily_activities() {
   return {
     /**
      * beforeCreate: Validate time overlap and require task link if specified
@@ -10,7 +10,7 @@ export default function dailyactivities() {
       if (!body.date) {
         body.date = new Date().toISOString().split('T')[0];
       }
-      
+
       // Basic validation for time logs
       if (body.startTime && body.endTime) {
         const start = new Date(body.startTime);

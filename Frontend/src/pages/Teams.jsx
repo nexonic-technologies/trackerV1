@@ -2,9 +2,9 @@ import { useState, useEffect, useMemo } from "react";
 import axiosInstance from "../api/axiosInstance";
 import { useAuth } from "../context/authProvider";
 import PageLoader from "../components/Common/PageLoader";
-import { 
-  Users, Phone, MessageSquare, User, Network, Grid, CheckCircle, 
-  Clock, X, Send, AlertCircle, Coffee 
+import {
+  Users, Phone, MessageSquare, User, Network, Grid, CheckCircle,
+  Clock, X, Send, AlertCircle, Coffee
 } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -31,7 +31,7 @@ export default function Teams() {
   const fetchTeamsAndStatuses = async () => {
     try {
       setLoading(true);
-      
+
       // 1. Fetch active employees
       const employeesRes = await axiosInstance.post('/populate/read/employees', {
         limit: 1000,
@@ -64,7 +64,7 @@ export default function Teams() {
   const getEmployeeStatus = (empId) => {
     const att = attendances.find(a => (a.employeeId?._id || a.employeeId) === empId);
     if (!att) return { label: "Offline", color: "text-slate-400 bg-slate-50 dark:bg-slate-900/40", icon: Clock };
-    
+
     if (att.checkOut) {
       return { label: "Checked Out", color: "text-amber-500 bg-amber-50 dark:bg-amber-950/20", icon: Clock };
     }
@@ -89,7 +89,7 @@ export default function Teams() {
   // Group members under departments
   const groupedTeams = useMemo(() => {
     const groups = {};
-    
+
     employees.forEach(emp => {
       const dept = emp.professionalInfo?.department;
       const deptId = dept?._id || 'no-dept';
@@ -102,7 +102,7 @@ export default function Teams() {
           members: []
         };
       }
-      
+
       const liveStatus = getEmployeeStatus(emp._id);
       groups[deptId].members.push({
         ...emp,
@@ -143,17 +143,15 @@ export default function Teams() {
       return (
         <div className="flex flex-col items-center">
           {/* Card */}
-          <div className={`bg-surface border border-hairline rounded-tracker-card p-4 shadow-sm min-w-[210px] text-center transition-all ${
-            isCurrentUser ? "ring-2 ring-indigo-500" : "hover:border-indigo-400"
-          }`}>
+          <div className={`bg-surface border border-hairline rounded-tracker-card p-4 shadow-sm min-w-[210px] text-center transition-all ${isCurrentUser ? "ring-2 ring-indigo-500" : "hover:border-indigo-400"
+            }`}>
             <div className="relative w-11 h-11 mx-auto mb-2">
               <div className="w-11 h-11 rounded-full bg-surface-2 flex items-center justify-center font-bold text-indigo-600 dark:text-indigo-400 text-sm border border-hairline">
                 {node.basicInfo?.firstName?.[0] || <User />}
               </div>
-              <span className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-surface ${
-                node.liveStatus.label.includes("Present") ? "bg-emerald-500" : 
-                node.liveStatus.label.includes("Break") ? "bg-orange-500" : "bg-slate-400"
-              }`} />
+              <span className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-surface ${node.liveStatus.label.includes("Present") ? "bg-emerald-500" :
+                  node.liveStatus.label.includes("Break") ? "bg-orange-500" : "bg-slate-400"
+                }`} />
             </div>
 
             <h5 className="text-[13px] font-bold text-ink leading-snug">{name} {isCurrentUser && "(You)"}</h5>
@@ -164,14 +162,14 @@ export default function Teams() {
 
             {/* Call/Chat Actions */}
             <div className="flex items-center justify-center gap-2 mt-3 pt-2.5 border-t border-hairline-soft">
-              <button 
+              <button
                 onClick={() => setCallMember(node)}
                 className="p-1.5 hover:bg-surface-1 rounded-full text-indigo-600 dark:text-indigo-400 transition cursor-pointer"
                 title="Call Member"
               >
                 <Phone className="h-3.5 w-3.5" />
               </button>
-              <button 
+              <button
                 onClick={() => setChatMember(node)}
                 className="p-1.5 hover:bg-surface-1 rounded-full text-emerald-600 dark:text-emerald-400 transition cursor-pointer"
                 title="Chat Member"
@@ -215,10 +213,10 @@ export default function Teams() {
   useEffect(() => {
     if (!chatMember || !user?.id) return;
     const conversationId = [user.id, chatMember._id].sort().join('_');
-    
+
     const fetchHistory = async () => {
       try {
-        const res = await axiosInstance.post('/populate/read/teammessages', {
+        const res = await axiosInstance.post('/populate/read/team_messages', {
           filter: { conversationId },
           sort: { createdAt: 1 },
           limit: 200
@@ -242,7 +240,7 @@ export default function Teams() {
 
   const handleSendMessage = async () => {
     if (!messageText.trim() || !chatMember || !user?.id) return;
-    
+
     const memberId = chatMember._id;
     const conversationId = [user.id, memberId].sort().join('_');
     const textToSend = messageText.trim();
@@ -261,7 +259,7 @@ export default function Teams() {
     }));
 
     try {
-      await axiosInstance.post('/populate/create/teammessages', {
+      await axiosInstance.post('/populate/create/team_messages', {
         conversationId,
         sender: user.id,
         recipient: memberId,
@@ -280,7 +278,7 @@ export default function Teams() {
 
   return (
     <div className="h-full flex flex-col gap-4 p-6 bg-canvas text-ink" style={{ fontFamily: 'ui-sans-serif, system-ui, sans-serif' }}>
-      
+
       {/* Header controls */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -293,8 +291,8 @@ export default function Teams() {
 
         <div className="flex items-center gap-3">
           {/* Dept Filter */}
-          <select 
-            value={selectedDeptId} 
+          <select
+            value={selectedDeptId}
             onChange={(e) => setSelectedDeptId(e.target.value)}
             className="p-2 text-xs bg-surface border border-hairline rounded-[8px] outline-none text-ink cursor-pointer font-medium"
           >
@@ -304,13 +302,13 @@ export default function Teams() {
 
           {/* View toggle */}
           <div className="flex bg-surface-1 p-0.5 rounded-[8px] border border-hairline">
-            <button 
+            <button
               onClick={() => setViewMode("grid")}
               className={`p-1.5 rounded-[6px] transition cursor-pointer ${viewMode === "grid" ? "bg-surface text-indigo-600 shadow-sm" : "text-ink-subtle"}`}
             >
               <Grid className="h-4 w-4" />
             </button>
-            <button 
+            <button
               onClick={() => setViewMode("tree")}
               className={`p-1.5 rounded-[6px] transition cursor-pointer ${viewMode === "tree" ? "bg-surface text-indigo-600 shadow-sm" : "text-ink-subtle"}`}
             >
@@ -324,7 +322,7 @@ export default function Teams() {
       <div className="flex-1 overflow-y-auto space-y-6 pr-1">
         {filteredTeams.map(team => (
           <div key={team.id} className="bg-surface border border-hairline rounded-tracker-card p-5 shadow-sm space-y-4">
-            
+
             <div className="flex items-center justify-between border-b border-hairline-soft pb-3 flex-shrink-0">
               <h2 className="text-[14px] font-bold text-ink flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-indigo-500" />
@@ -342,46 +340,43 @@ export default function Teams() {
                   const isMe = member._id === user?.id;
                   const name = `${member.basicInfo?.firstName || ""} ${member.basicInfo?.lastName || ""}`.trim();
                   return (
-                    <div 
+                    <div
                       key={member._id}
-                      className={`p-4 border rounded-tracker-card transition-all flex flex-col items-center text-center ${
-                        isMe ? "bg-indigo-50/10 border-indigo-200" : "border-hairline hover:shadow-md hover:border-indigo-300"
-                      }`}
+                      className={`p-4 border rounded-tracker-card transition-all flex flex-col items-center text-center ${isMe ? "bg-indigo-50/10 border-indigo-200" : "border-hairline hover:shadow-md hover:border-indigo-300"
+                        }`}
                     >
                       {/* Avatar */}
                       <div className="relative w-12 h-12 mb-3">
                         <div className="w-12 h-12 rounded-full bg-surface-2 flex items-center justify-center font-bold text-indigo-600 dark:text-indigo-400 text-[15px] border border-hairline">
                           {member.basicInfo?.firstName?.[0] || <User />}
                         </div>
-                        <span className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-surface ${
-                          member.liveStatus.label.includes("Present") ? "bg-emerald-500" : 
-                          member.liveStatus.label.includes("Break") ? "bg-orange-500" : "bg-slate-400"
-                        }`} />
+                        <span className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-surface ${member.liveStatus.label.includes("Present") ? "bg-emerald-500" :
+                            member.liveStatus.label.includes("Break") ? "bg-orange-500" : "bg-slate-400"
+                          }`} />
                       </div>
 
                       <h4 className="text-[13px] font-bold text-ink leading-snug truncate w-full">{name} {isMe && "(You)"}</h4>
                       <p className="text-[10px] text-ink-subtle mt-0.5 truncate w-full">{member.professionalInfo?.designation?.title || "Staff Member"}</p>
-                      
+
                       <span className={`inline-block mt-2.5 px-2 py-0.5 rounded-full text-[9px] font-bold ${member.liveStatus.color}`}>
                         {member.liveStatus.label}
                       </span>
 
                       {/* Card Actions */}
                       <div className="flex items-center justify-center gap-2 mt-4 pt-3 border-t border-hairline-soft w-full">
-                        <button 
+                        <button
                           onClick={() => setCallMember(member)}
                           className="flex-1 py-1.5 bg-surface hover:bg-surface-1 border border-hairline rounded-[6px] text-ink flex items-center justify-center gap-1 text-[11px] cursor-pointer"
                         >
                           <Phone className="h-3 w-3 text-indigo-500" /> Call
                         </button>
-                        <button 
+                        <button
                           onClick={() => !isMe && setChatMember(member)}
                           disabled={isMe}
-                          className={`flex-1 py-1.5 rounded-[6px] flex items-center justify-center gap-1 text-[11px] transition ${
-                            isMe 
-                              ? "bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed border border-hairline" 
+                          className={`flex-1 py-1.5 rounded-[6px] flex items-center justify-center gap-1 text-[11px] transition ${isMe
+                              ? "bg-slate-100 dark:bg-slate-800 text-slate-400 cursor-not-allowed border border-hairline"
                               : "bg-indigo-600 hover:bg-indigo-700 text-white cursor-pointer"
-                          }`}
+                            }`}
                         >
                           <MessageSquare className="h-3 w-3" /> {isMe ? "Your Profile" : "Chat"}
                         </button>
@@ -412,7 +407,7 @@ export default function Teams() {
               <h3 className="text-[14px] font-bold text-ink">Contact Info</h3>
               <p className="text-[12px] text-ink-subtle mt-0.5">{callMember.basicInfo?.firstName} {callMember.basicInfo?.lastName || ''}</p>
             </div>
-            
+
             <div className="bg-surface-1 p-3 rounded-[8px] border border-hairline-soft">
               <p className="text-[15px] font-bold text-indigo-600 dark:text-indigo-400 select-all">
                 {callMember.basicInfo?.phone || "No Mobile Number Provided"}
@@ -421,14 +416,14 @@ export default function Teams() {
 
             <div className="flex gap-2">
               {callMember.basicInfo?.phone && (
-                <a 
+                <a
                   href={`tel:${callMember.basicInfo.phone}`}
                   className="flex-1 py-2 bg-indigo-600 text-white font-semibold rounded-[8px] text-[12px] hover:bg-indigo-700 transition text-center"
                 >
                   Dial Now
                 </a>
               )}
-              <button 
+              <button
                 onClick={() => setCallMember(null)}
                 className="flex-1 py-2 bg-surface border border-hairline text-ink-subtle font-semibold rounded-[8px] text-[12px] hover:bg-surface-2 transition cursor-pointer"
               >
@@ -444,7 +439,7 @@ export default function Teams() {
         <div className="fixed inset-0 z-50 flex items-center justify-end bg-black/40"
           onClick={(e) => e.target === e.currentTarget && setChatMember(null)}>
           <div className="h-full w-full max-w-md flex flex-col shadow-2xl bg-surface border-l border-hairline animate-[slideInRight_0.2s_ease-out]">
-            
+
             {/* Header */}
             <div className="px-5 py-4 flex items-center justify-between border-b border-hairline-soft bg-surface-1/40">
               <div className="flex items-center gap-3">
@@ -452,9 +447,8 @@ export default function Teams() {
                   <div className="w-9 h-9 rounded-full bg-indigo-50 dark:bg-indigo-950/20 text-indigo-600 flex items-center justify-center font-bold text-xs border border-hairline">
                     {chatMember.basicInfo?.firstName?.[0]}
                   </div>
-                  <span className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-surface ${
-                    chatMember.liveStatus.label.includes("Present") ? "bg-emerald-500" : "bg-slate-400"
-                  }`} />
+                  <span className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-surface ${chatMember.liveStatus.label.includes("Present") ? "bg-emerald-500" : "bg-slate-400"
+                    }`} />
                 </div>
                 <div>
                   <h4 className="text-[13px] font-bold text-ink leading-tight">
@@ -481,11 +475,10 @@ export default function Teams() {
                 const isMe = msg.sender === "me";
                 return (
                   <div key={index} className={`flex ${isMe ? "justify-end" : "justify-start"}`}>
-                    <div className={`max-w-[75%] p-3 rounded-[12px] shadow-sm text-[12px] leading-relaxed ${
-                      isMe 
-                        ? "bg-indigo-600 text-white rounded-br-[2px]" 
+                    <div className={`max-w-[75%] p-3 rounded-[12px] shadow-sm text-[12px] leading-relaxed ${isMe
+                        ? "bg-indigo-600 text-white rounded-br-[2px]"
                         : "bg-surface border border-hairline-soft text-ink rounded-bl-[2px]"
-                    }`}>
+                      }`}>
                       <p>{msg.text}</p>
                       <span className={`block text-[8px] mt-1 text-right ${isMe ? "text-indigo-200" : "text-ink-tertiary"}`}>
                         {msg.time}
@@ -514,7 +507,7 @@ export default function Teams() {
                 placeholder="Type a message..."
                 className="flex-1 p-2.5 bg-surface border border-hairline rounded-[8px] outline-none text-ink text-[12px] focus:border-indigo-500"
               />
-              <button 
+              <button
                 onClick={handleSendMessage}
                 className="p-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-[8px] transition cursor-pointer"
               >
@@ -525,7 +518,7 @@ export default function Teams() {
           </div>
         </div>
       )}
-      
+
       <style>{`
         @keyframes slideInRight {
           from { transform: translateX(100%); opacity: 0; }

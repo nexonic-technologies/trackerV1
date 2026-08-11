@@ -3,6 +3,7 @@ import models from '../models/Collection.js';
 import JobQueue from './jobQueue.js';
 import { decrypt } from '../utils/cryptoHelper.js';
 
+
 // ─── Firebase Dynamic Initialization ─────────────────────────────────────────
 let firebaseReady = false;
 let firebaseAdminApp = null;
@@ -24,7 +25,7 @@ export async function getFirebaseAdmin() {
 
   // 2. Fallback to database-stored encrypted service account key
   try {
-    const settings = await models.generalsettings.findOne().lean();
+    const settings = await models.general_settings.findOne().lean();
     const encKey = settings?.notification?.firebase?.serviceAccountKeyEncrypted;
     if (encKey) {
       const decJson = decrypt(encKey);
@@ -94,7 +95,7 @@ class FCMService {
       await models.NotificationReceptionist.updateMany(
         { _id: { $in: receptionistIds } },
         { $set: { fcmStatus: 'failed', fcmErrorReason: 'Firebase not configured in this environment' } }
-      ).catch(() => {}); // best-effort
+      ).catch(() => { }); // best-effort
       return; // do NOT throw — this is a config issue, not a runtime failure
     }
 
@@ -103,7 +104,7 @@ class FCMService {
       await models.NotificationReceptionist.updateMany(
         { _id: { $in: receptionistIds } },
         { $set: { fcmStatus: 'failed', fcmErrorReason: 'No FCM token registered' } }
-      ).catch(() => {});
+      ).catch(() => { });
       return;
     }
 
@@ -170,7 +171,7 @@ class FCMService {
         await models.NotificationReceptionist.updateMany(
           { _id: { $in: receptionistIds } },
           { $set: { fcmStatus: 'failed', fcmErrorReason: `Config error: ${error.message}` } }
-        ).catch(() => {});
+        ).catch(() => { });
         return; // do NOT rethrow — no point retrying a config problem
       }
 
@@ -179,7 +180,7 @@ class FCMService {
       await models.NotificationReceptionist.updateMany(
         { _id: { $in: receptionistIds } },
         { $set: { fcmStatus: 'failed', fcmErrorReason: error.message } }
-      ).catch(() => {});
+      ).catch(() => { });
       throw error; // rethrow so JobQueue schedules a retry
     }
   }
@@ -192,7 +193,7 @@ class FCMService {
   async dispatchNotification({ type, title, message, sender, meta, receiversArray }) {
     try {
       // ─── Centralized Dynamic Notification Bypass Check ───────────────────────
-      const settings = await models.generalsettings.findOne().lean();
+      const settings = await models.general_settings.findOne().lean();
       if (settings?.notification?.useDynamicNotifications) {
         return; // Bypassed: dynamic rules evaluator is active
       }
@@ -208,16 +209,16 @@ class FCMService {
 
       // Normalise notification type to allowed schema enum
       const TYPE_MAPPING = {
-        attendance_request:      'system',
-        regularization_request:  'system',
+        attendance_request: 'system',
+        regularization_request: 'system',
         regularizations_request: 'system',
-        regularizations_status:  'system',
-        leaves_request:          'leave',
-        leaves_status:           'leave',
-        leave_request:           'leave',
-        leave_response:          'leave',
-        task_comment:            'comment',
-        task_mention:            'mention',
+        regularizations_status: 'system',
+        leaves_request: 'leave',
+        leaves_status: 'leave',
+        leave_request: 'leave',
+        leave_response: 'leave',
+        task_comment: 'comment',
+        task_mention: 'mention',
       };
       const ALLOWED_TYPES = ['post', 'mention', 'reaction', 'comment', 'ticket', 'task', 'leave', 'system'];
       let resolvedType = TYPE_MAPPING[type] || type;
@@ -330,17 +331,17 @@ class FCMService {
 
     if (emailRecipients.length === 0) return;
 
-    const emailConfig = await models.emailconfigs.findOne();
-    if (!emailConfig || !emailConfig.enabled) {
+    const email_config = await models.email_configs.findOne();
+    if (!email_config || !email_config.enabled) {
       console.warn('[FCM] Offline email skipped: SMTP not configured or disabled.');
       return;
     }
 
     const transporter = nodemailer.createTransport({
-      host: emailConfig.host,
-      port: emailConfig.port,
-      secure: emailConfig.port === 465,
-      auth: { user: emailConfig.username, pass: emailConfig.password },
+      host: email_config.host,
+      port: email_config.port,
+      secure: email_config.port === 465,
+      auth: { user: email_config.username, pass: email_config.password },
       tls: { rejectUnauthorized: false },
     });
 
@@ -348,7 +349,7 @@ class FCMService {
       emailRecipients.map(async (recipient) => {
         try {
           await transporter.sendMail({
-            from: `"${emailConfig.fromName}" <${emailConfig.fromEmail}>`,
+            from: `"${email_config.fromName}" <${email_config.fromEmail}>`,
             to: recipient.email,
             subject: title,
             html: `

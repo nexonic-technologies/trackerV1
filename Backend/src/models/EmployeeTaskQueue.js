@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const EmployeeTaskQueueSchema = new mongoose.Schema({
+const employee_task_queuesSchema = new mongoose.Schema({
   employeeId: { type: mongoose.Schema.Types.ObjectId, ref: "employees", required: true, unique: true, index: true },
   queue: [{
     taskId: { type: mongoose.Schema.Types.ObjectId, ref: "tasks", required: true },
@@ -12,4 +12,4 @@ const EmployeeTaskQueueSchema = new mongoose.Schema({
   }]
 }, { timestamps: true });
 
-export default mongoose.model("employeetaskqueues", EmployeeTaskQueueSchema);
+export default mongoose.model("employee_task_queues", employee_task_queuesSchema);

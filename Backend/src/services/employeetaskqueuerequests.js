@@ -1,8 +1,8 @@
 /**
- * EmployeeTaskQueueRequests Service
+ * employee_task_queue_requests Service
  * Coordinates request creation, dynamic workflow approvals, and queue updates.
  */
-export default function employeetaskqueuerequests() {
+export default function employee_task_queue_requests() {
   return {
     beforeCreate: async (ctx) => {
       const { body } = ctx;
@@ -23,18 +23,18 @@ export default function employeetaskqueuerequests() {
     afterCreate: async (ctx) => {
       const { docId } = ctx;
       const { default: models } = await import("../models/Collection.js");
-      const doc = await models.employeetaskqueuerequests.findById(docId);
+      const doc = await models.employee_task_queue_requests.findById(docId);
       if (!doc) return;
 
       const approvalEngine = (await import("../utils/approval/approvalEngine.js")).default;
-      await approvalEngine.initializeWorkflow("employeetaskqueuerequests", doc);
+      await approvalEngine.initializeWorkflow("employee_task_queue_requests", doc);
     },
 
     beforeUpdate: async (ctx) => {
       const { docId, body } = ctx;
       if (!docId) return;
       const { default: models } = await import("../models/Collection.js");
-      const oldDoc = await models.employeetaskqueuerequests.findById(docId).lean();
+      const oldDoc = await models.employee_task_queue_requests.findById(docId).lean();
       if (oldDoc) {
         body._oldStatus = oldDoc.status;
       }
@@ -45,7 +45,7 @@ export default function employeetaskqueuerequests() {
       if (!docId) return;
 
       const { default: models } = await import("../models/Collection.js");
-      const doc = await models.employeetaskqueuerequests.findById(docId);
+      const doc = await models.employee_task_queue_requests.findById(docId);
       if (!doc) return;
 
       const prevStatus = body._oldStatus;
@@ -62,10 +62,10 @@ export default function employeetaskqueuerequests() {
 
         // If the workflow is completely approved/finalized, update the target EmployeeTaskQueue
         if (result?.finalized && result?.status === "Approved") {
-          const session = await models.employeetaskqueues.startSession();
+          const session = await models.employee_task_queues.startSession();
           try {
             await session.withTransaction(async () => {
-              await models.employeetaskqueues.findOneAndUpdate(
+              await models.employee_task_queues.findOneAndUpdate(
                 { employeeId: doc.employeeId },
                 {
                   $set: {

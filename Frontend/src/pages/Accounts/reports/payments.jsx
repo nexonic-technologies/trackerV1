@@ -26,7 +26,7 @@ function formatCurrency(amount) {
 export default function PaymentReportsPage() {
   const [loading, setLoading] = useState(true);
   const [payments, setPayments] = useState([]);
-  const [periodClosures, setPeriodClosures] = useState([]);
+  const [period_closures, setperiod_closures] = useState([]);
   const [filterPeriod, setFilterPeriod] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
 
@@ -34,11 +34,11 @@ export default function PaymentReportsPage() {
     try {
       setLoading(true);
       const [closuresRes, paymentsRes] = await Promise.all([
-        axiosInstance.post("/populate/read/periodclosures", { limit: 1000, sort: { createdAt: -1 } }),
+        axiosInstance.post("/populate/read/period_closures", { limit: 1000, sort: { createdAt: -1 } }),
         axiosInstance.post("/populate/read/payments", { limit: 1000, sort: { createdAt: -1 } })
       ]);
 
-      setPeriodClosures(closuresRes.data?.data || []);
+      setperiod_closures(closuresRes.data?.data || []);
       setPayments(paymentsRes.data?.data || []);
     } catch (error) {
       toast.error("Failed to load payment reports data");
@@ -57,7 +57,7 @@ export default function PaymentReportsPage() {
     return true;
   });
 
-  const periodOptions = [...new Set(periodClosures.map((c) => c.periodLabel))].filter(Boolean);
+  const periodOptions = [...new Set(period_closures.map((c) => c.periodLabel))].filter(Boolean);
 
   if (loading) {
     return (

@@ -24,7 +24,7 @@ export default function JobSessionTimer({ taskId, userId, onSessionChange }) {
     startSession, pauseSession, resumeSession, completeSession
   } = useJobSession(taskId, userId);
 
-  const [jobTypes, setJobTypes] = useState([]);
+  const [job_types, setjob_types] = useState([]);
   const [categories, setCategories] = useState([]);
   const [selectedJobTypeId, setSelectedJobTypeId] = useState(null);
   const [showSelector, setShowSelector] = useState(false);
@@ -32,16 +32,16 @@ export default function JobSessionTimer({ taskId, userId, onSessionChange }) {
 
   // ── Fetch job types grouped by category ──
   useEffect(() => {
-    const fetchJobTypes = async () => {
+    const fetchjob_types = async () => {
       setLoadingTypes(true);
       try {
         const [catRes, typeRes] = await Promise.all([
-          axiosInstance.post('/populate/list/jobcategories', {
+          axiosInstance.post('/populate/list/job_categories', {
             filter: { isActive: true },
             sort: { order: 1 },
             limit: 50
           }),
-          axiosInstance.post('/populate/list/jobtypes', {
+          axiosInstance.post('/populate/list/job_types', {
             filter: { isActive: true },
             sort: { order: 1 },
             limit: 100,
@@ -49,27 +49,27 @@ export default function JobSessionTimer({ taskId, userId, onSessionChange }) {
           })
         ]);
         setCategories(catRes.data?.data || []);
-        setJobTypes(typeRes.data?.data || []);
+        setjob_types(typeRes.data?.data || []);
       } catch (err) {
         console.error('[JobSessionTimer] Error loading job types:', err);
       } finally {
         setLoadingTypes(false);
       }
     };
-    fetchJobTypes();
+    fetchjob_types();
   }, []);
 
   // ── Group job types by category ──
   const groupedTypes = categories.map(cat => ({
     ...cat,
-    types: jobTypes.filter(jt => {
+    types: job_types.filter(jt => {
       const catId = typeof jt.categoryId === 'object' ? jt.categoryId?._id : jt.categoryId;
       return catId === cat._id;
     })
   })).filter(g => g.types.length > 0);
 
   // ── Get selected job type info ──
-  const selectedType = jobTypes.find(jt => jt._id === selectedJobTypeId);
+  const selectedType = job_types.find(jt => jt._id === selectedJobTypeId);
 
   // ── Handlers ──
   const handleStart = async () => {

@@ -29,7 +29,11 @@ const MasterDataListView = ({ config }) => {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const res = await axiosInstance.post(`/populate/read/${model}`, { limit: 1000 });
+      const payload = {
+        limit: 1000,
+        ...(list.populateFields ? { populate: list.populateFields } : {})
+      };
+      const res = await axiosInstance.post(`/populate/read/${model}`, payload);
       let rows = res.data?.data || [];
       if (list.cleanData) rows = rows.map(list.cleanData);
       if (list.mapTableData) rows = rows.map(list.mapTableData);
@@ -46,16 +50,20 @@ const MasterDataListView = ({ config }) => {
     fetchData();
   }, [model]);
 
-  const goToForm = (id) => navigate(entityFormPath(basePath, id));
+  const goToForm = (target) => {
+    const id = typeof target === "object" && target !== null ? (target._id || target.id) : target;
+    navigate(entityFormPath(basePath, id));
+  };
 
   const handleDelete = async (row) => {
+    const id = row._id || row.id;
     const msg =
       typeof list.confirmDelete === "function"
         ? list.confirmDelete(row)
         : list.confirmDelete || "Are you sure you want to delete this item?";
     if (!window.confirm(msg)) return;
     try {
-      await axiosInstance.delete(`/populate/delete/${model}/${row._id}`);
+      await axiosInstance.delete(`/populate/delete/${model}/${id}`);
       toast.success(list.deleteSuccess || "Deleted successfully");
       fetchData();
     } catch (err) {
@@ -86,7 +94,7 @@ const MasterDataListView = ({ config }) => {
           data={data}
           customColumns={list.customColumns}
           hiddenColumns={list.hiddenColumns || ["_id", "createdAt", "updatedAt", "__v"]}
-          onEdit={(row) => goToForm(row._id)}
+          onEdit={(row) => goToForm(row)}
           onDelete={list.disableDelete ? undefined : handleDelete}
           customRender={list.customRender}
           loading={loading}

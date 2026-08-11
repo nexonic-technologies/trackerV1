@@ -59,7 +59,7 @@ Introduce a dynamic, directory-scanning registry: [servicesCache.js](file:///E:/
 
 ### Consequences
 - **Benefits**: Loose coupling; services are independent and pluggable. Adding business rules to a model is as simple as adding a `.js` file with matching model naming to the `services/` directory.
-- **Trade-offs**: Relies on a strict naming convention. If a model name is `commentsthreads`, the service filename must match exactly (`commentsthreads.js`) or it will be skipped by the dynamic loader.
+- **Trade-offs**: Relies on a strict naming convention. If a model name is `comments_threads`, the service filename must match exactly (`comments_threads.js`) or it will be skipped by the dynamic loader.
 
 ---
 
@@ -122,7 +122,7 @@ Security & Access Control
 Hardcoding access rules (e.g., `if (role === 'employee' && userId !== document.employeeId) throw error;`) inside controllers makes auditing permissions difficult, increases code verbosity, and makes it hard for non-developers to verify compliance.
 
 ### Decision
-Maintain a centralized JSON configuration matrix (`AccessPolicies.json`) and run all populate queries through a single policy engine [policyEngine.js](file:///E:/Loigmax/Tracker/backend/src/utils/policy/policyEngine.js):
+Maintain a centralized JSON configuration matrix (`access_policies.json`) and run all populate queries through a single policy engine [policyEngine.js](file:///E:/Loigmax/Tracker/backend/src/utils/policy/policyEngine.js):
 - Rules are defined as declarative JSON metadata.
 - Fine-grained access parameters (such as checking ownership, manager relations, or reference checks) are executed by context handlers inside `utils/policy/registry/` (e.g., `isSelf.js`, `isManager.js`).
 - Fields visibility mapping (`allowAccess` and `forbiddenAccess`) is resolved at this layer before database execution.

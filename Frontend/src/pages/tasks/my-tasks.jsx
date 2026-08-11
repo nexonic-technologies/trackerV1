@@ -36,7 +36,7 @@ const MyTasks = () => {
   const [groupBy, setGroupBy] = useState("status");
   const [viewMode, setViewMode] = useState("board");
   const [employees, setEmployees] = useState([]);
-  const [taskTypes, setTaskTypes] = useState([]);
+  const [task_types, settask_types] = useState([]);
   const [showFilters, setShowFilters] = useState(false);
 
   const [search, setSearch] = useState("");
@@ -74,10 +74,10 @@ const MyTasks = () => {
         axiosInstance.post("/populate/read/employees", {
           fields: "basicInfo.firstName,basicInfo.lastName,basicInfo.profileImage",
         }),
-        axiosInstance.post("/populate/read/tasktypes"),
+        axiosInstance.post("/populate/read/task_types"),
       ]);
       setEmployees(eRes.data.data || []);
-      setTaskTypes(tRes.data.data || []);
+      settask_types(tRes.data.data || []);
     } catch (e) { console.error(e); }
   };
 
@@ -231,8 +231,8 @@ const MyTasks = () => {
           <button
             onClick={() => setShowFilters(v => !v)}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-tracker-md text-[12px] font-semibold border transition-colors ${showFilters || activeFilters > 0
-                ? "border-[var(--module-project)] bg-[var(--module-project-light)] text-[var(--module-project)]"
-                : "border-hairline bg-surface text-ink-muted hover:text-ink"
+              ? "border-[var(--module-project)] bg-[var(--module-project-light)] text-[var(--module-project)]"
+              : "border-hairline bg-surface text-ink-muted hover:text-ink"
               }`}
           >
             <SlidersHorizontal size={13} />
@@ -318,7 +318,7 @@ const MyTasks = () => {
             onCardMove={handleCardMove}
             onCardUpdate={handleCardUpdate}
             employees={employees}
-            taskTypes={taskTypes}
+            task_types={task_types}
             showClientFilter={false}
             showFollowerFilter={false}
             hideHeader={true}

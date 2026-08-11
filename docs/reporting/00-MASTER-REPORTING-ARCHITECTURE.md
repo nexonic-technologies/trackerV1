@@ -36,7 +36,7 @@ Every number presented in a report must be traceable to the individual records t
 | Module | Plan Document | Reports | Models Used |
 |---|---|:---:|---|
 | HRMS | [HRMS-Reporting-Plan.md](./HRMS-Reporting-Plan.md) | 23 | Employee, Attendance, Leave, Payroll, PayrollRun, SalaryStructure, Onboarding, Candidate |
-| Tasks | [Tasks-Reporting-Plan.md](./Tasks-Reporting-Plan.md) | 9 | Tasks, Sprint, MileStone, TimeTrackerSession, DailyActivity |
+| Tasks | [Tasks-Reporting-Plan.md](./Tasks-Reporting-Plan.md) | 9 | Tasks, Sprint, MileStone, time_tracker_session, DailyActivity |
 | Helpdesk | [Helpdesk-Reporting-Plan.md](./Helpdesk-Reporting-Plan.md) | 10 | Ticket, TicketComment, TicketStatusHistory, TicketAssignment |
 | Assets | [Assets-Reporting-Plan.md](./Assets-Reporting-Plan.md) | 11 | Asset, AssetAllocation, AssetIncident, AssetRepair, AssetPurchase |
 | CRM | [CRM-Reporting-Plan.md](./CRM-Reporting-Plan.md) | 11 | Client, Quotation, OrderAcknowledgment, Collection, Payment, CRMActivity |
@@ -233,7 +233,7 @@ Column Level    — Which fields appear in the result?
 | Employee | ✗ | ✗ | ✗ | ✓ |
 
 ### 4.3 No Second Permission System
-Reports reuse the existing `accessPolicies` / `policyEngine.js` framework. A separate "reporting permission" table must NOT be introduced. The `permissionResolver.js` reads from existing policy records.
+Reports reuse the existing `access_policies` / `policyEngine.js` framework. A separate "reporting permission" table must NOT be introduced. The `permissionResolver.js` reads from existing policy records.
 
 ---
 
@@ -333,7 +333,7 @@ These rules are non-negotiable across all module reports:
 
 2. **Payroll data immutability:** All payroll reports (H-15, H-16, H-17, H-18, H-19) read from `Payroll.earnedBreakdown` (frozen at compute time). They must never recalculate earnings from `SalaryStructure` — that data may have changed since the payroll run.
 
-3. **Status values from StatusConfig:** No report hardcodes status values like `'Completed'` or `'Approved'`. Status filter options must be loaded from the `statusconfigs` collection for the relevant model. This ensures reports remain accurate when statuses are reconfigured.
+3. **Status values from status_configs:** No report hardcodes status values like `'Completed'` or `'Approved'`. Status filter options must be loaded from the `status_configss` collection for the relevant model. This ensures reports remain accurate when statuses are reconfigured.
 
 4. **Drill-down count invariance:** The count in a KPI card must always equal the count of records returned by its drill-down. The aggregation pipeline that produced the KPI count and the filter that generates the drill-down list must be derived from the same source filter — enforced by `drillDownResolver`.
 

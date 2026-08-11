@@ -127,7 +127,9 @@ class _WorkTabState extends State<WorkTab> {
         final subtitle = (item['subtitle'] as String).toLowerCase();
         final category = (item['category'] as String).toLowerCase();
         final q = _searchQuery.toLowerCase();
-        return title.contains(q) || subtitle.contains(q) || category.contains(q);
+        return title.contains(q) ||
+            subtitle.contains(q) ||
+            category.contains(q);
       }
       return true;
     }).toList();
@@ -182,7 +184,9 @@ class _WorkTabState extends State<WorkTab> {
                       hintText: 'Search any module or tool...',
                       hintStyle: TextStyle(
                         fontSize: 14,
-                        color: isDark ? AppColors.darkInkSubtle : AppColors.inkSubtle,
+                        color: isDark
+                            ? AppColors.darkInkSubtle
+                            : AppColors.inkSubtle,
                       ),
                       border: InputBorder.none,
                     ),
@@ -196,7 +200,9 @@ class _WorkTabState extends State<WorkTab> {
                     },
                     child: Icon(
                       Icons.cancel_rounded,
-                      color: isDark ? AppColors.darkInkSubtle : AppColors.inkSubtle,
+                      color: isDark
+                          ? AppColors.darkInkSubtle
+                          : AppColors.inkSubtle,
                       size: 20,
                     ),
                   ),
@@ -271,7 +277,9 @@ class _WorkTabState extends State<WorkTab> {
                     Icon(
                       Icons.search_off_rounded,
                       size: 48,
-                      color: isDark ? AppColors.darkInkSubtle : AppColors.inkSubtle,
+                      color: isDark
+                          ? AppColors.darkInkSubtle
+                          : AppColors.inkSubtle,
                     ),
                     const SizedBox(height: 12),
                     Text(
@@ -279,7 +287,9 @@ class _WorkTabState extends State<WorkTab> {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
-                        color: isDark ? AppColors.darkInkSubtle : AppColors.inkMuted,
+                        color: isDark
+                            ? AppColors.darkInkSubtle
+                            : AppColors.inkMuted,
                       ),
                     ),
                   ],
@@ -294,7 +304,9 @@ class _WorkTabState extends State<WorkTab> {
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.8,
-                  color: isDark ? AppColors.darkInkSubtle : AppColors.inkTertiary,
+                  color: isDark
+                      ? AppColors.darkInkSubtle
+                      : AppColors.inkTertiary,
                 ),
               ),
               const SizedBox(height: 10),
@@ -302,7 +314,7 @@ class _WorkTabState extends State<WorkTab> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: entry.value.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (context, idx) {
                   final item = entry.value[idx];
                   return _ModuleCard(
@@ -428,9 +440,7 @@ class _ModuleCard extends StatelessWidget {
                 color: isDark ? color.withValues(alpha: 0.18) : bgColor,
                 borderRadius: BorderRadius.circular(14.0),
               ),
-              child: Center(
-                child: Icon(icon, color: color, size: 24),
-              ),
+              child: Center(child: Icon(icon, color: color, size: 24)),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -450,7 +460,9 @@ class _ModuleCard extends StatelessWidget {
                     subtitle,
                     style: TextStyle(
                       fontSize: 12,
-                      color: isDark ? AppColors.darkInkSubtle : AppColors.inkSubtle,
+                      color: isDark
+                          ? AppColors.darkInkSubtle
+                          : AppColors.inkSubtle,
                     ),
                   ),
                 ],

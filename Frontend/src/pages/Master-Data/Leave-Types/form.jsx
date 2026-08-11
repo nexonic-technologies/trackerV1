@@ -1,4 +1,4 @@
 import { createFormPage } from "../_simpleModuleFactory";
-import { leaveTypesConfig } from "./config";
+import { leave_typesConfig } from "./config";
 
-export default createFormPage(leaveTypesConfig);
+export default createFormPage(leave_typesConfig);

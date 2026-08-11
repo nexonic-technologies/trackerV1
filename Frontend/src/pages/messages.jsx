@@ -54,7 +54,7 @@ export default function Messages() {
         if (activeRes.data?.onlineUserIds) {
           setOnlineUserIds(new Set(activeRes.data.onlineUserIds));
         }
-      } catch (_) {}
+      } catch (_) { }
 
       // 3. Select target member if specified in URL query
       if (targetChatUserId) {
@@ -106,7 +106,7 @@ export default function Messages() {
     const fetchHistory = async () => {
       setLoadingHistory(true);
       try {
-        const res = await axiosInstance.post('/populate/read/teammessages', {
+        const res = await axiosInstance.post('/populate/read/team_messages', {
           filter: { conversationId },
           sort: { createdAt: 1 },
           limit: 200
@@ -160,7 +160,7 @@ export default function Messages() {
     scrollToBottom();
 
     try {
-      await axiosInstance.post('/populate/create/teammessages', {
+      await axiosInstance.post('/populate/create/team_messages', {
         conversationId,
         sender: user.id,
         recipient: memberId,
@@ -203,7 +203,7 @@ export default function Messages() {
 
       {/* Main Chat Shell */}
       <div className="flex-1 bg-surface border border-hairline rounded-tracker-lg overflow-hidden flex shadow-sm min-h-0">
-        
+
         {/* Left Contacts Sidebar */}
         <div className="w-80 sm:w-80 border-r border-hairline flex flex-col bg-surface">
           {/* Search Contacts */}
@@ -237,11 +237,10 @@ export default function Messages() {
                   <button
                     key={emp._id}
                     onClick={() => setSelectedMember(emp)}
-                    className={`w-full p-3 flex items-center gap-3 text-left transition-all cursor-pointer ${
-                      isSelected
+                    className={`w-full p-3 flex items-center gap-3 text-left transition-all cursor-pointer ${isSelected
                         ? "bg-indigo-50 dark:bg-indigo-950/30 border-l-4 border-indigo-500"
                         : "hover:bg-surface-1"
-                    }`}
+                      }`}
                   >
                     <div className="relative flex-shrink-0">
                       <ProfileImage
@@ -250,9 +249,8 @@ export default function Messages() {
                         lastName={emp.basicInfo?.lastName}
                         size="xs"
                       />
-                      <span className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-surface ${
-                        isOnline ? "bg-emerald-500" : "bg-slate-400"
-                      }`} />
+                      <span className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-surface ${isOnline ? "bg-emerald-500" : "bg-slate-400"
+                        }`} />
                     </div>
 
                     <div className="flex-1 min-w-0">
@@ -260,9 +258,8 @@ export default function Messages() {
                         <p className={`text-xs font-semibold truncate ${isSelected ? "text-indigo-600 dark:text-indigo-400" : "text-ink"}`}>
                           {empName}
                         </p>
-                        <span className={`text-[9px] font-semibold px-1.5 py-0.5 rounded-full ${
-                          isOnline ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400" : "bg-slate-100 text-slate-500 dark:bg-slate-800"
-                        }`}>
+                        <span className={`text-[9px] font-semibold px-1.5 py-0.5 rounded-full ${isOnline ? "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400" : "bg-slate-100 text-slate-500 dark:bg-slate-800"
+                          }`}>
                           {isOnline ? "Online" : "Offline"}
                         </span>
                       </div>
@@ -278,7 +275,7 @@ export default function Messages() {
         {/* Right Active Chat Pane */}
         {selectedMember ? (
           <div className="flex-1 flex flex-col bg-surface-1 min-w-0">
-            
+
             {/* Header */}
             <div className="p-3.5 px-4 bg-surface border-b border-hairline flex items-center justify-between flex-shrink-0">
               <div className="flex items-center gap-3">
@@ -289,9 +286,8 @@ export default function Messages() {
                     lastName={selectedMember.basicInfo?.lastName}
                     size="xs"
                   />
-                  <span className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-surface ${
-                    onlineUserIds.has(selectedMember._id.toString()) ? "bg-emerald-500" : "bg-slate-400"
-                  }`} />
+                  <span className={`absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2 border-surface ${onlineUserIds.has(selectedMember._id.toString()) ? "bg-emerald-500" : "bg-slate-400"
+                    }`} />
                 </div>
                 <div>
                   <h3 className="text-xs font-bold text-ink">
@@ -324,11 +320,10 @@ export default function Messages() {
                       key={idx}
                       className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}
                     >
-                      <div className={`max-w-[75%] px-3.5 py-2 rounded-2xl text-xs leading-relaxed ${
-                        isMe
+                      <div className={`max-w-[75%] px-3.5 py-2 rounded-2xl text-xs leading-relaxed ${isMe
                           ? "bg-indigo-600 text-white rounded-br-none"
                           : "bg-surface border border-hairline text-ink rounded-bl-none shadow-2xs"
-                      }`}>
+                        }`}>
                         <p className="whitespace-pre-wrap break-words">{msg.text}</p>
                       </div>
                       <span className="text-[9px] text-ink-subtle mt-1 px-1">{msg.time}</span>

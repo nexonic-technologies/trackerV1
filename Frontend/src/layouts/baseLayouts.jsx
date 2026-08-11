@@ -3,16 +3,16 @@ import { useAuth } from "../context/authProvider.jsx";
 import routes from "~react-pages";
 import Sidebar from "./sidebar.jsx";
 import TopNavBar from "./topNavBar.jsx";
+import PlatformAdminLayout from "./PlatformAdminLayout.jsx";
 import Login from "../pages/login.jsx";
 import ForgotPassword from "../pages/forgotPassword.jsx";
 import ResetPassword from "../pages/resetPassword.jsx";
-import AcademyLayout from "../pages/academy/index.jsx"
-import { useState, useEffect, useCallback, memo, useRef } from "react";
+import AcademyLayout from "../pages/academy/index.jsx";
+import { useState, useEffect, useCallback, useMemo, memo, useRef } from "react";
 import ModernLoader from "../components/Common/ModernLoader.jsx";
 import { ErrorBoundary } from "../components/ErrorBoundary.jsx";
 
-// Memoized static layout components — only re-render when their own props change,
-// NOT when location changes in the parent BaseLayout.
+// Memoized static layout components
 const MemoSidebar = memo(Sidebar);
 const MemoTopNavBar = memo(TopNavBar);
 
@@ -57,8 +57,38 @@ const NavigationLoader = memo(() => {
 
 const BaseLayout = () => {
   const location = useLocation();
-  const element = useRoutes(routes);
   const { user, loading } = useAuth();
+  const tenantSlug = user?.tenantSlug || localStorage.getItem("x-tenant-slug") || "admin";
+
+  const tenantRoutes = useMemo(() => {
+    const expanded = [];
+    for (const r of routes) {
+      expanded.push(r);
+      if (r.path) {
+        if (r.path.startsWith("admin/")) {
+          const subPath = r.path.replace(/^admin\//, "");
+          // Standalone Platform Admin routes without tenant slug
+          expanded.push({
+            ...r,
+            path: `platform-admin/${subPath}`,
+          });
+          // Backward compatible tenant-prefixed routes
+          expanded.push({
+            ...r,
+            path: `/:tenantSlug/${subPath}`,
+          });
+        } else {
+          expanded.push({
+            ...r,
+            path: `/:tenantSlug/${r.path}`,
+          });
+        }
+      }
+    }
+    return expanded;
+  }, []);
+
+  const element = useRoutes(tenantRoutes);
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   // Stable callbacks — declared at the top before any early returns to respect the Rules of Hooks
@@ -82,7 +112,6 @@ const BaseLayout = () => {
 
   const publicPaths = ["/login", "/forgot-password", "/reset-password", "/academy"];
 
-
   if (loading) {
     return (
       <div className="flex items-center justify-center h-screen bg-canvas">
@@ -94,18 +123,38 @@ const BaseLayout = () => {
     );
   }
 
-  if (!user && !publicPaths.includes(location.pathname)) {
-    return <Navigate to="/login" replace />;
-  }
-
-  if (user && publicPaths.includes(location.pathname)) {
-    return <Navigate to="/dashboard" replace />;
-  }
-
   if (location.pathname === "/login") return <Login />;
   if (location.pathname === "/forgot-password") return <ForgotPassword />;
   if (location.pathname === "/reset-password") return <ResetPassword />;
   if (location.pathname === "/academy") return <AcademyLayout />;
+
+  if (!user && !publicPaths.includes(location.pathname)) {
+    return <Navigate to="/login" replace />;
+  }
+
+  const isPlatformAdminRoute = location.pathname.startsWith('/platform-admin');
+
+  if (user && publicPaths.includes(location.pathname)) {
+    const isGlobalAdmin = user.userType === 'global_admin' || user.isGlobalAdmin;
+    const landingPath = isGlobalAdmin ? `/platform-admin/tenant-management` : `/${tenantSlug}/dashboard`;
+    return <Navigate to={landingPath} replace />;
+  }
+
+  if (user && !isPlatformAdminRoute) {
+    const isTenantPrefixed = location.pathname.startsWith(`/${tenantSlug}/`) || location.pathname === `/${tenantSlug}`;
+    if (!isTenantPrefixed) {
+      if (location.pathname === "/" || location.pathname === "/dashboard" || location.pathname === "/dashboard/") {
+        const isGlobalAdmin = user.userType === 'global_admin' || user.isGlobalAdmin;
+        const landingPath = isGlobalAdmin ? `/platform-admin/tenant-management` : `/${tenantSlug}/dashboard`;
+        return <Navigate to={landingPath} replace />;
+      }
+      return <Navigate to={`/${tenantSlug}${location.pathname.startsWith('/') ? '' : '/'}${location.pathname}${location.search}`} replace />;
+    }
+  }
+
+  if (isPlatformAdminRoute) {
+    return <PlatformAdminLayout fallbackElement={element} />;
+  }
 
   return (
     <div className="lmx-app-shell">

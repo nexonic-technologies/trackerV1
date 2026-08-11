@@ -1,6 +1,6 @@
 // models/Grant.js
 // Maps designations/roles to UI capabilities for frontend visibility
-// This does NOT replace AccessPolicies - it only controls UI display
+// This does NOT replace access_policies - it only controls UI display
 
 import mongoose from "mongoose";
 
@@ -13,14 +13,14 @@ const GrantSchema = new mongoose.Schema({
   designationId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'designations',
-    required: function() {
+    required: function () {
       return this.granteeType === 'designation' || this.granteeType === 'designation_role';
     }
   },
   roleId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'roles',
-    required: function() {
+    required: function () {
       return this.granteeType === 'role' || this.granteeType === 'designation_role';
     }
   },
@@ -34,7 +34,7 @@ const GrantSchema = new mongoose.Schema({
     enum: ['allow', 'deny'],
     required: true
   }
-}, { 
+}, {
   timestamps: true,
   collection: 'grants'
 });

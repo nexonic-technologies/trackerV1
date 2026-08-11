@@ -8,4 +8,18 @@ export const shiftsConfig = buildSimpleModule({
   singularName: "Shift",
   fields: shiftFormFields,
   submitButton: shiftSubmit,
+  list: {
+    customColumns: [
+      "name",
+      "startTime",
+      "endTime",
+      "applicableGender",
+      "workingHours",
+      "breakDuration",
+      "overtimeThreshold",
+      "weeklyOff",
+      "alternateWeeklyOff",
+      "Status",
+    ],
+  },
 });

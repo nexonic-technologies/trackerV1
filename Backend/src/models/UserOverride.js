@@ -1,6 +1,6 @@
 // models/UserOverride.js
 // User-specific UI capability overrides for frontend visibility
-// This does NOT replace AccessPolicies - it only controls UI display
+// This does NOT replace access_policies - it only controls UI display
 
 import mongoose from "mongoose";
 
@@ -23,7 +23,7 @@ const UserOverrideSchema = new mongoose.Schema({
       required: true
     }
   }]
-}, { 
+}, {
   timestamps: true,
   collection: 'useroverrides'
 });

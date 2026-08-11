@@ -1,7 +1,7 @@
 // src/crud/buildReadQuery.js
 import { getModel } from "../utils/appRegistry.js";
 import { getAllServices } from "../utils/servicesCache.js";
-import { getPolicy } from "../utils/cache.js";
+import { getPolicy, getRoleMeta } from "../utils/cache.js";
 import { pathToFileURL } from "url";
 import { buildMongoFilter } from "../utils/mongoFilterCompiler.js";
 import queryOptimizer from "../utils/queryOptimizer.js";
@@ -27,7 +27,7 @@ export default async function buildReadQuery(ctx) {
   const role = user?.role;
   const userId = user?.id;
 
-  const Model = getModel(modelName);
+  const Model = ctx.tenantContext?.getModel ? ctx.tenantContext.getModel(modelName) : getModel(modelName);
   if (!Model) throw new Error(`Model "${modelName}" not found`);
 
   const cacheKey = queryOptimizer.getCacheKey(modelName, { docId, filter, role, userId }, { fields, populateFields });
@@ -144,6 +144,17 @@ export default async function buildReadQuery(ctx) {
 
 
   const mongoFilter = buildMongoFilter(filter) || {};
+
+  // Auto-normalize role name in query filter to ObjectId if schema field expects ObjectId
+  if (mongoFilter.role && typeof mongoFilter.role === 'string' && !/^[0-9a-fA-F]{24}$/.test(mongoFilter.role)) {
+    const rolePath = Model.schema.path('role');
+    if (rolePath && (rolePath.instance === 'ObjectID' || rolePath.instance === 'ObjectId' || rolePath.options?.ref === 'roles')) {
+      const meta = getRoleMeta(mongoFilter.role);
+      if (meta && meta.id) {
+        mongoFilter.role = meta.id;
+      }
+    }
+  }
 
   const hasIsActive = !!Model.schema.path('isActive');
   const hasIsDeleted = !!Model.schema.path('isDeleted');

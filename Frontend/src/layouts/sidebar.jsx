@@ -33,6 +33,17 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
   // No separate API call needed — permissions are already applied.
   const navItems = navigation;
 
+  const tenantSlug = localStorage.getItem("x-tenant-slug") || "admin";
+
+  const getCleanRoute = (route) => {
+    if (!route) return "/dashboard";
+    if (route.startsWith(`/${tenantSlug}/`)) {
+      return route.substring(tenantSlug.length + 1);
+    }
+    if (route === `/${tenantSlug}`) return "/dashboard";
+    return route;
+  };
+
   // Auto-expand parent items when location changes to a child route
   useEffect(() => {
     if (!navItems || navItems.length === 0) return;
@@ -41,7 +52,8 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
     const idsToExpand = new Set();
 
     const checkNode = (node) => {
-      let isMatch = node.mainRoute === currentPath;
+      const cleanRoute = getCleanRoute(node.mainRoute);
+      let isMatch = node.mainRoute === currentPath || cleanRoute === currentPath;
       if (node.children && node.children.length > 0) {
         for (const child of node.children) {
           if (checkNode(child)) {
@@ -89,15 +101,17 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
       }
     } else {
       window.__navStartTime = performance.now();
-      window.__targetRoute = item.mainRoute || item.title || 'Page';
-      navigate(item.mainRoute);
+      const targetRoute = getCleanRoute(item.mainRoute);
+      window.__targetRoute = targetRoute || item.title || 'Page';
+      navigate(targetRoute);
     }
   };
 
   const renderNavItem = (item, level = 0) => {
     const isChild = level > 0;
     const iconName = getIconifyName(item.icon?.iconName);
-    const isActive = location.pathname === item.mainRoute;
+    const cleanRoute = getCleanRoute(item.mainRoute);
+    const isActive = location.pathname === item.mainRoute || location.pathname === cleanRoute;
     const isExpanded = expandedItems.has(item._id);
     const hasChildren = item.children && item.children.length > 0;
 
@@ -213,10 +227,14 @@ const Sidebar = ({ isOpen, onClose, onOpen }) => {
 
       {/* Navigation */}
       <nav className="flex-1 py-3 space-y-0.5 overflow-y-auto overflow-x-hidden scrollbar-hide">
-        {permLoading || navItems.length === 0 ? (
+        {permLoading ? (
           <div className="px-3 py-6 flex flex-col items-center gap-2">
             <div className="h-5 w-5 border-2 border-hairline border-t-accent rounded-full animate-spin flex-shrink-0" />
             <p className={`text-xs text-ink-subtle whitespace-nowrap transition-opacity duration-300 ${isExpandedView ? "opacity-100" : "opacity-0 hidden"}`}>Loading menu…</p>
+          </div>
+        ) : navItems.length === 0 ? (
+          <div className={`px-3 py-6 flex flex-col items-center gap-1 transition-opacity duration-300 ${isExpandedView ? "opacity-100" : "opacity-0"}`}>
+            <p className="text-xs text-ink-subtle text-center">No menu items configured</p>
           </div>
         ) : (
           <>

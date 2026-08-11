@@ -1,4 +1,4 @@
 import { createFormPage } from "../_simpleModuleFactory";
-import { leavePoliciesConfig } from "./config";
+import { leave_policiesConfig } from "./config";
 
-export default createFormPage(leavePoliciesConfig);
+export default createFormPage(leave_policiesConfig);

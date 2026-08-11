@@ -121,8 +121,8 @@ const SearchableMultiSelect = ({ label, icon: Icon, required, items = [], select
                     key={item._id}
                     onClick={() => toggleItem(item._id)}
                     className={`flex items-center justify-between px-2.5 py-2 rounded-md text-xs cursor-pointer select-none transition-colors ${isSelected
-                        ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 font-semibold"
-                        : "hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300"
+                      ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 font-semibold"
+                      : "hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300"
                       }`}
                   >
                     <span className="truncate">{name}</span>
@@ -146,8 +146,8 @@ const TaskFormPage = () => {
 
   // Master Data States
   const [clients, setClients] = useState([]);
-  const [projectTypes, setProjectTypes] = useState([]);
-  const [taskTypes, setTaskTypes] = useState([]);
+  const [project_types, setproject_types] = useState([]);
+  const [task_types, settask_types] = useState([]);
   const [employees, setEmployees] = useState([]);
   const [globalMilestones, setGlobalMilestones] = useState([]);
   const [loadingData, setLoadingData] = useState(true);
@@ -190,9 +190,9 @@ const TaskFormPage = () => {
       try {
         setLoadingData(true);
         const [cRes, ptRes, ttRes, eRes, mRes] = await Promise.all([
-          axiosInstance.post("/populate/read/clients", { fields: "name,projectTypes,milestones,Status" }),
-          axiosInstance.post("/populate/read/projecttypes", { fields: "name" }),
-          axiosInstance.post("/populate/read/tasktypes", { fields: "name" }),
+          axiosInstance.post("/populate/read/clients", { fields: "name,project_types,milestones,Status" }),
+          axiosInstance.post("/populate/read/project_types", { fields: "name" }),
+          axiosInstance.post("/populate/read/task_types", { fields: "name" }),
           axiosInstance.post("/populate/read/employees", { fields: "basicInfo.firstName,basicInfo.lastName,basicInfo.profileImage" }),
           axiosInstance.post("/populate/read/milestones", { fields: "name,Status" }).catch(() => ({ data: { data: [] } })),
         ]);
@@ -200,8 +200,8 @@ const TaskFormPage = () => {
         if (isMounted) {
           const activeClients = (cRes.data?.data || []).filter(c => c.Status === "Active");
           setClients(activeClients);
-          setProjectTypes(ptRes.data?.data || []);
-          setTaskTypes(ttRes.data?.data || []);
+          setproject_types(ptRes.data?.data || []);
+          settask_types(ttRes.data?.data || []);
           setEmployees(eRes.data?.data || []);
           setGlobalMilestones((mRes.data?.data || []).filter(m => m.Status !== "Inactive"));
         }
@@ -365,9 +365,9 @@ const TaskFormPage = () => {
   const currentClient = clients.find(c => c._id === formData.clientId);
 
   // Available product types for selected client
-  const availableProjectTypes = currentClient?.projectTypes?.length
-    ? projectTypes.filter(pt => currentClient.projectTypes.some(id => (id._id || id).toString() === pt._id.toString()))
-    : projectTypes;
+  const availableproject_types = currentClient?.project_types?.length
+    ? project_types.filter(pt => currentClient.project_types.some(id => (id._id || id).toString() === pt._id.toString()))
+    : project_types;
 
   // Combine client specific milestones and global milestones
   const clientMilestonesFormatted = (currentClient?.milestones || []).map(m => ({
@@ -556,8 +556,8 @@ const TaskFormPage = () => {
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
                 className={`border rounded-lg transition-all ${isDragging
-                    ? "border-indigo-500 bg-indigo-50/20 dark:bg-indigo-950/20"
-                    : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"
+                  ? "border-indigo-500 bg-indigo-50/20 dark:bg-indigo-950/20"
+                  : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"
                   }`}
               >
                 <textarea
@@ -785,7 +785,7 @@ const TaskFormPage = () => {
                 required
               >
                 <option value="">Select Product</option>
-                {availableProjectTypes.map(pt => (
+                {availableproject_types.map(pt => (
                   <option key={pt._id} value={pt._id}>{pt.name}</option>
                 ))}
               </select>
@@ -854,7 +854,7 @@ const TaskFormPage = () => {
                 required
               >
                 <option value="">Select Category</option>
-                {taskTypes.map(tt => (
+                {task_types.map(tt => (
                   <option key={tt._id} value={tt._id}>{tt.name}</option>
                 ))}
               </select>

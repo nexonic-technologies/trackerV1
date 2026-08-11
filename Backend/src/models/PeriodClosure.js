@@ -1,7 +1,7 @@
 // src/models/PeriodClosure.js
 import mongoose from 'mongoose';
 
-const PeriodClosureSchema = new mongoose.Schema({
+const period_closureSchema = new mongoose.Schema({
   // Human-readable period label for UI (e.g., 'April 2026', 'Q1 FY2026-27')
   // This is derived at creation time and stored for display purposes only
   periodLabel: { type: String, required: true },
@@ -10,7 +10,7 @@ const PeriodClosureSchema = new mongoose.Schema({
   startDate: { type: Date, required: true },
   endDate: { type: Date, required: true },
 
-  // Financial year context - derived from GeneralSettings at creation time
+  // Financial year context - derived from general_settings at creation time
   // Used for grouping periods by FY in UI reports
   financialYearLabel: { type: String, required: true }, // e.g., 'FY2026-27'
 
@@ -79,17 +79,17 @@ const PeriodClosureSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 // Indexes for efficient queries
-PeriodClosureSchema.index({ startDate: 1, endDate: 1 });
-PeriodClosureSchema.index({ status: 1, startDate: -1 });
-PeriodClosureSchema.index({ financialYearLabel: 1, startDate: 1 });
-PeriodClosureSchema.index({ 'modules.payroll.closed': 1 });
-PeriodClosureSchema.index({ 'modules.attendance.closed': 1 });
-PeriodClosureSchema.index({ 'modules.expenses.closed': 1 });
+period_closureSchema.index({ startDate: 1, endDate: 1 });
+period_closureSchema.index({ status: 1, startDate: -1 });
+period_closureSchema.index({ financialYearLabel: 1, startDate: 1 });
+period_closureSchema.index({ 'modules.payroll.closed': 1 });
+period_closureSchema.index({ 'modules.attendance.closed': 1 });
+period_closureSchema.index({ 'modules.expenses.closed': 1 });
 
 // Prevent overlapping periods
-PeriodClosureSchema.pre('save', async function(next) {
+period_closureSchema.pre('save', async function (next) {
   if (this.isNew) {
-    const PeriodClosure = mongoose.model('periodclosures');
+    const PeriodClosure = mongoose.model('period_closures');
     const overlapping = await PeriodClosure.findOne({
       $or: [
         { startDate: { $lte: this.endDate }, endDate: { $gte: this.startDate } },
@@ -103,4 +103,4 @@ PeriodClosureSchema.pre('save', async function(next) {
   next();
 });
 
-export default mongoose.model('periodclosures', PeriodClosureSchema);
+export default mongoose.model('period_closures', period_closureSchema);

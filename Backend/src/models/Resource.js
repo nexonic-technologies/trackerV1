@@ -4,7 +4,7 @@
 // Decouples permission keys from Mongoose model names.
 //
 // SideBar.resourceId   → references Resource._id
-// AccessPolicies.modelName → matches Resource.modelName (policy engine)
+// access_policies.modelName → matches Resource.modelName (policy engine)
 // Frontend can("update", "leave") → uses Resource.key
 //
 // If a Mongoose model is renamed (e.g., "leaves" → "leaveRequests"),

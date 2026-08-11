@@ -1,4 +1,4 @@
 import { createFormPage } from "../_simpleModuleFactory";
-import { jobCategoriesConfig } from "./config";
+import { job_categoriesConfig } from "./config";
 
-export default createFormPage(jobCategoriesConfig);
+export default createFormPage(job_categoriesConfig);

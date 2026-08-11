@@ -1,7 +1,7 @@
 // models/CompOffRequest.js
 import { Schema, model } from 'mongoose';
 
-const CompOffRequestSchema = new Schema({
+const comp_off_requestsSchema = new Schema({
   employeeId: { type: Schema.Types.ObjectId, ref: 'employees', required: true, index: true },
   departmentId: { type: Schema.Types.ObjectId, ref: 'departments', index: true },
   workedDate: { type: Date, required: true },
@@ -13,7 +13,7 @@ const CompOffRequestSchema = new Schema({
   expiryDate: { type: Date } // Usually 90 days after workedDate
 }, { timestamps: true });
 
-CompOffRequestSchema.index({ employeeId: 1, workedDate: 1 });
-CompOffRequestSchema.index({ departmentId: 1, status: 1 });
+comp_off_requestsSchema.index({ employeeId: 1, workedDate: 1 });
+comp_off_requestsSchema.index({ departmentId: 1, status: 1 });
 
-export default model('compoffrequests', CompOffRequestSchema);
+export default model('comp_off_requests', comp_off_requestsSchema);

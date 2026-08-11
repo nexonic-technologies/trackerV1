@@ -1,5 +1,5 @@
 import express from 'express';
-import attendanceService from '../services/attendanceService.js';
+import attendancesService from '../services/attendances.js';
 import { monitor } from '../cron/AttendanceCron.js';
 import { authenticateToken } from '../middlewares/authMiddleware.js';
 import { authorize } from '../middlewares/authorize.js';

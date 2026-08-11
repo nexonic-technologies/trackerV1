@@ -27,7 +27,7 @@ const roleSchema = new mongoose.Schema({
     default: true,
     index: true
   },
-  // Incremented when AccessPolicies for this role change.
+  // Incremented when access_policies for this role change.
   // JWT carries this version; if JWT.permissionVersion ≠ role.permissionVersion,
   // the frontend must re-fetch /me/context. Works even without Socket.IO.
   permissionVersion: { type: Number, default: 1 },

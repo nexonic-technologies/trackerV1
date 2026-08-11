@@ -1,4 +1,5 @@
-import Attendance from "../models/Attendance.js";
+import { getTenantModel } from "../tenant/tenantContext.js";
+import { getModel } from "../utils/appRegistry.js";
 import { sendNotification } from "../utils/notificationService.js";
 import { generateNotification } from "../middlewares/notificationMessagePrasher.js";
 import { calculate } from './business/calculate.js';
@@ -11,6 +12,15 @@ import status from './business/attendance/status.js';
 import overtime from './business/time/overtime.js';
 import fine from './business/attendance/fine.js';
 import { buildAttendanceSnapshot } from './business/attendance/snapshot.js';
+
+function resolveAttendanceModel(ctx) {
+  if (ctx && ctx.tenantContext && typeof ctx.tenantContext.getModel === 'function') {
+    try {
+      return ctx.tenantContext.getModel('Attendance');
+    } catch (_) { }
+  }
+  return getTenantModel('Attendance') || getModel('Attendance');
+}
 
 // Explicit Business Calculation Handler Pipeline for Attendance
 const ATTENDANCE_HANDLERS = [
@@ -60,20 +70,20 @@ export async function calculateAttendance(context, options = { save: true }) {
 export async function syncAttendanceForTimeTracker(userId, startTime, endTime, status, duration) {
   const { default: models } = await import('../models/Collection.js');
   const { buildQuery } = await import('../utils/policy/policyEngine.js');
-  
+
   // Get date of the session at midnight UTC to match Attendance date key
   const sessionDate = new Date(startTime);
   sessionDate.setUTCHours(0, 0, 0, 0);
-  
+
   // 1. Find existing Attendance record for the user and date
   let attendance = await models.attendances.findOne({
     employee: userId,
     date: sessionDate
   });
-  
+
   if (!attendance) {
     console.log(`[TimeTrackerSync] No attendance record found for user ${userId} on ${sessionDate.toISOString().split('T')[0]}. Auto-checking in...`);
-    
+
     // Auto-create attendance using buildQuery to trigger validation and hooks
     const employee = await models.employees.findById(userId).populate('professionalInfo.role').lean();
     if (employee) {
@@ -106,10 +116,10 @@ export async function syncAttendanceForTimeTracker(userId, startTime, endTime, s
     if (['Absent', 'Unchecked'].includes(attendance.status)) {
       updates.status = 'Present';
     }
-    
+
     if (status === 'completed') {
       const sessionHours = duration / 3600;
-      
+
       // If punches do not exist, we update checkIn/checkOut and workHours directly on attendance
       if (!attendance.punches || attendance.punches.length === 0) {
         if (!attendance.checkIn) updates.checkIn = startTime;
@@ -131,12 +141,12 @@ export async function syncAttendanceForTimeTracker(userId, startTime, endTime, s
         }
       }
     }
-    
+
     if (Object.keys(updates).length > 0) {
       try {
         const employee = await models.employees.findById(userId).populate('professionalInfo.role').lean();
         const roleId = employee?.professionalInfo?.role?._id?.toString() || employee?.professionalInfo?.role?.toString();
-        
+
         await buildQuery({
           role: roleId || 'Super Admin',
           userId: userId.toString(),
@@ -216,14 +226,14 @@ export default function attendances() {
       const isAgent = body.employeeModel === "agents";
       if (!body.employeeName) {
         if (isAgent) {
-          const { default: Agent } = await import("../models/Agent.js");
-          const agent = await Agent.findById(body.employee || userId).lean();
+          const AgentModel = getTenantModel('Agent') || getModel('Agent');
+          const agent = AgentModel ? await AgentModel.findById(body.employee || userId).lean() : null;
           if (agent) {
             body.employeeName = agent.name;
           }
         } else {
-          const { default: Employee } = await import("../models/Employee.js");
-          const employee = await Employee.findById(body.employee || userId).lean();
+          const EmployeeModel = getTenantModel('Employee') || getModel('Employee');
+          const employee = EmployeeModel ? await EmployeeModel.findById(body.employee || userId).lean() : null;
           if (employee) {
             body.employeeName = `${employee.basicInfo?.firstName || ''} ${employee.basicInfo?.lastName || ''}`.trim();
           }
@@ -237,7 +247,8 @@ export default function attendances() {
     afterCreate: async (ctx) => {
       const { modelName, docId, user } = ctx;
       const userId = user?.id;
-      const attendanceDoc = await Attendance.findById(docId);
+      const AttendanceModel = resolveAttendanceModel(ctx);
+      const attendanceDoc = AttendanceModel ? await AttendanceModel.findById(docId) : null;
       if (!attendanceDoc) return;
 
       const request = attendanceDoc.status;
@@ -249,12 +260,12 @@ export default function attendances() {
           try {
             const { default: models } = await import('../models/Collection.js');
             const { scheduleETARecalculation } = await import('../utils/scheduleETARecalculation.js');
-            
-            await models.operationalevents.updateMany(
+
+            await models.operational_events.updateMany(
               { employeeId: attendanceDoc.employee, type: 'SLA_DELAY', resolvedAt: { $exists: false } },
               { $set: { resolvedAt: new Date() } }
             );
-            
+
             scheduleETARecalculation(attendanceDoc.employee.toString());
           } catch (err) {
             console.error('[AttendanceService] Recovery trigger failed in afterCreate:', err.message);
@@ -287,15 +298,16 @@ export default function attendances() {
     // ---------------- BEFORE UPDATE ----------------
     beforeUpdate: async (ctx) => {
       const { body, docId } = ctx;
-      const attendanceDoc = await Attendance.findById(docId);
+      const AttendanceModel = resolveAttendanceModel(ctx);
+      const attendanceDoc = AttendanceModel ? await AttendanceModel.findById(docId) : null;
       if (!attendanceDoc) return;
 
       // ── Period Closure Lock Check ───────────────────────────────────────────
       try {
         const { default: models } = await import('../models/Collection.js');
-        if (models.periodclosures && attendanceDoc.date) {
+        if (models.period_closures && attendanceDoc.date) {
           const targetDate = new Date(attendanceDoc.date);
-          const closure = await models.periodclosures.findOne({
+          const closure = await models.period_closures.findOne({
             startDate: { $lte: targetDate },
             endDate: { $gte: targetDate },
             status: { $in: ['Closed', 'In Progress'] },
@@ -340,7 +352,7 @@ export default function attendances() {
 
       if (isCheckIn) {
         const newCheckIn = parseIsoDate(body.checkIn);
-        
+
         // Push a new punch block if last punch is closed, or punches are empty
         const lastPunch = punches[punches.length - 1];
         if (!lastPunch || lastPunch.checkOut) {
@@ -349,7 +361,7 @@ export default function attendances() {
             location: body.location
           });
         }
-        
+
         body.punches = punches;
         body.checkIn = attendanceDoc.checkIn || punches[0].checkIn;
         body.checkOut = newCheckOut;
@@ -375,11 +387,12 @@ export default function attendances() {
     afterUpdate: async (ctx) => {
       const { modelName, docId, body, user } = ctx;
       const userId = user?.id;
-      const attendanceDoc = await Attendance.findById(docId);
+      const AttendanceModel = resolveAttendanceModel(ctx);
+      const attendanceDoc = AttendanceModel ? await AttendanceModel.findById(docId) : null;
       if (!attendanceDoc) return;
 
       const request = attendanceDoc.request || attendanceDoc.status;
-      
+
       // Feature: Task Status Domain Service - Auto-Hold tasks on checkout
       if (request === "Check-Out" || request === "Early check-out" || body.checkOut) {
         try {
@@ -392,7 +405,7 @@ export default function attendances() {
 
         try {
           // Auto-pause active time tracking session on checkout
-          const { pauseActiveTimerOnCheckout } = await import('./timetrackersessions.js');
+          const { pauseActiveTimerOnCheckout } = await import('TimeTrackerSessions.js');
           await pauseActiveTimerOnCheckout(attendanceDoc.employee);
         } catch (err) {
           console.error('[AttendanceService] Failed to auto-pause time tracker on checkout:', err);
@@ -405,12 +418,12 @@ export default function attendances() {
           try {
             const { default: models } = await import('../models/Collection.js');
             const { scheduleETARecalculation } = await import('../utils/scheduleETARecalculation.js');
-            
-            await models.operationalevents.updateMany(
+
+            await models.operational_events.updateMany(
               { employeeId: attendanceDoc.employee, type: 'SLA_DELAY', resolvedAt: { $exists: false } },
               { $set: { resolvedAt: new Date() } }
             );
-            
+
             scheduleETARecalculation(attendanceDoc.employee.toString());
           } catch (err) {
             console.error('[AttendanceService] Recovery trigger failed in afterUpdate:', err.message);

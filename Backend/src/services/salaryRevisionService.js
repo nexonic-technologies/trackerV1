@@ -1,6 +1,9 @@
-import SalaryStructure from '../models/SalaryStructure.js';
-import Employee from '../models/Employee.js';
+import models from '../models/Collection.js';
 import lifecycleHistoryService from './lifecycleHistoryService.js';
+
+const SalaryStructure = models.salary_structures;
+const Employee = models.employees;
+
 
 class SalaryRevisionService {
   /**

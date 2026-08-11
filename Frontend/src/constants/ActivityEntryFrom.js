@@ -11,7 +11,7 @@ const ActivityEntryFrom = [
     label: "Project Type",
     name: "projectType",
     type: "AutoComplete",
-    source: "/populate/read/clients/:clientId?fields=projectTypes&populateFields=projectTypes",
+    source: "/populate/read/clients/:clientId?fields=project_types&populateFields=project_types",
     placeholder: "Select Project Type",
     dependsOn: "clientName",
     required: true,
@@ -25,7 +25,7 @@ const ActivityEntryFrom = [
         type: "AutoComplete",
         name: "taskType",
         label: "Task Type",
-        source: "/populate/read/tasktypes",
+        source: "/populate/read/task_types",
       },
       {
         type: "textarea",

@@ -1,4 +1,4 @@
 import { createListPage } from "../_simpleModuleFactory";
-import { attendancePoliciesConfig } from "./config";
+import { attendance_policiesConfig } from "./config";
 
-export default createListPage(attendancePoliciesConfig);
+export default createListPage(attendance_policiesConfig);

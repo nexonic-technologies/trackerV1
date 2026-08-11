@@ -24,7 +24,7 @@ sequenceDiagram
 
 | Model | File | Description | Key Fields | Relationships |
 | :--- | :--- | :--- | :--- | :--- |
-| **Ticket** | `Ticket.js` | Main support ticket register. | `ticketId`, `priority`, `status`, `metaStatus`, `linkedTaskId` | Ref: `projecttypes`, `products`, `tasktypes`, `clients`, `employees`, `departments`, `tasks`, `milestones` |
+| **Ticket** | `Ticket.js` | Main support ticket register. | `ticketId`, `priority`, `status`, `metaStatus`, `linkedTaskId` | Ref: `project_types`, `products`, `task_types`, `clients`, `employees`, `departments`, `tasks`, `milestones` |
 | **TicketComment** | `TicketComment.js` | Comments and internal developer notes attached to tickets. | `ticketId`, `commentedBy`, `commenterModel`, `isPublic`, `message` | Ref: `tickets`, `employees`, `agents`, `ticket_attachments` |
 | **TicketCommentRead** | `TicketCommentRead.js` | Tracking logs of comments read by watchers. | `commentId`, `userId`, `userModel`, `readAt` | Ref: `ticket_comments`, `employees`, `agents` |
 | **TicketAttachment** | `TicketAttachment.js` | Multer-uploaded file attachments for tickets. | `filename`, `originalName`, `mimetype`, `size`, `uploadedBy` | Ref: `tickets`, `employees`, `agents` |
@@ -40,7 +40,7 @@ sequenceDiagram
 ### 1. `tickets.js`
 - **beforeCreate**:
   - Resolves default `type` if not provided.
-  - Automatically loads default `status` ("Open") and `metaStatus` ("active") from the `statusconfigs` seed.
+  - Automatically loads default `status` ("Open") and `metaStatus` ("active") from the `status_configss` seed.
   - If created by a client Agent, populates `clientId` and maps creator credentials.
   - Normalizes frontend model mappings (`clientName` ➔ `clientId`, `product` ➔ `productId`, etc.).
 - **afterCreate**:

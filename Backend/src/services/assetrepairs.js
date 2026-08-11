@@ -1,15 +1,16 @@
-// services/assetrepairs.js
-// Service hooks for the assetrepairs collection.
+// services/assets_repairs.js
+// Service hooks for the assets_repairs collection.
 // Loaded automatically by servicesCache.js — filename must match collection key in Collection.js.
 
 import models from '../models/Collection.js';
+
 import { writeLedgerEntry } from './assetHooksService.js';
 
 const ALLOWED_TRANSITIONS = {
-  'Sent for Repair':  ['In Repair', 'Repaired', 'Beyond Repair'],
-  'In Repair':        ['Repaired', 'Beyond Repair'],
-  'Repaired':         [], // Terminal
-  'Beyond Repair':    [], // Terminal
+  'Sent for Repair': ['In Repair', 'Repaired', 'Beyond Repair'],
+  'In Repair': ['Repaired', 'Beyond Repair'],
+  'Repaired': [], // Terminal
+  'Beyond Repair': [], // Terminal
 };
 
 export default function () {
@@ -52,7 +53,7 @@ export default function () {
      */
     afterCreate: async (ctx) => {
       const { docId, userId } = ctx;
-      const repair = await models.assetrepairs.findById(docId).lean();
+      const repair = await models.assets_repairs.findById(docId).lean();
       if (!repair) return;
 
       const beforeAsset = await models.assets.findById(repair.assetId).select('status').lean();
@@ -71,7 +72,7 @@ export default function () {
         newState: 'Under Repair',
         quantity: 1,
         performedBy: userId || repair.createdBy,
-        referenceModel: 'assetrepairs',
+        referenceModel: 'assets_repairs',
         referenceId: docId
       });
     },
@@ -86,7 +87,7 @@ export default function () {
       const data = body;
       if (!docId) return data;
 
-      const current = await models.assetrepairs.findById(docId).select('status').lean();
+      const current = await models.assets_repairs.findById(docId).select('status').lean();
       if (!current) {
         throw new Error('Asset repair record not found.');
       }
@@ -113,7 +114,7 @@ export default function () {
       const statusChanged = data.status && data.status !== beforeDoc.status;
       if (!statusChanged) return;
 
-      const repair = await models.assetrepairs.findById(docId).lean();
+      const repair = await models.assets_repairs.findById(docId).lean();
       if (!repair) return;
 
       if (repair.status === 'Repaired') {
@@ -138,7 +139,7 @@ export default function () {
           newState: 'Available',
           quantity: 1,
           performedBy: userId,
-          referenceModel: 'assetrepairs',
+          referenceModel: 'assets_repairs',
           referenceId: docId
         });
       } else if (repair.status === 'Beyond Repair') {
@@ -159,7 +160,7 @@ export default function () {
           newState: 'Disposed',
           quantity: 1,
           performedBy: userId,
-          referenceModel: 'assetrepairs',
+          referenceModel: 'assets_repairs',
           referenceId: docId
         });
       }

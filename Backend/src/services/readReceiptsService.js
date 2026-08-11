@@ -1,4 +1,5 @@
-import models from "../models/Collection.js";
+import models from '../models/Collection.js';
+
 import { emitTicketEvent } from "./ticketSocketEmitter.js";
 
 /**

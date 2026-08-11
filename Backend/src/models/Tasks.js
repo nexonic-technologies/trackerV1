@@ -3,8 +3,8 @@ import mongoose from "mongoose";
 
 const TaskSchema = new mongoose.Schema({
   clientId: { type: mongoose.Schema.Types.ObjectId, ref: "clients", required: true, index: true },
-  projectTypeId: { type: mongoose.Schema.Types.ObjectId, ref: "projecttypes", required: true, index: true },
-  taskTypeId: { type: mongoose.Schema.Types.ObjectId, ref: "tasktypes", required: true },
+  projectTypeId: { type: mongoose.Schema.Types.ObjectId, ref: "project_types", required: true, index: true },
+  taskTypeId: { type: mongoose.Schema.Types.ObjectId, ref: "task_types", required: true },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "employees", index: true },
   assignedTo: [{ type: mongoose.Schema.Types.ObjectId, ref: "employees", index: true }],
 
@@ -21,15 +21,15 @@ const TaskSchema = new mongoose.Schema({
     index: true
   },
 
-  title: { type: String, trim: true, required: true, index: 'text' },
+  title: { type: String, trim: true, required: true },
   referenceUrl: { type: String },
-  userStory: { type: String, index: 'text' },
+  userStory: { type: String },
   observation: { type: String },
   impacts: { type: String },
   acceptanceCreteria: { type: String },
 
   attachments: [{ type: String, default: null }],
-  commentsThread: { type: mongoose.Schema.Types.ObjectId, ref: "commentsthreads" },
+  commentsThread: { type: mongoose.Schema.Types.ObjectId, ref: "comments_threads" },
 
   startDate: { type: Date, index: true },
   endDate: { type: Date, index: true },
@@ -56,11 +56,11 @@ const TaskSchema = new mongoose.Schema({
   },
 
   followers: [{ type: mongoose.Schema.Types.ObjectId, ref: "employees", default: [] }],
-  
+
   // Dependencies
   blockedBy: [{ type: mongoose.Schema.Types.ObjectId, ref: "tasks", default: [] }],
   blocking: [{ type: mongoose.Schema.Types.ObjectId, ref: "tasks", default: [] }],
-  
+
   estimatedHours: { type: Number, min: 0 },
   actualHours: { type: Number, min: 0 },
   complexity: {
@@ -83,16 +83,16 @@ const TaskSchema = new mongoose.Schema({
   }],
 
   // ── Activity-Centric Work Model Fields ──
-  
+
   // Delivery maturity stage — set by sequential job types or manually by managers
   // "Development", "QAT", "Review", "Deployment", "Delivery"
   // null = not assigned yet (backward compatible)
   deliveryStage: { type: String, default: null, index: true },
 
-  // Denormalized: which TimeTrackerSession is currently active on this task
+  // Denormalized: which time_tracker_session is currently active on this task
   // Enables real-time "who is working on this" without query
   // null = no one actively working
-  activeJobSessionId: { type: mongoose.Schema.Types.ObjectId, ref: 'TimeTrackerSession', default: null }
+  activeJobSessionId: { type: mongoose.Schema.Types.ObjectId, ref: 'time_tracker_session', default: null }
 }, { timestamps: true });
 
 // Text search index

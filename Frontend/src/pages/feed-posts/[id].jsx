@@ -13,7 +13,7 @@ export default function FeedPostDetail() {
 
   const fetchPost = async () => {
     try {
-      const res = await readPaginated('feedposts', 1, 1, {
+      const res = await readPaginated('feed_posts', 1, 1, {
         filter: JSON.stringify({ _id: id }),
         populateFields: 'author,group,channel'
       });
@@ -35,8 +35,8 @@ export default function FeedPostDetail() {
 
   return (
     <div className="space-y-4 max-w-3xl mx-auto py-6 px-4" data-module="hr">
-      <button 
-        onClick={() => navigate('/feed')} 
+      <button
+        onClick={() => navigate('/feed')}
         className="flex items-center gap-1.5 text-xs font-semibold text-ink-muted hover:text-ink transition-colors pb-2"
       >
         <FiChevronLeft className="text-sm" /> Back to Feed

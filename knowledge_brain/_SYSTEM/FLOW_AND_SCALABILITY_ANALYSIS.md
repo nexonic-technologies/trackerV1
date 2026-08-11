@@ -21,7 +21,7 @@ This document provides a technical evaluation of the Tracker runtime under concu
 
 ### 1.1 Mutation Execution Pathway
 All create, update, and delete actions routing through the dynamic endpoint undergo the following sequence:
-1. **Access Check**: Policy verification is executed against configurations in `AccessPolicies.json`.
+1. **Access Check**: Policy verification is executed against configurations in `access_policies.json`.
 2. **Dynamic Service Check**: If a service exists in `backend/src/services/` (cached via `servicesCache.js`), the engine loads the hooks.
 3. **Write Execution**: Database writes are completed by `crud/build[Action]Query.js`.
 4. **Audit Logger**: Update and delete mutations trigger `saveAuditLog` to write change traces to the `AuditLog` collection.

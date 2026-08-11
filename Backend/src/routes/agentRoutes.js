@@ -1,10 +1,9 @@
 import express from 'express';
-import Agent from '../models/Agent.js';
-import Client from '../models/Client.js';
-import jwt from 'jsonwebtoken';
-import nodemailer from 'nodemailer';
-import crypto from 'node:crypto';
-import session from '../models/Session.js';
+import models from '../models/Collection.js';
+
+const Agent = models.agents;
+const Client = models.clients;
+const session = models.sessions;
 import { getDeviceInfo } from '../utils/deviceInfo.js';
 import { generateSecret } from '../utils/tokenGenrator.js';
 

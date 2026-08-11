@@ -1,11 +1,17 @@
+import EmployeeDocumentVault from "../pages/master-data/employees/documents.jsx";
+import EmployeeCareerTimeline from "../pages/master-data/employees/timeline.jsx";
+
 export const EMPLOYEE_FORM_TABS = [
-  { id: "basic", label: "Personal", fieldPrefixes: ["basicInfo"] },
-  { id: "professional", label: "Work", fieldPrefixes: ["professionalInfo"] },
-  { id: "auth", label: "Login", fieldPrefixes: ["authInfo"] },
-  { id: "financial", label: "Bank & Pay", fieldPrefixes: ["accountDetails", "salaryDetails"] },
-  { id: "documents", label: "Documents", fieldPrefixes: ["personalDocuments"] },
-  { id: "status", label: "Status", fieldPrefixes: ["status"] },
+  { id: "basic",       label: "Personal",       fieldPrefixes: ["basicInfo"] },
+  { id: "professional",label: "Work",           fieldPrefixes: ["professionalInfo"] },
+  { id: "auth",        label: "Login",          fieldPrefixes: ["authInfo"] },
+  { id: "financial",   label: "Bank & Pay",     fieldPrefixes: ["accountDetails", "salaryDetails"] },
+  { id: "documents",   label: "Documents",      fieldPrefixes: ["personalDocuments"] },
+  { id: "status",      label: "Status",         fieldPrefixes: ["status"] },
+  { id: "vault",       label: "Document Vault", component: EmployeeDocumentVault },
+  { id: "career",      label: "Career History", component: EmployeeCareerTimeline },
 ];
+
 
 export function buildEmployeeFormFields({ designations = [], departments = [], roles = [], employees = [] }) {
   return [
@@ -57,7 +63,7 @@ export function buildEmployeeFormFields({ designations = [], departments = [], r
       name: "professionalInfo.leavePolicyOverride",
       label: "Leave Policy Override",
       type: "AutoComplete",
-      source: "/populate/read/leavepolicies",
+      source: "/populate/read/leave_policies",
       labelField: "name",
       fieldName: "_id"
     },

@@ -1,5 +1,7 @@
 import jwt from 'jsonwebtoken';
-import Session from '../models/Session.js';
+import models from '../models/Collection.js';
+
+const Session = models.sessions;
 
 export const authenticateToken = async (req, res, next) => {
   const authHeader = req.headers['authorization'];

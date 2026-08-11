@@ -1,4 +1,4 @@
 import { createListPage } from "../_simpleModuleFactory";
-import { taskTypesConfig } from "./config";
+import { task_typesConfig } from "./config";
 
-export default createListPage(taskTypesConfig);
+export default createListPage(task_typesConfig);

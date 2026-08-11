@@ -1,4 +1,4 @@
-export default function notificationpreferences() {
+export default function notification_preferences() {
   return {
     beforeCreate: async (ctx) => {
       const { body, userId } = ctx;

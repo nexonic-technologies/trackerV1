@@ -84,7 +84,7 @@ To keep the codebase lean, service files are only created when business validati
 Tracker implements a multi-layer security architecture combining Role-Based (RBAC) and Fine-Grained/Field-Based Access Control (FBAC).
 
 ### Authorization Architecture
-1. **Policy Matrix**: All security configurations are stored in the declarative registry file `AccessPolicies.json`.
+1. **Policy Matrix**: All security configurations are stored in the declarative registry file `access_policies.json`.
 2. **Dynamic Constraints**: The [policyEngine.js](file:///E:/Loigmax/Tracker/backend/src/utils/policy/policyEngine.js) reads the registry policy, checks if the logged-in user's role has permission for the action, and applies the allowed fields mask.
 3. **Context Executors**: If the policy contains custom conditions, it delegates validation to context-aware policy executors located in `backend/src/utils/policy/registry/`:
    - `isSelf.js`: Ensures employees can only read/edit their own profile records.

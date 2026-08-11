@@ -1,5 +1,8 @@
 {
-  "watch": ["src", "server.js"],
+  "watch": [
+    "src",
+    "server.js"
+  ],
   "ext": "js,json",
   "ignore": [
     "uploads/*",
@@ -10,5 +13,5 @@
     "graphify-out/*"
   ],
   "delay": "1000",
-  "exec": "node --max-old-space-size=4096 --expose-gc server.js"
+  "exec": "node --max-old-space-size=4096 --expose-gc"
 }

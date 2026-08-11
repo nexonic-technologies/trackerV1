@@ -1,4 +1,4 @@
 import { createFormPage } from "../_simpleModuleFactory";
-import { taskTypesConfig } from "./config";
+import { task_typesConfig } from "./config";
 
-export default createFormPage(taskTypesConfig);
+export default createFormPage(task_typesConfig);

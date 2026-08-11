@@ -3,14 +3,14 @@ import asyncNotificationService from './asyncNotificationService.js';
 import { normalizeObjectIdArray } from '../utils/normalizeObjectId.js';
 
 /**
- * Resolve ticket status from task status using DB StatusMapping only.
+ * Resolve ticket status from task status using DB status_mapping only.
  * Returns null if no active mapping is configured — sync is skipped.
  */
 async function resolveTicketStatus(taskStatus) {
   if (!taskStatus) return null;
   try {
     const { default: models } = await import('../models/Collection.js');
-    const mapping = await models.statusmappings.findOne({
+    const mapping = await models.status_mappings.findOne({
       sourceModel: 'tasks',
       targetModel: 'tickets',
       isActive: true,
@@ -25,14 +25,14 @@ async function resolveTicketStatus(taskStatus) {
 
   // Fallback status mapping
   const fallbackMapping = {
-    'Backlogs':    'Open',
-    'To Do':       'Open',
+    'Backlogs': 'Open',
+    'To Do': 'Open',
     'In Progress': 'In Progress',
-    'In Review':   'In Progress',
-    'Approved':    'Resolved',
-    'Rejected':    'In Progress',
-    'Completed':   'Resolved',
-    'Closed':      'Closed',
+    'In Review': 'In Progress',
+    'Approved': 'Resolved',
+    'Rejected': 'In Progress',
+    'Completed': 'Resolved',
+    'Closed': 'Closed',
   };
   return fallbackMapping[taskStatus] || null;
 }
@@ -70,7 +70,7 @@ async function syncLinkedTickets(taskId, taskStatus, userId) {
       body: {
         status: ticketStatus,
         ...(ticketStatus === 'Resolved' && { resolvedAt: new Date() }),
-        ...(ticketStatus === 'Closed'    && { closedAt:   new Date() }),
+        ...(ticketStatus === 'Closed' && { closedAt: new Date() }),
       }
     });
     console.log(`[TicketSync] Ticket ${ticket._id}: ${ticket.status} → ${ticketStatus}`);
@@ -111,7 +111,7 @@ export default function tasks() {
       body.blocking = normalizeObjectIdArray(body.blocking);
 
       if (typeof body.checklist === 'string') {
-        try { body.checklist = JSON.parse(body.checklist); } catch (e) {}
+        try { body.checklist = JSON.parse(body.checklist); } catch (e) { }
       }
 
       if (body.attachments && Array.isArray(body.attachments)) {
@@ -126,7 +126,7 @@ export default function tasks() {
         }
 
         if (body.projectTypeId) {
-          const approvedTypes = client.projectTypes.map(id => id.toString());
+          const approvedTypes = client.project_types.map(id => id.toString());
           if (!approvedTypes.includes(body.projectTypeId.toString())) {
             throw new Error(`This project type/service is not approved for client "${client.name}". Please purchase this module first.`);
           }
@@ -134,7 +134,7 @@ export default function tasks() {
       }
 
       try {
-        const config = await models.statusconfigs.findOne({ modelName: 'tasks' }).lean();
+        const config = await models.status_configss.findOne({ modelName: 'tasks' }).lean();
         if (config) {
           if (!body.status && config.workflowStatuses?.length) {
             const defWorkflow = config.workflowStatuses.find(s => s.isDefault);
@@ -166,7 +166,7 @@ export default function tasks() {
         const creatorName = `${taskDoc.createdBy?.basicInfo?.firstName || ''} ${taskDoc.createdBy?.basicInfo?.lastName || ''}`.trim() || 'User';
 
         // Create comment thread
-        const thread = await models.commentsthreads.create({
+        const thread = await models.comments_threads.create({
           taskId: taskDoc._id.toString(),
           comments: [{ commentedBy: userId, message: `Task created by ${creatorName}` }],
         });
@@ -185,7 +185,7 @@ export default function tasks() {
         }
 
         // Sync assignment queue
-        const { syncTaskQueueAssignment } = await import("./employeetaskqueues.js");
+        const { syncTaskQueueAssignment } = await import("./employee_task_queues.js");
         await syncTaskQueueAssignment(taskDoc._id, taskDoc.assignedTo || []);
       } catch (error) {
         console.error('Task afterCreate error:', error);
@@ -197,22 +197,22 @@ export default function tasks() {
       const { body, docId } = ctx;
 
       if (body.assignedTo !== undefined) body.assignedTo = normalizeObjectIdArray(body.assignedTo);
-      if (body.followers !== undefined)  body.followers  = normalizeObjectIdArray(body.followers);
-      if (body.blockedBy !== undefined)  body.blockedBy  = normalizeObjectIdArray(body.blockedBy);
-      if (body.blocking !== undefined)   body.blocking   = normalizeObjectIdArray(body.blocking);
+      if (body.followers !== undefined) body.followers = normalizeObjectIdArray(body.followers);
+      if (body.blockedBy !== undefined) body.blockedBy = normalizeObjectIdArray(body.blockedBy);
+      if (body.blocking !== undefined) body.blocking = normalizeObjectIdArray(body.blocking);
 
       if (typeof body.checklist === 'string') {
-        try { body.checklist = JSON.parse(body.checklist); } catch (e) {}
+        try { body.checklist = JSON.parse(body.checklist); } catch (e) { }
       }
 
       if (body.attachments && Array.isArray(body.attachments)) {
         body.attachments = body.attachments.map(att => typeof att === 'object' && att.path ? att.path : att);
       }
       if (!body.status) return;
-      
+
       const { default: models } = await import('../models/Collection.js');
       const currentTask = await models.tasks.findById(docId).select('status stageHistory createdAt blockedBy').lean();
-      
+
       if (!currentTask || currentTask.status === body.status) return;
 
       // 1. Dependency Validation
@@ -233,31 +233,31 @@ export default function tasks() {
       // 2. Stage duration tracking
       const now = new Date();
       let newStageHistory = currentTask.stageHistory ? [...currentTask.stageHistory] : [];
-          
-          // Calculate duration for the previous stage
-          if (newStageHistory.length > 0) {
-            const lastStage = newStageHistory[newStageHistory.length - 1];
-            if (lastStage.stage === currentTask.status) {
-              lastStage.duration = Math.max(0, Math.floor((now.getTime() - new Date(lastStage.enteredAt).getTime()) / 1000));
-            }
-          } else {
-            // Seed initial stage if it doesn't exist
-            const enteredAt = currentTask.createdAt || now;
-            newStageHistory.push({
-              stage: currentTask.status,
-              enteredAt,
-              duration: Math.max(0, Math.floor((now.getTime() - new Date(enteredAt).getTime()) / 1000))
-            });
-          }
-          
-          // Push new stage
-          newStageHistory.push({
-            stage: body.status,
-            enteredAt: now,
-            duration: 0
-          });
-          
-          body.stageHistory = newStageHistory;
+
+      // Calculate duration for the previous stage
+      if (newStageHistory.length > 0) {
+        const lastStage = newStageHistory[newStageHistory.length - 1];
+        if (lastStage.stage === currentTask.status) {
+          lastStage.duration = Math.max(0, Math.floor((now.getTime() - new Date(lastStage.enteredAt).getTime()) / 1000));
+        }
+      } else {
+        // Seed initial stage if it doesn't exist
+        const enteredAt = currentTask.createdAt || now;
+        newStageHistory.push({
+          stage: currentTask.status,
+          enteredAt,
+          duration: Math.max(0, Math.floor((now.getTime() - new Date(enteredAt).getTime()) / 1000))
+        });
+      }
+
+      // Push new stage
+      newStageHistory.push({
+        stage: body.status,
+        enteredAt: now,
+        duration: 0
+      });
+
+      body.stageHistory = newStageHistory;
     },
 
     // ── AFTER UPDATE ───────────────────────────────────────────────────────
@@ -294,7 +294,7 @@ export default function tasks() {
                 body: {
                   status: ticketStatus,
                   ...(ticketStatus === 'Resolved' && { resolvedAt: new Date() }),
-                  ...(ticketStatus === 'Closed'    && { closedAt:   new Date() }),
+                  ...(ticketStatus === 'Closed' && { closedAt: new Date() }),
                 }
               });
               console.log(`[TicketSync] Ticket ${taskData.linkedTicketId}: ${existing.status} → ${ticketStatus}`);
@@ -309,14 +309,14 @@ export default function tasks() {
 
         // Sync task queue assignment
         if (updateData.assignedTo) {
-          const { syncTaskQueueAssignment } = await import("./employeetaskqueues.js");
+          const { syncTaskQueueAssignment } = await import("./employee_task_queues.js");
           await syncTaskQueueAssignment(taskData._id, updateData.assignedTo, beforeDoc?.assignedTo || []);
 
           // Fire ETA recalculation for newly assigned devs (non-blocking)
           if (taskData.linkedTicketId) {
             const oldAssigned = (beforeDoc?.assignedTo || []).map(String);
             const newAssigned = (updateData.assignedTo || []).map(String);
-            const addedDevs   = newAssigned.filter(id => !oldAssigned.includes(id));
+            const addedDevs = newAssigned.filter(id => !oldAssigned.includes(id));
             if (addedDevs.length) {
               const { scheduleETARecalculation } = await import('../utils/scheduleETARecalculation.js');
               for (const devId of addedDevs) scheduleETARecalculation(devId);
@@ -335,14 +335,16 @@ export default function tasks() {
             }).select('status').lean();
 
             const allCompleted = siblingTasks.every(t => t.status === 'Completed' || t.status === 'Approved');
-            
+
             if (allCompleted) {
               await models.clients.updateOne(
                 { _id: taskData.clientId, 'milestones.milestoneId': taskData.milestoneId },
-                { $set: { 
-                  'milestones.$.status': 'Achieved',
-                  'milestones.$.completedDate': new Date()
-                }}
+                {
+                  $set: {
+                    'milestones.$.status': 'Achieved',
+                    'milestones.$.completedDate': new Date()
+                  }
+                }
               );
 
               // Log Audit
@@ -352,8 +354,8 @@ export default function tasks() {
                 modelName: 'clients',
                 userId: userId || 'system',
                 docId: taskData.clientId,
-                metadata: { 
-                  event: 'MILESTONE_AUTO_ACHIEVED', 
+                metadata: {
+                  event: 'MILESTONE_AUTO_ACHIEVED',
                   milestoneId: taskData.milestoneId,
                   triggerTaskId: taskData._id
                 }
@@ -380,7 +382,7 @@ export default function tasks() {
             // Remove from all assignees' queues
             const assignees = (taskData.assignedTo || []).map(id => id.toString());
             if (assignees.length > 0) {
-              await models.employeetaskqueues.updateMany(
+              await models.employee_task_queues.updateMany(
                 { employeeId: { $in: assignees } },
                 { $pull: { queue: { taskId: taskData._id } } }
               );
@@ -406,13 +408,13 @@ export default function tasks() {
         if (updateData._isComment) {
           const commentText = updateData._commentText || '';
           const mentioned = (updateData._mentionedUserIds || []).map(String);
-          await models.commentsthreads.updateOne(
+          await models.comments_threads.updateOne(
             { _id: taskDoc.commentsThread },
             { $push: { comments: { commentedBy: userId, message: commentText, mentions: mentioned } } }
           );
           const notifyUsers = new Set([
             ...(taskDoc.assignedTo || []).map(u => u._id.toString()),
-            ...(taskDoc.followers  || []).map(u => u._id.toString()),
+            ...(taskDoc.followers || []).map(u => u._id.toString()),
             ...mentioned,
           ]);
           for (const receiverId of notifyUsers) {
@@ -430,7 +432,7 @@ export default function tasks() {
         if (beforeDoc?.status && beforeDoc.status !== taskDoc.status) {
           const notifyUsers = new Set([
             ...(taskDoc.assignedTo || []).map(u => u._id.toString()),
-            ...(taskDoc.followers  || []).map(u => u._id.toString()),
+            ...(taskDoc.followers || []).map(u => u._id.toString()),
           ]);
           for (const receiverId of notifyUsers) {
             if (receiverId === userId.toString()) continue;

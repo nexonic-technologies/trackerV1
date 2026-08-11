@@ -7,9 +7,9 @@ import '../../services/api.dart';
 
 // Matches backend Expense.js expenseType enum exactly
 const _kExpenseTypes = [
-  {'value': 'travel',        'label': 'Travel'},
+  {'value': 'travel', 'label': 'Travel'},
   {'value': 'accommodation', 'label': 'Accommodation'},
-  {'value': 'food',          'label': 'Food'},
+  {'value': 'food', 'label': 'Food'},
   {'value': 'miscellaneous', 'label': 'Miscellaneous'},
 ];
 
@@ -60,8 +60,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
       if (res.statusCode == 200 && res.data != null) {
         final List list = res.data['data'] ?? [];
         setState(() {
-          _clients =
-              list.map((c) => Map<String, dynamic>.from(c)).toList();
+          _clients = list.map((c) => Map<String, dynamic>.from(c)).toList();
         });
       }
     } catch (e) {
@@ -75,17 +74,19 @@ class _ExpensesPageState extends State<ExpensesPage> {
 
     setState(() => _isLoading = true);
     try {
-      final res = await _api.readModel('expenses', query: {
-        'filter': {'employeeId': userId},
-        'populateFields': {'clientId': 'name'},
-        'sort': {'createdAt': -1},
-        'limit': 50,
-      });
+      final res = await _api.readModel(
+        'expenses',
+        query: {
+          'filter': {'employeeId': userId},
+          'populateFields': {'clientId': 'name'},
+          'sort': {'createdAt': -1},
+          'limit': 50,
+        },
+      );
       if (res.statusCode == 200 && res.data != null) {
         final List list = res.data['data'] ?? [];
         setState(() {
-          _myClaims =
-              list.map((e) => Map<String, dynamic>.from(e)).toList();
+          _myClaims = list.map((e) => Map<String, dynamic>.from(e)).toList();
         });
       }
     } catch (e) {
@@ -105,8 +106,9 @@ class _ExpensesPageState extends State<ExpensesPage> {
       if (picked != null) setState(() => _receiptImage = picked);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Image selection failed: $e')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Image selection failed: $e')));
       }
     }
   }
@@ -116,9 +118,9 @@ class _ExpensesPageState extends State<ExpensesPage> {
   Future<void> _submitClaim() async {
     if (!_formKey.currentState!.validate()) return;
     if (_selectedClientId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a client.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Please select a client.')));
       return;
     }
 
@@ -162,14 +164,16 @@ class _ExpensesPageState extends State<ExpensesPage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-                content: Text('Submission failed. Please try again.')),
+              content: Text('Submission failed. Please try again.'),
+            ),
           );
         }
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Error: $e')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error: $e')));
       }
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
@@ -184,175 +188,194 @@ class _ExpensesPageState extends State<ExpensesPage> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) {
-        return StatefulBuilder(builder: (sheetCtx, setSheetState) {
-          return Padding(
-            padding: EdgeInsets.only(
-              top: 24,
-              left: 20,
-              right: 20,
-              bottom: MediaQuery.of(sheetCtx).viewInsets.bottom + 24,
-            ),
-            child: SingleChildScrollView(
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text('Submit Expense Claim',
+        return StatefulBuilder(
+          builder: (sheetCtx, setSheetState) {
+            return Padding(
+              padding: EdgeInsets.only(
+                top: 24,
+                left: 20,
+                right: 20,
+                bottom: MediaQuery.of(sheetCtx).viewInsets.bottom + 24,
+              ),
+              child: SingleChildScrollView(
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        'Submit Expense Claim',
                         style: TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 16),
-
-                    // Client selector — required by schema
-                    DropdownButtonFormField<String>(
-                      initialValue: _selectedClientId,
-                      decoration: const InputDecoration(
-                        labelText: 'Client *',
-                        border: OutlineInputBorder(),
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                      items: _clients
-                          .map((c) => DropdownMenuItem<String>(
+                      const SizedBox(height: 16),
+
+                      // Client selector — required by schema
+                      DropdownButtonFormField<String>(
+                        initialValue: _selectedClientId,
+                        decoration: const InputDecoration(
+                          labelText: 'Client *',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: _clients
+                            .map(
+                              (c) => DropdownMenuItem<String>(
                                 value: c['_id']?.toString(),
                                 child: Text(c['name']?.toString() ?? ''),
-                              ))
-                          .toList(),
-                      onChanged: (val) {
-                        setState(() => _selectedClientId = val);
-                        setSheetState(() {});
-                      },
-                      validator: (val) =>
-                          val == null ? 'Client is required' : null,
-                    ),
-                    const SizedBox(height: 14),
-
-                    // Expense type — matches backend enum exactly
-                    DropdownButtonFormField<String>(
-                      initialValue: _selectedExpenseType,
-                      decoration: const InputDecoration(
-                        labelText: 'Expense Type',
-                        border: OutlineInputBorder(),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (val) {
+                          setState(() => _selectedClientId = val);
+                          setSheetState(() {});
+                        },
+                        validator: (val) =>
+                            val == null ? 'Client is required' : null,
                       ),
-                      items: _kExpenseTypes
-                          .map((t) => DropdownMenuItem<String>(
+                      const SizedBox(height: 14),
+
+                      // Expense type — matches backend enum exactly
+                      DropdownButtonFormField<String>(
+                        initialValue: _selectedExpenseType,
+                        decoration: const InputDecoration(
+                          labelText: 'Expense Type',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: _kExpenseTypes
+                            .map(
+                              (t) => DropdownMenuItem<String>(
                                 value: t['value'],
                                 child: Text(t['label']!),
-                              ))
-                          .toList(),
-                      onChanged: (val) {
-                        if (val != null) {
-                          setState(() => _selectedExpenseType = val);
-                          setSheetState(() {});
-                        }
-                      },
-                    ),
-                    const SizedBox(height: 14),
-
-                    TextFormField(
-                      controller: _amountController,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(
-                        labelText: 'Amount (₹)',
-                        prefixText: '₹ ',
-                        border: OutlineInputBorder(),
+                              ),
+                            )
+                            .toList(),
+                        onChanged: (val) {
+                          if (val != null) {
+                            setState(() => _selectedExpenseType = val);
+                            setSheetState(() {});
+                          }
+                        },
                       ),
-                      validator: (val) {
-                        if (val == null || val.trim().isEmpty) {
-                          return 'Amount is required';
-                        }
-                        if (double.tryParse(val.trim()) == null) {
-                          return 'Enter a valid number';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 14),
+                      const SizedBox(height: 14),
 
-                    TextFormField(
-                      controller: _descriptionController,
-                      maxLines: 2,
-                      decoration: const InputDecoration(
-                        labelText: 'Description',
-                        hintText: 'e.g. Cab to client office for deployment',
-                        border: OutlineInputBorder(),
+                      TextFormField(
+                        controller: _amountController,
+                        keyboardType: TextInputType.number,
+                        decoration: const InputDecoration(
+                          labelText: 'Amount (₹)',
+                          prefixText: '₹ ',
+                          border: OutlineInputBorder(),
+                        ),
+                        validator: (val) {
+                          if (val == null || val.trim().isEmpty) {
+                            return 'Amount is required';
+                          }
+                          if (double.tryParse(val.trim()) == null) {
+                            return 'Enter a valid number';
+                          }
+                          return null;
+                        },
                       ),
-                    ),
-                    const SizedBox(height: 16),
+                      const SizedBox(height: 14),
 
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () async {
-                              await _pickImage(ImageSource.camera);
-                              setSheetState(() {});
-                            },
-                            icon: const Icon(Icons.camera_alt_outlined),
-                            label: const Text('Camera Snap'),
-                          ),
+                      TextFormField(
+                        controller: _descriptionController,
+                        maxLines: 2,
+                        decoration: const InputDecoration(
+                          labelText: 'Description',
+                          hintText: 'e.g. Cab to client office for deployment',
+                          border: OutlineInputBorder(),
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () async {
-                              await _pickImage(ImageSource.gallery);
-                              setSheetState(() {});
-                            },
-                            icon: const Icon(Icons.photo_library_outlined),
-                            label: const Text('Gallery'),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (_receiptImage != null) ...[
-                      const SizedBox(height: 10),
+                      ),
+                      const SizedBox(height: 16),
+
                       Row(
                         children: [
-                          const Icon(Icons.check_circle_rounded,
-                              color: Color(0xFF059669), size: 18),
-                          const SizedBox(width: 6),
                           Expanded(
-                            child: Text(
-                              'Receipt: ${_receiptImage!.name}',
-                              style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Color(0xFF059669),
-                                  fontWeight: FontWeight.bold),
-                              overflow: TextOverflow.ellipsis,
+                            child: OutlinedButton.icon(
+                              onPressed: () async {
+                                await _pickImage(ImageSource.camera);
+                                setSheetState(() {});
+                              },
+                              icon: const Icon(Icons.camera_alt_outlined),
+                              label: const Text('Camera Snap'),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: () async {
+                                await _pickImage(ImageSource.gallery);
+                                setSheetState(() {});
+                              },
+                              icon: const Icon(Icons.photo_library_outlined),
+                              label: const Text('Gallery'),
                             ),
                           ),
                         ],
                       ),
-                    ],
-                    const SizedBox(height: 20),
+                      if (_receiptImage != null) ...[
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.check_circle_rounded,
+                              color: Color(0xFF059669),
+                              size: 18,
+                            ),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                'Receipt: ${_receiptImage!.name}',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Color(0xFF059669),
+                                  fontWeight: FontWeight.bold,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                      const SizedBox(height: 20),
 
-                    ElevatedButton(
-                      onPressed: _isSubmitting ? null : _submitClaim,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.brandSolid,
-                        padding:
-                            const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
-                      ),
-                      child: _isSubmitting
-                          ? const SizedBox(
-                              height: 18,
-                              width: 18,
-                              child: CircularProgressIndicator(
-                                  strokeWidth: 2, color: Colors.white),
-                            )
-                          : const Text('Submit Claim',
-                              style: TextStyle(
+                      ElevatedButton(
+                        onPressed: _isSubmitting ? null : _submitClaim,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.brandSolid,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: _isSubmitting
+                            ? const SizedBox(
+                                height: 18,
+                                width: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
                                   color: Colors.white,
-                                  fontWeight: FontWeight.bold)),
-                    ),
-                  ],
+                                ),
+                              )
+                            : const Text(
+                                'Submit Claim',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          );
-        });
+            );
+          },
+        );
       },
     );
   }
@@ -391,11 +414,11 @@ class _ExpensesPageState extends State<ExpensesPage> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showNewClaimSheet,
         backgroundColor: AppColors.brandSolid,
-        icon:
-            const Icon(Icons.add_a_photo_outlined, color: Colors.white),
-        label: const Text('New Claim',
-            style: TextStyle(
-                color: Colors.white, fontWeight: FontWeight.bold)),
+        icon: const Icon(Icons.add_a_photo_outlined, color: Colors.white),
+        label: const Text(
+          'New Claim',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        ),
       ),
       body: RefreshIndicator(
         onRefresh: _fetchClaims,
@@ -420,21 +443,26 @@ class _ExpensesPageState extends State<ExpensesPage> {
                 ),
                 child: _isLoading
                     ? const Center(
-                        child: CircularProgressIndicator(
-                            color: Colors.white54))
+                        child: CircularProgressIndicator(color: Colors.white54),
+                      )
                     : Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text('Month-to-Date Claimed',
-                              style: TextStyle(
-                                  color: Colors.white70, fontSize: 13)),
+                          const Text(
+                            'Month-to-Date Claimed',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
+                            ),
+                          ),
                           const SizedBox(height: 6),
                           Text(
                             '₹${(totalApproved + totalPending).toStringAsFixed(0)}',
                             style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 28,
-                                fontWeight: FontWeight.bold),
+                              color: Colors.white,
+                              fontSize: 28,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                           const SizedBox(height: 12),
                           Row(
@@ -479,11 +507,13 @@ class _ExpensesPageState extends State<ExpensesPage> {
                     padding: const EdgeInsets.symmetric(vertical: 48),
                     child: Column(
                       children: [
-                        Icon(Icons.receipt_long_outlined,
-                            size: 48,
-                            color: isDark
-                                ? AppColors.darkInkSubtle
-                                : AppColors.inkSubtle),
+                        Icon(
+                          Icons.receipt_long_outlined,
+                          size: 48,
+                          color: isDark
+                              ? AppColors.darkInkSubtle
+                              : AppColors.inkSubtle,
+                        ),
                         const SizedBox(height: 12),
                         Text(
                           'No expense claims yet.\nTap + New Claim to submit.',
@@ -503,13 +533,11 @@ class _ExpensesPageState extends State<ExpensesPage> {
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: _myClaims.length,
-                  separatorBuilder: (_, _s) =>
-                      const SizedBox(height: 10),
+                  separatorBuilder: (_, s) => const SizedBox(height: 10),
                   itemBuilder: (context, idx) {
                     final claim = _myClaims[idx];
                     final status =
-                        claim['status']?.toString().toLowerCase() ??
-                            'pending';
+                        claim['status']?.toString().toLowerCase() ?? 'pending';
                     final isApproved = status == 'approved';
                     final dayTotal =
                         (claim['dayTotal'] as num?)?.toDouble() ?? 0;
@@ -525,19 +553,18 @@ class _ExpensesPageState extends State<ExpensesPage> {
                     final typeLabels = items
                         .map((e) {
                           final t = e['expenseType']?.toString() ?? '';
-                          return _kExpenseTypes
-                              .firstWhere(
-                                (x) => x['value'] == t,
-                                orElse: () => {'value': t, 'label': t},
-                              )['label']!;
+                          return _kExpenseTypes.firstWhere(
+                            (x) => x['value'] == t,
+                            orElse: () => {'value': t, 'label': t},
+                          )['label']!;
                         })
                         .toSet()
                         .join(', ');
 
                     final submittedAt = claim['submittedAt'] != null
                         ? DateTime.tryParse(
-                            claim['submittedAt'].toString())
-                            ?.toLocal()
+                            claim['submittedAt'].toString(),
+                          )?.toLocal()
                         : null;
                     final dateStr = submittedAt != null
                         ? '${submittedAt.day} ${_monthName(submittedAt.month)}'
@@ -546,9 +573,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
                     return Container(
                       padding: const EdgeInsets.all(16.0),
                       decoration: BoxDecoration(
-                        color: isDark
-                            ? AppColors.darkSurface0
-                            : Colors.white,
+                        color: isDark ? AppColors.darkSurface0 : Colors.white,
                         borderRadius: BorderRadius.circular(16.0),
                         border: Border.all(
                           color: isDark
@@ -582,8 +607,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
                           const SizedBox(width: 14),
                           Expanded(
                             child: Column(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   typeLabels.isNotEmpty
@@ -615,10 +639,13 @@ class _ExpensesPageState extends State<ExpensesPage> {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              Text('₹${dayTotal.toStringAsFixed(0)}',
-                                  style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold)),
+                              Text(
+                                '₹${dayTotal.toStringAsFixed(0)}',
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                               const SizedBox(height: 2),
                               Text(
                                 status,
@@ -648,8 +675,19 @@ class _ExpensesPageState extends State<ExpensesPage> {
 
   String _monthName(int m) {
     const months = [
-      '', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      '',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return months[m];
   }
@@ -659,8 +697,11 @@ class _SummaryBadge extends StatelessWidget {
   final String label;
   final Color color;
   final Color bg;
-  const _SummaryBadge(
-      {required this.label, required this.color, required this.bg});
+  const _SummaryBadge({
+    required this.label,
+    required this.color,
+    required this.bg,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -670,9 +711,14 @@ class _SummaryBadge extends StatelessWidget {
         color: bg.withValues(alpha: 0.2),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Text(label,
-          style: TextStyle(
-              color: color, fontSize: 12, fontWeight: FontWeight.bold)),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: color,
+          fontSize: 12,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
     );
   }
 }

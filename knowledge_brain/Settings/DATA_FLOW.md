@@ -34,7 +34,7 @@ Admin → designation-permissions.jsx
 ```
 Admin → role-permissions.jsx
   → POST /populate/read/roles (list all roles)
-  → GET /populate/read/accesspolicies (fetch existing policies)
+  → GET /populate/read/access_policies (fetch existing policies)
   → Admin configures CRUD permissions per model per role
-  → POST /populate/bulk-upsert/accesspolicies (save policies)
+  → POST /populate/bulk-upsert/access_policies (save policies)
 ```

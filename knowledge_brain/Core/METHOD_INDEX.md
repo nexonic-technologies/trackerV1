@@ -3,15 +3,15 @@
 ## Models (Alphabetical)
 | Model | Source File |
 |---|---|
-| AccessPolicies | AccessPolicies.js |
+| access_policies | access_policies.js |
 | AgentToken | AgentToken.js |
 | ApiHitLog | ApiHitLog.js |
 | AuditLog | AuditLog.js |
 | Collection | Collection.js |
-| EmailConfig | EmailConfig.js |
+| email_config | email_config.js |
 | ErrorLog | ErrorLog.js |
 | Expense | Expense.js |
-| HRPolicy | HRPolicy.js |
+| hr_policies | hr_policies.js |
 | notification | notification.js |
 | Payroll | Payroll.js |
 | Session | Session.js |

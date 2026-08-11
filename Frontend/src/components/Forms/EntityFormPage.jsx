@@ -5,12 +5,8 @@ import FormRenderer from "../Common/FormRenderer";
 import FormPageLayout from "./FormPageLayout";
 import TabbedFormTabs from "./TabbedFormTabs";
 import { splitFieldsIntoTabs, shouldUseTabs } from "../../utils/formFieldTabs";
-import { formDraftKey, loadFormDraft, clearFormDraft } from "../../utils/formDrafts";
+import { formDraftKey, loadFormDraft } from "../../utils/formDrafts";
 
-/**
- * Reusable full-page form with optional Profile-style tabs.
- * Tab state is kept in one FormRenderer instance (no remount on tab change).
- */
 const EntityFormPage = ({
   title,
   subtitle,
@@ -43,7 +39,8 @@ const EntityFormPage = ({
       setFetching(true);
       try {
         const loaded = await loadRecord(id);
-        if (!cancelled) setRecord(loaded);
+        const singleDoc = Array.isArray(loaded) ? loaded[0] : loaded;
+        if (!cancelled) setRecord(singleDoc);
       } finally {
         if (!cancelled) setFetching(false);
       }
@@ -75,6 +72,9 @@ const EntityFormPage = ({
   const tabList = useTabbed && tabs?.length ? tabs : null;
   const pageTitle = id ? `Edit ${title}` : `Add ${title}`;
 
+  const activeTabDef = tabList?.find((t) => t.id === activeTab);
+  const CustomTabComponent = activeTabDef?.component || null;
+
   if (fetching || loading) {
     return (
       <FormPageLayout title={pageTitle} subtitle={subtitle} backTo={backTo} maxWidth={maxWidth}>
@@ -91,16 +91,20 @@ const EntityFormPage = ({
         <TabbedFormTabs tabs={tabList} active={activeTab} onChange={setActiveTab} />
       )}
 
-      <FormRenderer
-        key={record?._id || "new"}
-        fields={fields}
-        fieldsByTab={tabList ? fieldsByTab : null}
-        activeTab={tabList ? activeTab : null}
-        submitButton={submitButton}
-        onSubmit={onSubmit}
-        onChange={onChange}
-        data={record || {}}
-      />
+      {CustomTabComponent ? (
+        <CustomTabComponent record={record} employeeId={id} />
+      ) : (
+        <FormRenderer
+          key={record?._id || "new"}
+          fields={fields}
+          fieldsByTab={tabList ? fieldsByTab : null}
+          activeTab={tabList ? activeTab : null}
+          submitButton={submitButton}
+          onSubmit={onSubmit}
+          onChange={onChange}
+          data={record || {}}
+        />
+      )}
     </FormPageLayout>
   );
 };

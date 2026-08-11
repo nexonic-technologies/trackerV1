@@ -34,13 +34,13 @@ async function verify() {
 
   const { buildQuery } = await import('../utils/policy/policyEngine.js');
 
-  const AssetVendor = mongoose.model('assetvendors');
-  const AssetPurchase = mongoose.model('assetpurchases');
+  const AssetVendor = mongoose.model('assets_vendors');
+  const AssetPurchase = mongoose.model('assets_purchases');
   const Asset = mongoose.model('assets');
-  const AssetStockLedger = mongoose.model('assetstockledgers');
-  const AssetAllocation = mongoose.model('assetallocations');
-  const AssetRepair = mongoose.model('assetrepairs');
-  const AssetCategory = mongoose.model('assetcategories');
+  const AssetStockLedger = mongoose.model('assets_stock_ledgers');
+  const AssetAllocation = mongoose.model('assets_allocations');
+  const AssetRepair = mongoose.model('assets_repairs');
+  const AssetCategory = mongoose.model('assets_categories');
   const Employee = mongoose.model('employees');
   const Role = mongoose.model('roles');
 
@@ -95,7 +95,7 @@ async function verify() {
     role: superAdminRole._id.toString(),
     userId: adminEmp._id.toString(),
     action: 'create',
-    modelName: 'assetvendors',
+    modelName: 'assets_vendors',
     body: {
       name: vendorName,
       contactPerson: 'Workhub Lead Inspector',
@@ -114,7 +114,7 @@ async function verify() {
     role: superAdminRole._id.toString(),
     userId: adminEmp._id.toString(),
     action: 'create',
-    modelName: 'assetpurchases',
+    modelName: 'assets_purchases',
     body: {
       vendorId: vendor._id,
       poNumber: poNumber,
@@ -145,7 +145,7 @@ async function verify() {
     role: superAdminRole._id.toString(),
     userId: adminEmp._id.toString(),
     action: 'update',
-    modelName: 'assetpurchases',
+    modelName: 'assets_purchases',
     docId: po._id.toString(),
     body: { status: 'Pending Approval' }
   });
@@ -156,7 +156,7 @@ async function verify() {
     role: superAdminRole._id.toString(),
     userId: adminEmp._id.toString(),
     action: 'update',
-    modelName: 'assetpurchases',
+    modelName: 'assets_purchases',
     docId: po._id.toString(),
     body: { status: 'Approved' }
   });
@@ -167,7 +167,7 @@ async function verify() {
     role: superAdminRole._id.toString(),
     userId: adminEmp._id.toString(),
     action: 'update',
-    modelName: 'assetpurchases',
+    modelName: 'assets_purchases',
     docId: po._id.toString(),
     body: { status: 'Received' }
   });
@@ -200,7 +200,7 @@ async function verify() {
     role: superAdminRole._id.toString(),
     userId: adminEmp._id.toString(),
     action: 'create',
-    modelName: 'assetallocations',
+    modelName: 'assets_allocations',
     body: {
       employeeId: adminEmp._id.toString(),
       assetId: targetAsset._id.toString(),
@@ -221,7 +221,7 @@ async function verify() {
     role: superAdminRole._id.toString(),
     userId: adminEmp._id.toString(),
     action: 'update',
-    modelName: 'assetallocations',
+    modelName: 'assets_allocations',
     docId: allocation._id.toString(),
     body: { status: 'Active' }
   });
@@ -235,7 +235,7 @@ async function verify() {
     role: superAdminRole._id.toString(),
     userId: adminEmp._id.toString(),
     action: 'update',
-    modelName: 'assetallocations',
+    modelName: 'assets_allocations',
     docId: allocation._id.toString(),
     body: {
       status: 'Returned',
@@ -256,7 +256,7 @@ async function verify() {
     role: superAdminRole._id.toString(),
     userId: adminEmp._id.toString(),
     action: 'create',
-    modelName: 'assetrepairs',
+    modelName: 'assets_repairs',
     body: {
       assetId: targetAsset._id.toString(),
       issueDescription: 'E2E test screen flicker',
@@ -274,7 +274,7 @@ async function verify() {
     role: superAdminRole._id.toString(),
     userId: adminEmp._id.toString(),
     action: 'update',
-    modelName: 'assetrepairs',
+    modelName: 'assets_repairs',
     docId: repair._id.toString(),
     body: {
       status: 'Repaired',

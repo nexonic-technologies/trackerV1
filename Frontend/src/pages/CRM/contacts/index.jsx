@@ -207,13 +207,13 @@ const CRMContacts = () => {
       name: "leadTypeId",
       label: "Lead Type",
       type: "AutoComplete",
-      source: "/populate/read/leadtypes"
+      source: "/populate/read/lead_types"
     },
     {
       name: "referenceTypeId",
       label: "Reference Type",
       type: "AutoComplete",
-      source: "/populate/read/referencetypes"
+      source: "/populate/read/reference_types"
     },
     { name: "notes", label: "Notes", type: "textarea" },
     {
@@ -396,14 +396,14 @@ const CRMContacts = () => {
         customRender={{
           status: (row) => (
             <span className={`px-2 py-1 text-xs rounded-full font-semibold ${row.status === "Converted"
-                ? "bg-green-100 text-green-800"
-                : row.status === "Qualified"
-                  ? "bg-purple-100 text-purple-800"
-                  : row.status === "Contacted"
-                    ? "bg-blue-100 text-blue-800"
-                    : row.status === "Lost"
-                      ? "bg-red-100 text-red-800"
-                      : "bg-gray-100 text-gray-800"
+              ? "bg-green-100 text-green-800"
+              : row.status === "Qualified"
+                ? "bg-purple-100 text-purple-800"
+                : row.status === "Contacted"
+                  ? "bg-blue-100 text-blue-800"
+                  : row.status === "Lost"
+                    ? "bg-red-100 text-red-800"
+                    : "bg-gray-100 text-gray-800"
               }`}>
               {row.status}
             </span>

@@ -1,5 +1,6 @@
 import axios from "axios";
 import Cookies from "js-cookie";
+import { jwtDecode } from "jwt-decode";
 
 let authContextLogout = null;
 let maintenanceHandler = null;  // set by App.jsx to avoid circular import
@@ -67,6 +68,8 @@ const forceLogout = async () => {
   localStorage.removeItem('auth_token');
   localStorage.removeItem('refresh_token');
   localStorage.removeItem('device_uuid');
+  localStorage.removeItem('x-tenant-id');
+  localStorage.removeItem('x-tenant-slug');
 
   // Reset counter
   failedRequestCount = 0;
@@ -124,10 +127,27 @@ axiosInstance.interceptors.request.use(
     }
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+      try {
+        const decoded = jwtDecode(token);
+        if (decoded?.tenantId) {
+          if (localStorage.getItem('x-tenant-id') !== decoded.tenantId) {
+            localStorage.setItem('x-tenant-id', decoded.tenantId);
+          }
+          if (decoded.tenantSlug && localStorage.getItem('x-tenant-slug') !== decoded.tenantSlug) {
+            localStorage.setItem('x-tenant-slug', decoded.tenantSlug);
+          }
+        }
+      } catch (_) {}
     }
 
     // Add device UUID to all requests
     config.headers['x-device-uuid'] = getDeviceUUID();
+
+    // Add active tenant identity to headers if present
+    const activeTenantId = localStorage.getItem('x-tenant-id');
+    if (activeTenantId && activeTenantId !== 'default') {
+      config.headers['x-tenant-id'] = activeTenantId;
+    }
 
     // Only set Content-Type for POST/PUT/PATCH with body (but not for FormData)
     if (['post', 'put', 'patch'].includes(config.method?.toLowerCase()) && config.data && !(config.data instanceof FormData)) {

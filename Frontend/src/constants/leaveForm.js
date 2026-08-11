@@ -14,7 +14,7 @@ export const leaveFormFields = (userData) => [
           { $unwind: "$leaveStatus" },
           {
             $lookup: {
-              from: "leavetypes",
+              from: "leave_types",
               localField: "leaveStatus.leaveType",
               foreignField: "_id",
               as: "leaveTypeInfo",

@@ -7,10 +7,10 @@ This document presents a comprehensive audit of the Workhub ERP Tracker authoriz
 ## Core Guiding Philosophy
 
 > [!IMPORTANT]
-> **Capabilities are hints for UX. AccessPolicies are guarantees for security.**
+> **Capabilities are hints for UX. access_policies are guarantees for security.**
 > 
 > - **Capabilities** answer: *"What should the user see?"* (UI visibility of links, sections, pages, and buttons).
-> - **AccessPolicies** answer: *"What may the user actually do?"* (API endpoints security boundary, dynamic CRUD checks, and field-level permissions).
+> - **access_policies** answer: *"What may the user actually do?"* (API endpoints security boundary, dynamic CRUD checks, and field-level permissions).
 
 ---
 
@@ -19,19 +19,19 @@ This document presents a comprehensive audit of the Workhub ERP Tracker authoriz
 > [!IMPORTANT]
 > **Conclusion: `resourceId` on `SideBar` is Obsolete**
 > - **The `Resource` registry collection itself** is still necessary to map API resource keys to Mongoose model names (e.g., mapping `leave` to the `leaves` collection in the dynamic `populateHelper` endpoint).
-> - **However, the `resourceId` link on the `SideBar` model is NOT necessary.** Since a menu item only governs the visibility of the route link (via capability checks) and does not authorize data access (which is checked at the API layer by `AccessPolicies`), linking sidebars to resources is redundant.
+> - **However, the `resourceId` link on the `SideBar` model is NOT necessary.** Since a menu item only governs the visibility of the route link (via capability checks) and does not authorize data access (which is checked at the API layer by `access_policies`), linking sidebars to resources is redundant.
 > - **Action Plan:** Deprecate and remove `resourceId` (and deprecated fields `allowedDepartments` and `allowedDesignations`) from the `SideBar` collection.
 
 ---
 
-## Conflict Audit: `validateFieldUpdateRules.js` vs. `AccessPolicies`
+## Conflict Audit: `validateFieldUpdateRules.js` vs. `access_policies`
 
 > [!WARNING]
 > **The Security Contradiction:**
-> - `AccessPolicies` already has a configuration-driven mechanism for field-level security using `allowAccess` (whitelist) and `forbiddenAccess` (blacklist) per CRUD action.
+> - `access_policies` already has a configuration-driven mechanism for field-level security using `allowAccess` (whitelist) and `forbiddenAccess` (blacklist) per CRUD action.
 > - However, `validateFieldUpdateRules.js` was introduced as a hardcoded gate that intercepts all update payloads. Because it hardcodes fields like `authInfo` and `salaryDetails` on the `employees` model, it completely overrides the database policies.
 > - **The Result:** Even if a policy configuration explicitly grants a role permission to update `authInfo` (e.g., an Admin updating an employee's email), `validateFieldUpdateRules.js` throws a blocking error, ignoring database configurations.
-> - **Resolution:** Delete the hardcoded field-blocking lists from `validateFieldUpdateRules.js` and move these restrictions directly into the database `AccessPolicies` configs. This restores `AccessPolicies` as the single source of truth for field-level security.
+> - **Resolution:** Delete the hardcoded field-blocking lists from `validateFieldUpdateRules.js` and move these restrictions directly into the database `access_policies` configs. This restores `access_policies` as the single source of truth for field-level security.
 
 ---
 
@@ -99,7 +99,7 @@ graph TD
 
     subgraph DB [Database Collections]
         RolesCol[(roles)]
-        APCol[(accesspolicies)]
+        APCol[(access_policies)]
         CapCol[(capabilities)]
         SidebarCol[(sidebars)]
     end
@@ -143,7 +143,7 @@ graph TD
 
     subgraph DB [Database Collections]
         RolesCol[(roles)]
-        APCol[(accesspolicies)]
+        APCol[(access_policies)]
         CapCol[(capabilities)]
         SidebarCol[(sidebars)]
     end
@@ -180,7 +180,7 @@ A total of **241 active capabilities** exist in the database (e.g., `Profile:vie
 ### Linked Resource Analysis
 - **What they are:** Mongoose `Resource` model mapping a business `key` to a database `modelName` (e.g., `leave` -> `leaves`).
 - **Why they were introduced:** To decouple database models from business concepts and avoid string drift.
-- **Are they necessary?** Yes, but **only at the API controller boundary** (`populateHelper.js`) to parse route keys. They are **not** needed on the `SideBar` documents since menu visibility is handled by UX capability checks and actual data access is protected by backend `AccessPolicies`.
+- **Are they necessary?** Yes, but **only at the API controller boundary** (`populateHelper.js`) to parse route keys. They are **not** needed on the `SideBar` documents since menu visibility is handled by UX capability checks and actual data access is protected by backend `access_policies`.
 - **How they can be simplified:** Remove `resourceId` from the `SideBar` model. The sidebar item only needs a route and capability key configuration.
 
 ---
@@ -190,10 +190,10 @@ A total of **241 active capabilities** exist in the database (e.g., `Profile:vie
 | Mechanism | Purpose | Source of Truth |
 | --- | --- | --- |
 | **RBAC** | Assigns user designation level (1-10) and links to Access Policies. | `roles` collection in database. |
-| **AccessPolicies** | Governs entity-level CRUD permissions and condition checks. | `accesspolicies` collection in database. |
+| **access_policies** | Governs entity-level CRUD permissions and condition checks. | `access_policies` collection in database. |
 | **Capabilities** | Controls frontend menu/button visibility. | `capabilities` collection in database, linked via `Role`. |
 | **Hardcoded Roles** | Intercepts operations (e.g., cron routes, field validations). | Code files (e.g. `cronRoutes.js`, `validateFieldUpdateRules.js`). |
-| **Field Permissions** | Whitelists/blacklists fields per model action. | `accesspolicies` collection (`allowAccess`/`forbiddenAccess`). |
+| **Field Permissions** | Whitelists/blacklists fields per model action. | `access_policies` collection (`allowAccess`/`forbiddenAccess`). |
 
 ---
 
@@ -201,7 +201,7 @@ A total of **241 active capabilities** exist in the database (e.g., `Profile:vie
 
 | File | Line | Reason | Replacement | Risk |
 | --- | --- | --- | --- | --- |
-| [validateFieldUpdateRules.js](file:///e:/Loigmax/trackerV1/Backend/src/utils/validateFieldUpdateRules.js) | 37 | Hardcoded model-level field lock: blocks `authInfo` and `salaryDetails` update on `employees` for all users. | Configure via `forbiddenAccess.update` in `AccessPolicies`. | Low. Need to seed policies. |
+| [validateFieldUpdateRules.js](file:///e:/Loigmax/trackerV1/Backend/src/utils/validateFieldUpdateRules.js) | 37 | Hardcoded model-level field lock: blocks `authInfo` and `salaryDetails` update on `employees` for all users. | Configure via `forbiddenAccess.update` in `access_policies`. | Low. Need to seed policies. |
 | [validateFieldUpdateRules.js](file:///e:/Loigmax/trackerV1/Backend/src/utils/validateFieldUpdateRules.js) | 58 | Hardcoded role check: blocks salary updates if role is not `"hr"` or `"admin"`. | Enforce via `forbiddenAccess` whitelist in policy engine. | Medium. Ensure caches load properly. |
 | [computationService.js](file:///e:/Loigmax/trackerV1/Backend/src/services/computationService.js) | 228 | Hardcoded role check: `role !== 'HR'` restricts task stats to current user. | Check `can('read', 'tasks')` with department/hierarchy policy conditions. | Medium. Need policy engine conditions. |
 | [computationService.js](file:///e:/Loigmax/trackerV1/Backend/src/services/computationService.js) | 274 | Hardcoded role check: `role === 'HR'` aggregates active employee stats. | Verify permission `can('read', 'employees')`. | Medium. |
@@ -212,14 +212,14 @@ A total of **241 active capabilities** exist in the database (e.g., `Profile:vie
 
 ## Section 4 – Access Policy Audit
 
-`Backend/src/models/AccessPolicies.js` supports:
+`Backend/src/models/access_policies.js` supports:
 - **Entity CRUD:** Fully supported (`actions` list mapping to `read`, `create`, `update`, `delete`).
 - **Field CRUD:** Fully supported (`allowAccess` and `forbiddenAccess` arrays per action).
 - **Conditional Permissions:** Supported (`conditions` map evaluates fields like `isSelf`, `isTeamMember`, `isAssigned`).
 
 > [!WARNING]
 > **Why Field-level permissions on Employee Auth Info are broken:**
-> While `AccessPolicies` may allow a role to update `authInfo` fields, the validation utility [validateFieldUpdateRules.js](file:///e:/Loigmax/trackerV1/Backend/src/utils/validateFieldUpdateRules.js#L37) executes *after* the policy engine validator. Because `authInfo` is hardcoded in `modelLockedFields.employees`, it throws a blocking exception and rejects the update.
+> While `access_policies` may allow a role to update `authInfo` fields, the validation utility [validateFieldUpdateRules.js](file:///e:/Loigmax/trackerV1/Backend/src/utils/validateFieldUpdateRules.js#L37) executes *after* the policy engine validator. Because `authInfo` is hardcoded in `modelLockedFields.employees`, it throws a blocking exception and rejects the update.
 
 ---
 
@@ -240,7 +240,7 @@ Request ──> JWT Auth ──> Route Middleware (authorize.js) ──> Control
 ```
 
 ### Key Integrations in Envisioned Flow:
-1. **Validator.js (Field & Condition Checks):** Evaluates whitelists and blacklists from `AccessPolicies`. Replaces the hardcoded lists from `validateFieldUpdateRules.js`.
+1. **Validator.js (Field & Condition Checks):** Evaluates whitelists and blacklists from `access_policies`. Replaces the hardcoded lists from `validateFieldUpdateRules.js`.
 2. **Service Hooks:** Executes model-level lifecycle calculations (e.g. hashing passwords or computing metrics).
 3. **Workflow Engine:** Evaluates approval parameters or escalation transitions (e.g. for Leave requests) prior to DB commit.
 4. **DB Commit:** Database operation completes.
@@ -250,7 +250,7 @@ Request ──> JWT Auth ──> Route Middleware (authorize.js) ──> Control
 
 ## Section 6 – Source of Truth Validation
 
-- **Intended Design:** Unilateral separation between frontend visibility (capabilities) and backend auth (RBAC + AccessPolicies).
+- **Intended Design:** Unilateral separation between frontend visibility (capabilities) and backend auth (RBAC + access_policies).
 - **Actual Design:** Dual-layered capability and policy configuration, combined with hardcoded service files checking role literals (`'HR'`). This creates conflict where changing access policies for a role does not grant menu access, or where granting capabilities does not permit backend queries.
 
 ---
@@ -259,7 +259,7 @@ Request ──> JWT Auth ──> Route Middleware (authorize.js) ──> Control
 
 ### Tracing Update Employee Auth Info:
 1. **Request:** `PUT /api/populate/update/employees/:id` with body `{ authInfo: { workEmail: 'new@company.com' } }`.
-2. **Middleware:** Route-level authorization checks `AccessPolicies` for `employees.update` which is allowed.
+2. **Middleware:** Route-level authorization checks `access_policies` for `employees.update` which is allowed.
 3. **Policy Engine:** `Validator.js` body validator passes since `authInfo` is not blacklisted in the Access Policy.
 4. **CRUD Engine:** `buildUpdateQuery.js` invokes `validateFieldUpdateRules({ body, modelName: "employees", role, userId })`.
 5. **Exceptions:** Line 37 of `validateFieldUpdateRules.js` contains `employees: ["employeeId", "authInfo", "salaryDetails"]`. Since the body contains the key `authInfo`, it throws `⛔ Update not allowed on protected field "authInfo"`.
@@ -274,7 +274,7 @@ We propose refactoring the authorization system to enforce a centralized, policy
 ### 1. Introduce Centralized Authorization Service
 
 #### [NEW] [authService.js](file:///e:/Loigmax/trackerV1/Backend/src/services/authService.js)
-Create a centralized authorization service that handles all permission evaluations (`can`, `canUpdateField`, `hasHierarchyAccess`), reading from `AccessPolicies` cache.
+Create a centralized authorization service that handles all permission evaluations (`can`, `canUpdateField`, `hasHierarchyAccess`), reading from `access_policies` cache.
 
 ### 2. Replace Hardcoded Service and Route Checks
 
@@ -301,7 +301,7 @@ router.get('/cron/stats', authenticateToken, authorize('cron', 'read'), async (r
 ### 3. Move Hardcoded Field Blockage to Policies
 
 #### [MODIFY] [validateFieldUpdateRules.js](file:///e:/Loigmax/trackerV1/Backend/src/utils/validateFieldUpdateRules.js)
-Remove hardcoded `authInfo` and `salaryDetails` blocks. Instead, verify these fields against the `AccessPolicies` blacklist/whitelist config dynamically.
+Remove hardcoded `authInfo` and `salaryDetails` blocks. Instead, verify these fields against the `access_policies` blacklist/whitelist config dynamically.
 
 ### 4. Remove `resourceId` from SideBar Menu Documents
 
@@ -326,9 +326,9 @@ Deprecate the `resourceId`, `allowedDepartments`, and `allowedDesignations` fiel
 ### Phase 4: Replace Service-level Hardcoded Rules
 - Modify [computationService.js](file:///e:/Loigmax/trackerV1/Backend/src/services/computationService.js) and other services to perform check commands against `authService` rather than checking role literals.
 
-### Phase 5: Fix Field-level Protection (Aligning `validateFieldUpdateRules.js` with `AccessPolicies`)
+### Phase 5: Fix Field-level Protection (Aligning `validateFieldUpdateRules.js` with `access_policies`)
 - Remove hardcoded blockages on `authInfo`, `salaryDetails`, etc. from `validateFieldUpdateRules.js`.
-- Delegate field-level updates evaluation directly to the `AccessPolicies` `allowAccess` / `forbiddenAccess` arrays.
+- Delegate field-level updates evaluation directly to the `access_policies` `allowAccess` / `forbiddenAccess` arrays.
 - Configure default whitelists/blacklists in the seed data for sensitive fields to maintain security.
 
 ### Phase 6: Clean Up Obsolete Sidebar Fields

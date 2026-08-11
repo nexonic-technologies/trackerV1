@@ -1,4 +1,4 @@
 import { createFormPage } from "../_simpleModuleFactory";
-import { referenceTypesConfig } from "./config";
+import { reference_typesConfig } from "./config";
 
-export default createFormPage(referenceTypesConfig);
+export default createFormPage(reference_typesConfig);

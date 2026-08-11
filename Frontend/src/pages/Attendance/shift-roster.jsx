@@ -38,9 +38,11 @@ const SHIFT_COLORS = [
 /* ════════════════════════════════
    MAIN COMPONENT
    ════════════════════════════════ */
+import ShiftEditorModal from "./ShiftEditorModal.jsx";
+
 const ShiftRoster = () => {
   const { user } = useAuth();
-  const { read, update } = useGenericAPI();
+  const { read, create, update } = useGenericAPI();
 
   const [weekOffset, setWeekOffset] = useState(0);
   const [employees, setEmployees] = useState([]);
@@ -51,6 +53,26 @@ const ShiftRoster = () => {
   const [deptFilter, setDeptFilter] = useState("all");
   const [departments, setDepartments] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
+  const [showShiftModal, setShowShiftModal] = useState(false);
+  const [editingShift, setEditingShift] = useState(null);
+
+  const handleSaveShift = async (formData) => {
+    try {
+      if (formData._id) {
+        await update('shifts', formData._id, formData);
+      } else {
+        await create('shifts', formData);
+      }
+      setShowShiftModal(false);
+      setEditingShift(null);
+      // Refresh shifts
+      const shiftRes = await read("shifts", { limit: 50, filter: { isActive: true } });
+      setShifts(shiftRes?.data || []);
+    } catch (err) {
+      console.error('Failed to save shift profile:', err);
+      alert('Error saving shift: ' + (err.message || 'Failed to persist shift profile'));
+    }
+  };
 
   const weekDates = useMemo(() => getWeekDates(weekOffset), [weekOffset]);
   const weekLabel = `${fmtDate(weekDates[0])} – ${fmtDate(weekDates[6])}`;
@@ -153,6 +175,14 @@ const ShiftRoster = () => {
         </div>
 
         <div className="flex items-center gap-3">
+          {/* Shift Configure Button */}
+          <button
+            onClick={() => { setEditingShift(null); setShowShiftModal(true); }}
+            className="px-3.5 py-1.5 text-[13px] font-semibold bg-brand text-brand-contrast rounded-[8px] hover:opacity-90 transition cursor-pointer shadow-sm flex items-center gap-1.5"
+          >
+            <span>+</span> Configure Shift Profiles
+          </button>
+
           {/* Week Nav */}
           <div className="flex items-center gap-1 bg-surface border border-hairline rounded-[8px] px-1 py-0.5">
             <button onClick={() => setWeekOffset(w => w - 1)} className="p-1.5 hover:bg-surface-1 rounded-[6px] transition cursor-pointer">
@@ -285,6 +315,14 @@ const ShiftRoster = () => {
           </tbody>
         </table>
       </div>
+
+      {/* Shift Configuration Modal */}
+      <ShiftEditorModal
+        shiftData={editingShift}
+        isOpen={showShiftModal}
+        onClose={() => { setShowShiftModal(false); setEditingShift(null); }}
+        onSave={handleSaveShift}
+      />
     </div>
   );
 };

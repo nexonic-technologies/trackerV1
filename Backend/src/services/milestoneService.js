@@ -1,17 +1,18 @@
 import models from '../models/Collection.js';
 
+
 export const createMilestoneTask = async (clientId, milestoneId, userId) => {
   try {
     const client = await models.clients.findById(clientId).populate('milestones.milestoneId');
     const milestone = await models.milestones.findById(milestoneId);
-    
+
     if (!client || !milestone) {
       throw new Error('Client or milestone not found');
     }
 
     // Find Super Admin
-    const superAdmin = await models.employees.findOne({ 
-      role: 'Super Admin' 
+    const superAdmin = await models.employees.findOne({
+      role: 'Super Admin'
     }).sort({ createdAt: 1 });
 
     if (!superAdmin) {
@@ -26,7 +27,7 @@ export const createMilestoneTask = async (clientId, milestoneId, userId) => {
       userStory: `Complete milestone: ${milestone.name} for client ${client.name}`,
       assignedTo: [superAdmin._id],
       createdBy: userId,
-      projectTypeId: client.projectTypes[0] || null,
+      projectTypeId: client.project_types[0] || null,
       taskTypeId: await getDefaultTaskType(),
       status: 'To Do',
       milestoneStatus: 'Pending',
@@ -43,7 +44,7 @@ export const createMilestoneTask = async (clientId, milestoneId, userId) => {
 export const updateClientMilestone = async (clientId, milestoneId, updateData, userId) => {
   try {
     const client = await models.clients.findById(clientId);
-    
+
     const milestoneIndex = client.milestones.findIndex(
       m => m.milestoneId.toString() === milestoneId.toString()
     );
@@ -63,7 +64,7 @@ export const updateClientMilestone = async (clientId, milestoneId, updateData, u
     } else {
       // Update existing milestone
       Object.assign(client.milestones[milestoneIndex], updateData);
-      
+
       if (updateData.completedDate) {
         client.milestones[milestoneIndex].completedDate = updateData.completedDate;
       }
@@ -91,7 +92,7 @@ export const updateClientMilestone = async (clientId, milestoneId, updateData, u
 };
 
 const getDefaultTaskType = async () => {
-  const taskType = await models.tasktypes.findOne({ name: 'General' });
+  const taskType = await models.task_types.findOne({ name: 'General' });
   return taskType?._id || null;
 };
 
@@ -123,24 +124,24 @@ export const isMilestoneBased = (item) => {
 // Get tasks/tickets by type (general or milestone-based)
 export const getTasksByType = async (clientId, isMilestone = null) => {
   const filter = { clientId };
-  
+
   if (isMilestone === true) {
     filter.milestoneId = { $exists: true, $ne: null };
   } else if (isMilestone === false) {
     filter.milestoneId = { $exists: false };
   }
-  
+
   return await models.tasks.find(filter);
 };
 
 export const getTicketsByType = async (clientId, isMilestone = null) => {
   const filter = { clientId };
-  
+
   if (isMilestone === true) {
     filter.milestoneId = { $exists: true, $ne: null };
   } else if (isMilestone === false) {
     filter.milestoneId = { $exists: false };
   }
-  
+
   return await models.tickets.find(filter);
 };

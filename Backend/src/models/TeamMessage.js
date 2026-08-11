@@ -19,7 +19,7 @@ const ReactionSchema = new Schema(
   { timestamps: true }
 );
 
-const TeamMessageSchema = new Schema(
+const team_messageschema = new Schema(
   {
     conversationId: { type: String, required: true, index: true },
     sender: { type: Schema.Types.ObjectId, ref: 'employees', required: true, index: true },
@@ -42,19 +42,19 @@ const TeamMessageSchema = new Schema(
     deliveredAt: { type: Date },
     readAt: { type: Date },
     reactions: [ReactionSchema],
-    replyTo: { type: Schema.Types.ObjectId, ref: 'teammessages' },
+    replyTo: { type: Schema.Types.ObjectId, ref: 'team_messages' },
     isDeleted: { type: Boolean, default: false, index: true },
   },
   { timestamps: true }
 );
 
 // Indexes for fast history queries and unread counting
-TeamMessageSchema.index({ conversationId: 1, createdAt: -1 });
-TeamMessageSchema.index({ recipient: 1, status: 1 });
-TeamMessageSchema.index({ sender: 1, recipient: 1 });
+team_messageschema.index({ conversationId: 1, createdAt: -1 });
+team_messageschema.index({ recipient: 1, status: 1 });
+team_messageschema.index({ sender: 1, recipient: 1 });
 
 const TeamMessage =
   mongoose.models.TeamMessage ||
-  mongoose.model('teammessages', TeamMessageSchema);
+  mongoose.model('team_messages', team_messageschema);
 
 export default TeamMessage;

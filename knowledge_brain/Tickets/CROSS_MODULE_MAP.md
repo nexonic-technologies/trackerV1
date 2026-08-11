@@ -23,9 +23,9 @@
 | **agents** | `ticket_participants` | `userId` | Subscribed agent |
 | **agents** | `ticket_status_history` | `changedBy` | Actor changing status |
 | **clients** | `tickets` | `clientId` | Customer company reference |
-| **projecttypes** | `tickets` | `projectTypeId` | Category classification |
+| **project_types** | `tickets` | `projectTypeId` | Category classification |
 | **products** | `tickets` | `productId` | Target software product |
-| **tasktypes** | `tickets` | `type` | Task type template |
+| **task_types** | `tickets` | `type` | Task type template |
 | **tasks** | `tickets` | `linkedTaskId` | Associated developer task |
 | **milestones** | `tickets` | `milestoneId` | Project milestone linkage |
 | **Department** | `tickets` | `department` | Owning group |

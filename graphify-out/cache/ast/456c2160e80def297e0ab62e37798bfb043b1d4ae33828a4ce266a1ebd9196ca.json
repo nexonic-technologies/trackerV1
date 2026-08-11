@@ -1,1 +1,12 @@
-{"nodes": [{"id": "e_loigmax_tracker_ref_docs_db_ref_leavetypes_json", "label": "LeaveTypes.json", "file_type": "code", "source_file": "E:\\Loigmax\\Tracker\\Ref Docs\\DB Ref\\LeaveTypes.json", "source_location": "L1"}], "edges": []}
+{
+    "nodes": [
+        {
+            "id": "e_loigmax_tracker_ref_docs_db_ref_leave_types_json",
+            "label": "leave_types.json",
+            "file_type": "code",
+            "source_file": "E:\\Loigmax\\Tracker\\Ref Docs\\DB Ref\\leave_types.json",
+            "source_location": "L1"
+        }
+    ],
+    "edges": []
+}

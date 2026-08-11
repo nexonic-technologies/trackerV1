@@ -9,35 +9,68 @@
       "delete": false
     },
     "forbiddenAccess": {
-      "read": ["authInfo.password", "salaryDetails"],
-      "create": ["*"],
-      "update": ["authInfo", "salaryDetails", "professionalInfo.role", "professionalInfo.department"],
-      "delete": ["*"]
+      "read": [
+        "authInfo.password",
+        "salaryDetails"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "authInfo",
+        "salaryDetails",
+        "professionalInfo.role",
+        "professionalInfo.department"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
+      "read": [
+        "*"
+      ],
       "create": [],
-      "update": ["basicInfo", "personalDocuments", "professionalDocuments"],
+      "update": [
+        "basicInfo",
+        "personalDocuments",
+        "professionalDocuments"
+      ],
       "delete": []
     },
-    "registry": ["isSelf", "isRef"],
+    "registry": [
+      "isSelf",
+      "isRef"
+    ],
     "conditions": {
       "read": [
         {
           "registry": "isSelf",
-          "fields": ["*"],
+          "fields": [
+            "*"
+          ],
           "effect": "allow"
         },
         {
           "registry": "isRef",
-          "fields": ["basicInfo.firstName", "basicInfo.lastName", "basicInfo.phone", "authInfo.workEmail", "professionalInfo.designation"],
+          "fields": [
+            "basicInfo.firstName",
+            "basicInfo.lastName",
+            "basicInfo.phone",
+            "authInfo.workEmail",
+            "professionalInfo.designation"
+          ],
           "effect": "allow"
         }
       ],
       "update": [
         {
           "registry": "isSelf",
-          "fields": ["basicInfo", "personalDocuments", "professionalDocuments"],
+          "fields": [
+            "basicInfo",
+            "personalDocuments",
+            "professionalDocuments"
+          ],
           "effect": "allow"
         }
       ]
@@ -56,15 +89,25 @@
       "read": [],
       "create": [],
       "update": [],
-      "delete": ["*"]
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
       "delete": []
     },
-    "registry": ["isSelf"],
+    "registry": [
+      "isSelf"
+    ],
     "conditions": {
       "read": [
         {
@@ -98,16 +141,30 @@
     "forbiddenAccess": {
       "read": [],
       "create": [],
-      "update": ["status", "approvedBy", "rejectedBy"],
-      "delete": ["*"]
+      "update": [
+        "status",
+        "approvedBy",
+        "rejectedBy"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
       "delete": []
     },
-    "registry": ["isSelf"],
+    "registry": [
+      "isSelf"
+    ],
     "conditions": {
       "read": [
         {
@@ -124,7 +181,11 @@
       "update": [
         {
           "registry": "isSelf",
-          "fields": ["reason", "startDate", "endDate"],
+          "fields": [
+            "reason",
+            "startDate",
+            "endDate"
+          ],
           "effect": "allow"
         }
       ]
@@ -141,17 +202,33 @@
     },
     "forbiddenAccess": {
       "read": [],
-      "create": ["*"],
-      "update": ["assignedBy", "assignedTo", "priority"],
-      "delete": ["*"]
+      "create": [
+        "*"
+      ],
+      "update": [
+        "assignedBy",
+        "assignedTo",
+        "priority"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
+      "read": [
+        "*"
+      ],
       "create": [],
-      "update": ["status", "progress", "comments"],
+      "update": [
+        "status",
+        "progress",
+        "comments"
+      ],
       "delete": []
     },
-    "registry": ["isAssigned"],
+    "registry": [
+      "isAssigned"
+    ],
     "conditions": {
       "read": [
         {
@@ -162,7 +239,13 @@
       "update": [
         {
           "registry": "isAssigned",
-          "fields": ["status", "progress", "comments", "assignedTo", "priority"],
+          "fields": [
+            "status",
+            "progress",
+            "comments",
+            "assignedTo",
+            "priority"
+          ],
           "effect": "allow"
         }
       ]
@@ -170,7 +253,7 @@
   },
   {
     "role": "68d8b98af397d1d97620ba97",
-    "modelName": "dailyactivities",
+    "modelName": "daily_activities",
     "permissions": {
       "read": true,
       "create": true,
@@ -181,15 +264,25 @@
       "read": [],
       "create": [],
       "update": [],
-      "delete": ["*"]
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
       "delete": []
     },
-    "registry": ["isSelf"],
+    "registry": [
+      "isSelf"
+    ],
     "conditions": {
       "read": [
         {
@@ -224,15 +317,23 @@
       "read": [],
       "create": [],
       "update": [],
-      "delete": ["*"]
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
+      "read": [
+        "*"
+      ],
       "create": [],
-      "update": ["isRead"],
+      "update": [
+        "isRead"
+      ],
       "delete": []
     },
-    "registry": ["isRecipient"],
+    "registry": [
+      "isRecipient"
+    ],
     "conditions": {
       "read": [
         {
@@ -243,7 +344,9 @@
       "update": [
         {
           "registry": "isRecipient",
-          "fields": ["isRead"],
+          "fields": [
+            "isRead"
+          ],
           "effect": "allow"
         }
       ]
@@ -259,16 +362,28 @@
       "delete": true
     },
     "forbiddenAccess": {
-      "read": ["authInfo.password"],
+      "read": [
+        "authInfo.password"
+      ],
       "create": [],
-      "update": ["authInfo.password"],
+      "update": [
+        "authInfo.password"
+      ],
       "delete": []
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "registry": [],
     "conditions": {
@@ -294,10 +409,18 @@
       "delete": []
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "registry": [],
     "conditions": {
@@ -323,10 +446,18 @@
       "delete": []
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "registry": [],
     "conditions": {
@@ -352,10 +483,18 @@
       "delete": []
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "registry": [],
     "conditions": {
@@ -381,10 +520,18 @@
       "delete": []
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "registry": [],
     "conditions": {
@@ -410,10 +557,18 @@
       "delete": []
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "registry": [],
     "conditions": {
@@ -425,7 +580,7 @@
   },
   {
     "role": "68d8b980f397d1d97620ba96",
-    "modelName": "leavetypes",
+    "modelName": "leave_types",
     "permissions": {
       "read": true,
       "create": true,
@@ -439,10 +594,18 @@
       "delete": []
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "registry": [],
     "conditions": {
@@ -468,10 +631,18 @@
       "delete": []
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "registry": [],
     "conditions": {
@@ -497,10 +668,18 @@
       "delete": []
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "registry": [],
     "conditions": {
@@ -520,18 +699,37 @@
       "delete": false
     },
     "forbiddenAccess": {
-      "read": ["authInfo.password", "salaryDetails"],
-      "create": ["*"],
-      "update": ["authInfo", "salaryDetails", "professionalInfo.role"],
-      "delete": ["*"]
+      "read": [
+        "authInfo.password",
+        "salaryDetails"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "authInfo",
+        "salaryDetails",
+        "professionalInfo.role"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
+      "read": [
+        "*"
+      ],
       "create": [],
-      "update": ["professionalInfo.designation", "professionalInfo.department"],
+      "update": [
+        "professionalInfo.designation",
+        "professionalInfo.department"
+      ],
       "delete": []
     },
-    "registry": ["isTeamMember", "isSelf"],
+    "registry": [
+      "isTeamMember",
+      "isSelf"
+    ],
     "conditions": {
       "read": [
         {
@@ -546,12 +744,17 @@
       "update": [
         {
           "registry": "isTeamMember",
-          "fields": ["professionalInfo.designation"],
+          "fields": [
+            "professionalInfo.designation"
+          ],
           "effect": "allow"
         },
         {
           "registry": "isSelf",
-          "fields": ["basicInfo", "personalDocuments"],
+          "fields": [
+            "basicInfo",
+            "personalDocuments"
+          ],
           "effect": "allow"
         }
       ]
@@ -570,15 +773,26 @@
       "read": [],
       "create": [],
       "update": [],
-      "delete": ["*"]
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
       "delete": []
     },
-    "registry": ["isTeamMember", "isSelf"],
+    "registry": [
+      "isTeamMember",
+      "isSelf"
+    ],
     "conditions": {
       "read": [
         {
@@ -621,15 +835,26 @@
       "read": [],
       "create": [],
       "update": [],
-      "delete": ["*"]
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
       "delete": []
     },
-    "registry": ["isTeamMember", "isSelf"],
+    "registry": [
+      "isTeamMember",
+      "isSelf"
+    ],
     "conditions": {
       "read": [
         {
@@ -650,12 +875,21 @@
       "update": [
         {
           "registry": "isTeamMember",
-          "fields": ["status", "approvedBy", "rejectedBy", "managerComments"],
+          "fields": [
+            "status",
+            "approvedBy",
+            "rejectedBy",
+            "managerComments"
+          ],
           "effect": "allow"
         },
         {
           "registry": "isSelf",
-          "fields": ["reason", "startDate", "endDate"],
+          "fields": [
+            "reason",
+            "startDate",
+            "endDate"
+          ],
           "effect": "allow"
         }
       ]
@@ -677,12 +911,24 @@
       "delete": []
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
-    "registry": ["isTeamMember", "isAssigned", "isCreatedBy"],
+    "registry": [
+      "isTeamMember",
+      "isAssigned",
+      "isCreatedBy"
+    ],
     "conditions": {
       "read": [
         {
@@ -706,7 +952,11 @@
         },
         {
           "registry": "isAssigned",
-          "fields": ["status", "progress", "comments"],
+          "fields": [
+            "status",
+            "progress",
+            "comments"
+          ],
           "effect": "allow"
         }
       ],
@@ -720,7 +970,7 @@
   },
   {
     "role": "68d8b8caf397d1d97620ba93",
-    "modelName": "dailyactivities",
+    "modelName": "daily_activities",
     "permissions": {
       "read": true,
       "create": true,
@@ -731,15 +981,26 @@
       "read": [],
       "create": [],
       "update": [],
-      "delete": ["*"]
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
       "delete": []
     },
-    "registry": ["isTeamMember", "isSelf"],
+    "registry": [
+      "isTeamMember",
+      "isSelf"
+    ],
     "conditions": {
       "read": [
         {
@@ -777,16 +1038,30 @@
     "forbiddenAccess": {
       "read": [],
       "create": [],
-      "update": ["message", "type"],
-      "delete": ["*"]
+      "update": [
+        "message",
+        "type"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["isRead"],
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "isRead"
+      ],
       "delete": []
     },
-    "registry": ["isRecipient", "isSender"],
+    "registry": [
+      "isRecipient",
+      "isSender"
+    ],
     "conditions": {
       "read": [
         {
@@ -802,7 +1077,9 @@
       "update": [
         {
           "registry": "isRecipient",
-          "fields": ["isRead"],
+          "fields": [
+            "isRead"
+          ],
           "effect": "allow"
         }
       ]
@@ -824,10 +1101,18 @@
       "delete": []
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "registry": [],
     "conditions": {
@@ -853,10 +1138,18 @@
       "delete": []
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "registry": [],
     "conditions": {
@@ -882,10 +1175,18 @@
       "delete": []
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "registry": [],
     "conditions": {
@@ -911,10 +1212,18 @@
       "delete": []
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "registry": [],
     "conditions": {
@@ -926,7 +1235,7 @@
   },
   {
     "role": "68d8b94ef397d1d97620ba94",
-    "modelName": "dailyactivities",
+    "modelName": "daily_activities",
     "permissions": {
       "read": true,
       "create": true,
@@ -940,10 +1249,18 @@
       "delete": []
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "registry": [],
     "conditions": {
@@ -969,10 +1286,18 @@
       "delete": []
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "registry": [],
     "conditions": {
@@ -998,10 +1323,18 @@
       "delete": []
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "registry": [],
     "conditions": {
@@ -1013,7 +1346,7 @@
   },
   {
     "role": "68d8b94ef397d1d97620ba94",
-    "modelName": "leavetypes",
+    "modelName": "leave_types",
     "permissions": {
       "read": true,
       "create": true,
@@ -1027,10 +1360,18 @@
       "delete": []
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "registry": [],
     "conditions": {
@@ -1056,10 +1397,18 @@
       "delete": []
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "registry": [],
     "conditions": {
@@ -1085,10 +1434,18 @@
       "delete": []
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "registry": [],
     "conditions": {
@@ -1100,7 +1457,7 @@
   },
   {
     "role": "68d8b94ef397d1d97620ba94",
-    "modelName": "accesspolicies",
+    "modelName": "access_policies",
     "permissions": {
       "read": true,
       "create": true,
@@ -1114,10 +1471,18 @@
       "delete": []
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "registry": [],
     "conditions": {
@@ -1143,10 +1508,18 @@
       "delete": []
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "registry": [],
     "conditions": {
@@ -1158,7 +1531,7 @@
   },
   {
     "role": "68d8b94ef397d1d97620ba94",
-    "modelName": "apihitlogs",
+    "modelName": "api_hit_logs",
     "permissions": {
       "read": true,
       "create": false,
@@ -1167,15 +1540,23 @@
     },
     "forbiddenAccess": {
       "read": [],
-      "create": ["*"],
-      "update": ["*"],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
       "delete": []
     },
     "allowAccess": {
-      "read": ["*"],
+      "read": [
+        "*"
+      ],
       "create": [],
       "update": [],
-      "delete": ["*"]
+      "delete": [
+        "*"
+      ]
     },
     "registry": [],
     "conditions": {

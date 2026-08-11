@@ -7,7 +7,7 @@ export async function POST(request: NextRequest) {
     const authHeader = request.headers.get('authorization') || '';
     const body = await request.json();
 
-    const response = await fetch(`${NEXT_PUBLIC_BACKEND_URL}/api/populate/read/statusconfigs`, {
+    const response = await fetch(`${NEXT_PUBLIC_BACKEND_URL}/api/populate/read/status_configss`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

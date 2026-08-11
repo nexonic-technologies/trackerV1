@@ -33,9 +33,9 @@ export const jobCategoryFormFields = [
 
 export const jobCategorySubmit = { text: "Save Job Category", color: "blue" };
 
-export const jobCategoriesConfig = buildSimpleModule({
+export const job_categoriesConfig = buildSimpleModule({
   folder: "Job-Categories",
-  model: "jobcategories",
+  model: "job_categories",
   title: "Job Categories",
   singularName: "Job Category",
   fields: jobCategoryFormFields,

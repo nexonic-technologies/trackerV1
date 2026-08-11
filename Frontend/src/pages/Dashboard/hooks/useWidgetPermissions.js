@@ -4,25 +4,24 @@ import { useAuth } from '../../../context/authProvider';
 
 /**
  * Fetches the enabled widget IDs for the current user's role.
- *
- * Uses the standard populate engine:
- *   POST /populate/read/dashboardwidgets  { filter: { role: <roleId> } }
- *
- * Returns:
- *   widgets   — Set<string> of enabled widget IDs
- *   can(id)   — helper: true if widgetId is in the set
- *   loading   — boolean
- *   hasConfig — true when the role has a saved widget document in the DB
+ * Super Admins automatically receive full access to all widgets without role restriction.
  */
 export function useWidgetPermissions(roleId) {
   const { user } = useAuth();
-  const resolvedRoleId = roleId || user?.role;
+  const isSuperAdmin = !!user?.isSuperAdmin || !!user?.role?.isSuperAdmin;
+  const resolvedRoleId = roleId || user?.role?._id || user?.role?.id || user?.roleId;
 
   const [widgets, setWidgets] = useState(new Set());
-  const [loading, setLoading] = useState(true);
-  const [hasConfig, setHasConfig] = useState(false);
+  const [loading, setLoading] = useState(!isSuperAdmin);
+  const [hasConfig, setHasConfig] = useState(isSuperAdmin);
 
   useEffect(() => {
+    if (isSuperAdmin) {
+      setLoading(false);
+      setHasConfig(true);
+      return;
+    }
+
     if (!resolvedRoleId) {
       setLoading(false);
       return;
@@ -31,8 +30,7 @@ export function useWidgetPermissions(roleId) {
     const fetchWidgets = async () => {
       setLoading(true);
       try {
-        // Standard populate-engine read payload
-        const res = await axiosInstance.post('/populate/read/dashboardwidgets', {
+        const res = await axiosInstance.post('/populate/read/dashboard_widgets', {
           filter: { role: resolvedRoleId },
           limit: 1,
         });
@@ -41,7 +39,6 @@ export function useWidgetPermissions(roleId) {
         const ids = doc?.widgets || [];
 
         setWidgets(new Set(ids));
-        // hasConfig = a document exists for this role (even if widgets list is empty)
         setHasConfig(!!doc);
       } catch (err) {
         console.error('useWidgetPermissions fetch error:', err);
@@ -53,10 +50,13 @@ export function useWidgetPermissions(roleId) {
     };
 
     fetchWidgets();
-  }, [resolvedRoleId]);
+  }, [resolvedRoleId, isSuperAdmin]);
 
-  /** true if widgetId is enabled for this role */
-  const can = (widgetId) => widgets.has(widgetId);
+  const can = (widgetId) => {
+    if (isSuperAdmin) return true;
+    if (!hasConfig) return true;
+    return widgets.has(widgetId);
+  };
 
   return { widgets, can, loading, hasConfig };
 }
