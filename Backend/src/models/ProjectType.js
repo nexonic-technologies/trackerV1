@@ -1,7 +1,7 @@
 // models/ProjectType.js
 import { Schema, model } from 'mongoose';
 
-const ProjectTypeSchema = new Schema({
+const project_typesSchema = new Schema({
   name: { type: String, trim: true, unique: true, required: true },
   description: { type: String },
   isActive: { type: Boolean, default: true, index: true },
@@ -10,7 +10,7 @@ const ProjectTypeSchema = new Schema({
 }, { timestamps: true });
 
 // Compound index for active project types
-ProjectTypeSchema.index({ isActive: 1, complexity: 1 });
-ProjectTypeSchema.index({ isActive: 1, name: 1 });
+project_typesSchema.index({ isActive: 1, complexity: 1 });
+project_typesSchema.index({ isActive: 1, name: 1 });
 
-export default model('projecttypes', ProjectTypeSchema);
+export default model('project_types', project_typesSchema);

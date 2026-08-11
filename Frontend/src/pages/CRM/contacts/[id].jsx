@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { useGenericAPI } from "@hooks/useGenericAPI";
 import PageLoader from "@components/Common/PageLoader";
 import {
-  ChevronLeft, Building, User, Mail, Phone, MapPin, 
+  ChevronLeft, Building, User, Mail, Phone, MapPin,
   DollarSign, FileText, Calendar, Plus, RefreshCw,
   Send, PhoneCall, Award, MessageSquare, AlertCircle, CheckCircle,
   FileCheck, Wallet, ChevronRight
@@ -13,12 +13,12 @@ import toast from "react-hot-toast";
 const LEAD_STATUS_OPTIONS = ['New', 'Qualified', 'Proposal', 'Negotiation', 'Closed Won', 'Closed Lost'];
 
 const LEAD_STATUS_META = {
-  New:          { bg: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/20 dark:text-blue-300 dark:border-blue-800" },
-  Qualified:    { bg: "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/20 dark:text-violet-300 dark:border-violet-800" },
-  Proposal:     { bg: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/20 dark:text-amber-300 dark:border-amber-800" },
-  Negotiation:  { bg: "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/20 dark:text-orange-300 dark:border-orange-800" },
+  New: { bg: "bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/20 dark:text-blue-300 dark:border-blue-800" },
+  Qualified: { bg: "bg-violet-50 text-violet-700 border-violet-200 dark:bg-violet-950/20 dark:text-violet-300 dark:border-violet-800" },
+  Proposal: { bg: "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/20 dark:text-amber-300 dark:border-amber-800" },
+  Negotiation: { bg: "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/20 dark:text-orange-300 dark:border-orange-800" },
   "Closed Won": { bg: "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/20 dark:text-emerald-300 dark:border-emerald-800" },
-  "Closed Lost":{ bg: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/20 dark:text-rose-300 dark:border-rose-800" },
+  "Closed Lost": { bg: "bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/20 dark:text-rose-300 dark:border-rose-800" },
 };
 
 const fmtCurrency = (n) => {
@@ -61,8 +61,8 @@ export default function ClientDetail() {
     try {
       const [clientRes, activitiesRes, meetingsRes, quotationsRes, oasRes, paymentsRes] = await Promise.all([
         readDetailed("clients", { id }),
-        readDetailed("crmactivities", { filter: { clientId: id }, sort: { timestamp: -1 }, limit: 100 }),
-        readDetailed("crmmeetings", { filter: { clientId: id }, sort: { scheduledTime: -1 }, limit: 100 }),
+        readDetailed("crm_activities", { filter: { clientId: id }, sort: { timestamp: -1 }, limit: 100 }),
+        readDetailed("crm_meetings", { filter: { clientId: id }, sort: { scheduledTime: -1 }, limit: 100 }),
         readDetailed("quotations", { filter: { clientId: id }, sort: { createdAt: -1 }, limit: 100 }),
         readDetailed("orderacknowledgments", { filter: { clientId: id }, sort: { createdAt: -1 }, limit: 100 }),
         readDetailed("payments", { filter: { clientId: id }, sort: { paymentDate: -1 }, limit: 100 })
@@ -107,7 +107,7 @@ export default function ClientDetail() {
     if (!logContent.trim()) return;
     setSubmittingLog(true);
     try {
-      await create("crmactivities", {
+      await create("crm_activities", {
         clientId: id,
         type: logType,
         content: logContent,
@@ -133,7 +133,7 @@ export default function ClientDetail() {
     try {
       const scheduled = new Date(meetingTime);
       const end = new Date(scheduled.getTime() + parseInt(meetingDuration) * 60000);
-      await create("crmmeetings", {
+      await create("crm_meetings", {
         clientId: id,
         title: meetingTitle,
         scheduledTime: scheduled,
@@ -141,13 +141,13 @@ export default function ClientDetail() {
         location: meetingLocation || "Online",
         description: meetingNotes || ""
       }, "Meeting scheduled successfully!");
-      
+
       // Reset form
       setMeetingTitle("");
       setMeetingTime("");
       setMeetingLocation("");
       setMeetingNotes("");
-      
+
       await fetchAllData();
     } catch (err) {
       toast.error("Failed to schedule meeting");
@@ -180,10 +180,10 @@ export default function ClientDetail() {
       };
 
       await create("orderacknowledgments", oaPayload, "Order Acknowledgment created!");
-      
+
       // Update quotation status
       await update("quotations", quotation._id, { status: "Accepted" });
-      
+
       await fetchAllData();
     } catch (err) {
       toast.error("Failed to convert quotation to OA");
@@ -193,7 +193,7 @@ export default function ClientDetail() {
   // Combined sorted activity list for master timeline
   const masterTimeline = useMemo(() => {
     const items = [];
-    
+
     // Add CRM Activities
     activities.forEach(a => {
       items.push({
@@ -278,7 +278,7 @@ export default function ClientDetail() {
     if (client?.leadStatus === 'Proposal') score += 40;
     if (client?.leadStatus === 'Negotiation') score += 60;
     if (client?.leadStatus === 'Closed Won') score += 100;
-    
+
     // Interactions weight
     score += Math.min(activities.length * 5, 25);
     score += Math.min(meetings.length * 10, 30);
@@ -293,7 +293,7 @@ export default function ClientDetail() {
     const totalQuotationsVal = quotations.reduce((s, q) => s + (q.totalAmount || 0), 0);
     const totalOAsVal = oas.filter(o => o.status === 'Approved').reduce((s, o) => s + (o.committedPrice || 0), 0);
     const totalPaymentsVal = payments.filter(p => p.status === 'Confirmed').reduce((s, p) => s + (p.amount || 0), 0);
-    
+
     return {
       totalQuotationsVal,
       totalOAsVal,
@@ -315,7 +315,7 @@ export default function ClientDetail() {
 
   return (
     <div data-module="project" className="flex flex-col gap-4 max-w-7xl mx-auto text-ink" style={{ fontFamily: 'ui-sans-serif, system-ui, sans-serif' }}>
-      
+
       {/* ─── HEADER ─── */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <Link to="/crm/contacts" className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted hover:text-ink transition py-1.5 px-3 rounded-[8px] border border-hairline bg-surface cursor-pointer">
@@ -328,7 +328,7 @@ export default function ClientDetail() {
 
       {/* ─── CLIENT INFO CARD ─── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        
+
         {/* Profile Card */}
         <div className="lg:col-span-2 bg-surface rounded-tracker-card border border-hairline p-5 shadow-sm space-y-4">
           <div className="flex items-start justify-between flex-wrap gap-4">
@@ -347,7 +347,7 @@ export default function ClientDetail() {
             {/* Transition Controls */}
             <div className="flex flex-col gap-1.5">
               <span className="text-[10px] font-semibold text-ink-tertiary uppercase">Pipeline Status</span>
-              <select 
+              <select
                 value={client.leadStatus}
                 onChange={(e) => handleStatusChange(e.target.value)}
                 className={`px-3 py-1.5 text-[12px] font-semibold rounded-[8px] border outline-none cursor-pointer ${LEAD_STATUS_META[client.leadStatus]?.bg || ''}`}
@@ -391,8 +391,8 @@ export default function ClientDetail() {
               <span className="text-[16px] font-bold text-purple-600 dark:text-purple-400">{leadScore}/100</span>
             </div>
             <div className="w-full h-2.5 bg-surface-1 rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-gradient-to-r from-purple-500 to-indigo-500 transition-all duration-1000 ease-out" 
+              <div
+                className="h-full bg-gradient-to-r from-purple-500 to-indigo-500 transition-all duration-1000 ease-out"
                 style={{ width: `${leadScore}%` }}
               />
             </div>
@@ -418,14 +418,14 @@ export default function ClientDetail() {
 
       {/* ─── TIMELINE & ACTION CENTER ─── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        
+
         {/* Left/Middle Column: Timeline */}
         <div className="lg:col-span-2 space-y-4">
-          
+
           {/* Timeline Feed */}
           <div className="bg-surface rounded-tracker-card border border-hairline p-5 shadow-sm space-y-4">
             <h2 className="text-[14px] font-semibold text-ink border-b border-hairline-soft pb-2">Client Relationship Timeline</h2>
-            
+
             <div className="relative border-l border-hairline pl-5 ml-2.5 space-y-6 py-2">
               {masterTimeline.map(item => {
                 const Icon = item.icon;
@@ -441,13 +441,13 @@ export default function ClientDetail() {
                         <h4 className="text-[13px] font-semibold text-ink">{item.title}</h4>
                         <span className="text-[10px] text-ink-tertiary">{new Date(item.date).toLocaleDateString("en-IN", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
                       </div>
-                      
+
                       <p className="text-[12px] text-ink-subtle leading-relaxed">{item.body}</p>
-                      
+
                       <div className="flex items-center justify-between gap-4">
                         {item.meta && <span className="text-[10px] text-ink-tertiary">{item.meta}</span>}
                         {item.action && (
-                          <button 
+                          <button
                             onClick={item.action}
                             className="text-[10px] font-bold text-[var(--module-accent)] hover:underline cursor-pointer"
                           >
@@ -472,7 +472,7 @@ export default function ClientDetail() {
 
         {/* Right Column: Actions (Log Call, Schedule Meeting) */}
         <div className="space-y-4">
-          
+
           {/* Action Log form */}
           <div className="bg-surface rounded-tracker-card border border-hairline p-5 shadow-sm space-y-3">
             <h3 className="text-[13px] font-semibold text-ink border-b border-hairline-soft pb-2">Log Interaction</h3>

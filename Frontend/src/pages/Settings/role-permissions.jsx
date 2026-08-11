@@ -17,8 +17,9 @@ import {
     EyeSlashIcon,
     Bars3Icon,
 } from '@heroicons/react/24/solid';
-import { WIDGET_REGISTRY, WIDGET_GROUPS } from '@pages/Dashboard/config/dashboardConfig';
+import { WIDGET_REGISTRY, WIDGET_GROUPS } from '@pages/dashboard/config/dashboardConfig';
 import { usePermission } from '@context/permissionProvider';
+import { useTenant } from '@context/TenantContext';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -460,7 +461,7 @@ const FieldPoliciesTab = ({ selectedRole, models, fieldMap, onSave, saving, mess
         const fetch = async () => {
             setLoading(true);
             try {
-                const res = await axiosInstance.post('/populate/read/accesspolicies', {
+                const res = await axiosInstance.post('/populate/read/access_policies', {
                     filter: { role: selectedRole, modelName: selectedModel },
                     limit: 1,
                 });
@@ -674,7 +675,7 @@ const RegistryTab = ({ selectedRole, models, onSave, saving, message }) => {
         const fetch = async () => {
             setLoading(true);
             try {
-                const res = await axiosInstance.post('/populate/read/accesspolicies', {
+                const res = await axiosInstance.post('/populate/read/access_policies', {
                     filter: { role: selectedRole, modelName: selectedModel },
                     limit: 1,
                 });
@@ -832,7 +833,7 @@ const RegistryTab = ({ selectedRole, models, onSave, saving, message }) => {
 
 // ─── Tab 4: Dashboard Widgets ──────────────────────────────────────────────────
 
-const DashboardWidgetsTab = ({ selectedRole }) => {
+const dashboard_widgetsTab = ({ selectedRole }) => {
     const [enabledWidgets, setEnabledWidgets] = useState(new Set());
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
@@ -850,7 +851,7 @@ const DashboardWidgetsTab = ({ selectedRole }) => {
             setLoading(true);
             setMessage('');
             try {
-                const res = await axiosInstance.post('/populate/read/dashboardwidgets', {
+                const res = await axiosInstance.post('/populate/read/dashboard_widgets', {
                     filter: { role: selectedRole },
                     limit: 1,
                 });
@@ -888,7 +889,7 @@ const DashboardWidgetsTab = ({ selectedRole }) => {
         setSaving(true);
         setMessage('Saving...');
         try {
-            const res = await axiosInstance.post('/populate/bulk-upsert/dashboardwidgets', [
+            const res = await axiosInstance.post('/populate/bulk-upsert/dashboard_widgets', [
                 { filter: { role: selectedRole }, body: { widgets: [...enabledWidgets] } },
             ]);
             setMessage(res.data.success ? '✓ Widget config saved!' : 'Save failed');
@@ -1000,6 +1001,7 @@ const DashboardWidgetsTab = ({ selectedRole }) => {
 
 const RoleAccessPolicy = () => {
     const { refresh: refreshPermissions } = usePermission();
+    const { enabledModules } = useTenant();
     const [activeTab, setActiveTab] = useState('rbac');
 
     const [roles, setRoles] = useState([]);
@@ -1041,7 +1043,16 @@ const RoleAccessPolicy = () => {
                 ]);
                 const normalizedRoles = (rolesRes.data.data || []).map(r => ({ ...r, _id: r._id?.$oid || r._id }));
                 setRoles(normalizedRoles);
-                setModels(modelsRes.data.models || []);
+                let rawModels = modelsRes.data.models || [];
+                if (enabledModules && Array.isArray(enabledModules) && !enabledModules.includes('*') && enabledModules.length > 0) {
+                    const normalizedMods = enabledModules.map(m => m.toString().toLowerCase());
+                    rawModels = rawModels.filter(m => {
+                        const mLower = m.toLowerCase();
+                        if (['user', 'employee', 'department', 'designation', 'role', 'sidebar', 'notification', 'auditlog', 'company'].some(c => mLower.includes(c))) return true;
+                        return normalizedMods.some(modKey => mLower.includes(modKey) || modKey.includes(mLower));
+                    });
+                }
+                setModels(rawModels);
                 setFieldMap(modelsRes.data.fields || {});
 
                 // Build resourceId → modelName map
@@ -1050,14 +1061,26 @@ const RoleAccessPolicy = () => {
                     if (r.modelName) ridToModel[getCleanId(r._id)] = r.modelName;
                 });
 
-                // Normalize sidebar IDs and store full list
-                const normalizedSidebars = (sidebarRes.data.data || []).map(s => ({
-                    ...s,
-                    _id: getCleanId(s._id),
-                    parentId: s.parentId ? getCleanId(s.parentId) : null,
-                    // Attach resolved modelName for display
-                    _resolvedModel: ridToModel[getCleanId(s.resourceId?._id || s.resourceId)] || null,
-                }));
+                // Normalize sidebar IDs and store full list filtered by provisioned enabledModules
+                const normalizedSidebars = (sidebarRes.data.data || [])
+                    .filter(s => {
+                        if (!enabledModules || !Array.isArray(enabledModules) || enabledModules.includes('*')) return true;
+                        const key = (s.moduleKey || s.moduleId?.moduleId || s.moduleId || '').toString().toLowerCase();
+                        const title = (s.title || '').toString().toLowerCase();
+                        const route = (s.mainRoute || '').toString().toLowerCase();
+                        if (!key || key === 'core' || key === 'dashboard' || key === 'profile' || key === 'settings') return true;
+                        return enabledModules.some(m => {
+                            const modKey = m.toString().toLowerCase();
+                            return key.includes(modKey) || modKey.includes(key) || title.includes(modKey) || route.includes(modKey);
+                        });
+                    })
+                    .map(s => ({
+                        ...s,
+                        _id: getCleanId(s._id),
+                        parentId: s.parentId ? getCleanId(s.parentId) : null,
+                        // Attach resolved modelName for display
+                        _resolvedModel: ridToModel[getCleanId(s.resourceId?._id || s.resourceId)] || null,
+                    }));
                 setSidebars(normalizedSidebars);
 
                 // Build modelName → sidebar item map
@@ -1080,7 +1103,7 @@ const RoleAccessPolicy = () => {
         const fetchPolicies = async () => {
             setRbacLoading(true);
             try {
-                const res = await axiosInstance.post('/populate/read/accesspolicies', {
+                const res = await axiosInstance.post('/populate/read/access_policies', {
                     filter: { role: selectedRole },
                     limit: 1000,
                 });
@@ -1161,7 +1184,7 @@ const RoleAccessPolicy = () => {
         setRbacSaving(true);
         setRbacMessage('Saving...');
         try {
-            // 1. Save RBAC (AccessPolicies.actions array) - Only send dirty models!
+            // 1. Save RBAC (access_policies.actions array) - Only send dirty models!
             const isSameActions = (arr1, arr2) => {
                 if (arr1.length !== arr2.length) return false;
                 const s1 = [...arr1].sort();
@@ -1207,7 +1230,7 @@ const RoleAccessPolicy = () => {
                         },
                     };
                 });
-                res = await axiosInstance.post('/populate/bulk-upsert/accesspolicies', bulkPayload);
+                res = await axiosInstance.post('/populate/bulk-upsert/access_policies', bulkPayload);
             } else if (Object.keys(navChanges).length === 0) {
                 setRbacMessage('No changes to save.');
                 setRbacSaving(false);
@@ -1260,7 +1283,7 @@ const RoleAccessPolicy = () => {
         setFbacSaving(true);
         setFbacMessage('Saving...');
         try {
-            const res = await axiosInstance.post('/populate/bulk-upsert/accesspolicies', [{
+            const res = await axiosInstance.post('/populate/bulk-upsert/access_policies', [{
                 filter: { role: selectedRole, modelName },
                 body: { allowAccess: fieldPolicies.allowAccess, forbiddenAccess: fieldPolicies.forbiddenAccess },
             }]);
@@ -1282,7 +1305,7 @@ const RoleAccessPolicy = () => {
         setRegSaving(true);
         setRegMessage('Saving...');
         try {
-            const res = await axiosInstance.post('/populate/bulk-upsert/accesspolicies', [{
+            const res = await axiosInstance.post('/populate/bulk-upsert/access_policies', [{
                 filter: { role: selectedRole, modelName },
                 body: { registry },
             }]);
@@ -1442,7 +1465,7 @@ const RoleAccessPolicy = () => {
                                     />
                                 )}
                                 {activeTab === 'widgets' && (
-                                    <DashboardWidgetsTab selectedRole={selectedRole} />
+                                    <dashboard_widgetsTab selectedRole={selectedRole} />
                                 )}
                             </div>
                         </div>

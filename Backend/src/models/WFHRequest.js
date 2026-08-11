@@ -1,7 +1,7 @@
 // models/WFHRequest.js
 import { Schema, model } from 'mongoose';
 
-const WFHRequestSchema = new Schema({
+const wfh_requestschema = new Schema({
   employeeId: { type: Schema.Types.ObjectId, ref: 'employees', required: true, index: true },
   departmentId: { type: Schema.Types.ObjectId, ref: 'departments', index: true },
   startDate: { type: Date, required: true },
@@ -26,7 +26,7 @@ const WFHRequestSchema = new Schema({
   rejectedAt: { type: Date }
 }, { timestamps: true });
 
-WFHRequestSchema.index({ employeeId: 1, startDate: 1, endDate: 1 });
-WFHRequestSchema.index({ departmentId: 1, status: 1 });
+wfh_requestschema.index({ employeeId: 1, startDate: 1, endDate: 1 });
+wfh_requestschema.index({ departmentId: 1, status: 1 });
 
-export default model('wfhrequests', WFHRequestSchema);
+export default model('wfh_requests', wfh_requestschema);

@@ -3,9 +3,9 @@
 ## Outbound References (Mongoose)
 | Target Collection |
 |---|
-| leadTypes |
-| referenceTypes |
+| lead_types |
+| reference_types |
 | agents |
 | Employee |
-| projecttypes |
+| project_types |
 | milestones |

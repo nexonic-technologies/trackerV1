@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Mail, Save, Loader } from 'lucide-react';
 import api from '@api/axiosInstance';
 
-const EmailConfig = () => {
+const email_config = () => {
   const [config, setConfig] = useState({
     enabled: true,
     service: 'gmail',
@@ -19,13 +19,13 @@ const EmailConfig = () => {
   const [message, setMessage] = useState('');
 
   useEffect(() => {
-    fetchEmailConfig();
+    fetchemail_config();
   }, []);
 
-  const fetchEmailConfig = async () => {
+  const fetchemail_config = async () => {
     setLoading(true);
     try {
-      const response = await api.get('/populate/read/emailconfigs');
+      const response = await api.get('/populate/read/email_configs');
       if (response.data.success && response.data.data?.length > 0) {
         setConfig(response.data.data[0]);
       }
@@ -40,7 +40,7 @@ const EmailConfig = () => {
     e.preventDefault();
     setSaving(true);
     try {
-      const response = await api.post('/populate/create/emailconfigs', config);
+      const response = await api.post('/populate/create/email_configs', config);
       if (response.data.success) {
         setMessage('Email configuration saved successfully');
         setTimeout(() => setMessage(''), 3000);
@@ -204,4 +204,4 @@ const EmailConfig = () => {
   );
 };
 
-export default EmailConfig;
+export default email_config;

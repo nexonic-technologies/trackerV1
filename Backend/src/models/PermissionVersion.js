@@ -1,6 +1,6 @@
 // models/PermissionVersion.js
 // Cache invalidation version per user for UI capabilities
-// This does NOT replace AccessPolicies - it only controls UI display
+// This does NOT replace access_policies - it only controls UI display
 
 import mongoose from "mongoose";
 
@@ -20,7 +20,7 @@ const PermissionVersionSchema = new mongoose.Schema({
     type: Date,
     default: Date.now
   }
-}, { 
+}, {
   timestamps: true,
   collection: 'permissionversions'
 });

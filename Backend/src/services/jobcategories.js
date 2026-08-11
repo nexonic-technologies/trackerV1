@@ -1,8 +1,8 @@
 /**
- * JobCategories Service
+ * job_categories Service
  * Business rules for job category lifecycle management.
  */
-export default function jobcategories() {
+export default function job_categories() {
   return {
     beforeCreate: async (ctx) => {
       const { body } = ctx;
@@ -17,13 +17,13 @@ export default function jobcategories() {
       // If deactivating, check no active job types reference this category
       if (body.isActive === false || body.metaStatus === 'inactive') {
         const { default: models } = await import('../models/Collection.js');
-        const activeJobTypes = await models.jobtypes.countDocuments({
+        const activejob_types = await models.job_types.countDocuments({
           categoryId: docId,
           isActive: true
         });
-        if (activeJobTypes > 0) {
+        if (activejob_types > 0) {
           throw new Error(
-            `Cannot deactivate: ${activeJobTypes} active job type(s) are using this category. Deactivate them first.`
+            `Cannot deactivate: ${activejob_types} active job type(s) are using this category. Deactivate them first.`
           );
         }
       }

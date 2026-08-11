@@ -209,27 +209,27 @@ class AsyncNotificationService {
   // Process email via real SMTP
   async processEmail(to, subject, body, template) {
     try {
-      const { default: EmailConfig } = await import('../models/EmailConfig.js');
+      const { default: email_config } = await import('../models/email_config.js');
       const nodemailer = (await import('nodemailer')).default;
 
-      const emailConfig = await EmailConfig.findOne().lean();
-      if (!emailConfig || !emailConfig.enabled) {
-        throw new Error('SMTP email service is disabled or not configured in GeneralSettings/EmailConfig.');
+      const email_config = await email_config.findOne().lean();
+      if (!email_config || !email_config.enabled) {
+        throw new Error('SMTP email service is disabled or not configured in general_settings/email_config.');
       }
 
       const transporter = nodemailer.createTransport({
-        host: emailConfig.host,
-        port: emailConfig.port,
-        secure: emailConfig.port === 465,
+        host: email_config.host,
+        port: email_config.port,
+        secure: email_config.port === 465,
         auth: {
-          user: emailConfig.username,
-          pass: emailConfig.password
+          user: email_config.username,
+          pass: email_config.password
         },
         tls: { rejectUnauthorized: false }
       });
 
       const info = await transporter.sendMail({
-        from: emailConfig.fromEmail || emailConfig.username,
+        from: email_config.fromEmail || email_config.username,
         to,
         subject,
         html: body

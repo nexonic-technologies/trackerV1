@@ -20,24 +20,24 @@ const formatBytes = (bytes) => {
 
 const getFileIcon = (type = "") => {
   const t = type.toLowerCase();
-  if (t.startsWith("image"))      return <ImageIcon size={18} className="text-pink-500 shrink-0" />;
-  if (t.includes("pdf"))          return <FileText size={18} className="text-red-500 shrink-0" />;
+  if (t.startsWith("image")) return <ImageIcon size={18} className="text-pink-500 shrink-0" />;
+  if (t.includes("pdf")) return <FileText size={18} className="text-red-500 shrink-0" />;
   if (t.includes("spreadsheet") || t.includes("excel") || t.includes("sheet"))
-                                  return <FileSpreadsheet size={18} className="text-green-500 shrink-0" />;
+    return <FileSpreadsheet size={18} className="text-green-500 shrink-0" />;
   if (t.includes("zip") || t.includes("rar"))
-                                  return <FileArchive size={18} className="text-yellow-600 shrink-0" />;
-  if (t.startsWith("video"))      return <PlayCircle size={18} className="text-purple-500 shrink-0" />;
-  if (t.startsWith("audio"))      return <Music size={18} className="text-blue-500 shrink-0" />;
+    return <FileArchive size={18} className="text-yellow-600 shrink-0" />;
+  if (t.startsWith("video")) return <PlayCircle size={18} className="text-purple-500 shrink-0" />;
+  if (t.startsWith("audio")) return <Music size={18} className="text-blue-500 shrink-0" />;
   return <FileIcon size={18} className="text-[var(--tracker-ink-subtle)] shrink-0" />;
 };
 
 // ── AutoComplete field ───────────────────────────────────────────────────────
 
 const AutoCompleteField = ({ label, required, source, options: staticOpts, value, onChange, multiple, placeholder }) => {
-  const [options, setOptions]   = useState(staticOpts || []);
-  const [open, setOpen]         = useState(false);
-  const [search, setSearch]     = useState("");
-  const [loaded, setLoaded]     = useState(Boolean(staticOpts));
+  const [options, setOptions] = useState(staticOpts || []);
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const [loaded, setLoaded] = useState(Boolean(staticOpts));
   const ref = useRef(null);
 
   useEffect(() => {
@@ -92,9 +92,8 @@ const AutoCompleteField = ({ label, required, source, options: staticOpts, value
       </label>
       <div
         onClick={() => { load(); setOpen(!open); }}
-        className={`min-h-[42px] w-full px-3 py-2 rounded-xl border cursor-pointer flex items-center flex-wrap gap-1.5 bg-[var(--tracker-surface)] transition-all ${
-          open ? "border-[var(--tracker-border-focus)] ring-1 ring-[var(--tracker-border-focus)]" : "border-[var(--tracker-border)] hover:border-[var(--tracker-ink-muted)]"
-        }`}
+        className={`min-h-[42px] w-full px-3 py-2 rounded-xl border cursor-pointer flex items-center flex-wrap gap-1.5 bg-[var(--tracker-surface)] transition-all ${open ? "border-[var(--tracker-border-focus)] ring-1 ring-[var(--tracker-border-focus)]" : "border-[var(--tracker-border)] hover:border-[var(--tracker-ink-muted)]"
+          }`}
       >
         {multiple && (value || []).map((v, i) => (
           <span key={i} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[var(--tracker-surface-2)] text-[12px] font-medium text-[var(--tracker-ink)]">
@@ -135,11 +134,10 @@ const AutoCompleteField = ({ label, required, source, options: staticOpts, value
               <div
                 key={opt?._id || idx}
                 onClick={() => select(opt)}
-                className={`px-3.5 py-2.5 text-[12.5px] cursor-pointer flex items-center justify-between transition-colors ${
-                  isSelected(opt)
+                className={`px-3.5 py-2.5 text-[12.5px] cursor-pointer flex items-center justify-between transition-colors ${isSelected(opt)
                     ? "bg-[var(--module-ticket-light)] text-[var(--module-ticket)] font-semibold"
                     : "text-[var(--tracker-ink)] hover:bg-[var(--tracker-surface-1)]"
-                }`}
+                  }`}
               >
                 {getName(opt)}
                 {isSelected(opt) && <span className="w-1.5 h-1.5 rounded-full bg-[var(--module-ticket)]" />}
@@ -179,38 +177,38 @@ const PRIORITY_OPTS = [
 // ══════════════════════════════════════════════════════════════════════════════
 
 const TicketsFormPage = () => {
-  const navigate      = useNavigate();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const editId        = searchParams.get("id");
-  const isEdit        = Boolean(editId);
+  const editId = searchParams.get("id");
+  const isEdit = Boolean(editId);
 
   // ── Form fields ────────────────────────────────────────────────────────────
   const [form, setForm] = useState({
-    clientId:         null,
-    product:          null,
-    title:            "",
-    userStory:        "",
-    type:             null,
-    priority:         null,
-    dueDate:          "",
-    assignedTo:       [],
-    impactAnalysis:   "",
-    url:              "",
+    clientId: null,
+    product: null,
+    title: "",
+    userStory: "",
+    type: null,
+    priority: null,
+    dueDate: "",
+    assignedTo: [],
+    impactAnalysis: "",
+    url: "",
     acceptanceCriteria: "",
-    description:      "",
+    description: "",
   });
 
   // ── Attachments ────────────────────────────────────────────────────────────
   const [pendingFiles, setPendingFiles] = useState([]);   // File objects staged for upload
   const [existingAttachments, setExistingAttachments] = useState([]); // loaded from edit record
-  const [isDragging, setIsDragging]   = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef(null);
 
   // ── UI state ───────────────────────────────────────────────────────────────
-  const [loading, setLoading]       = useState(isEdit);
+  const [loading, setLoading] = useState(isEdit);
   const [submitting, setSubmitting] = useState(false);
-  const [activeTab, setActiveTab]   = useState("details");
-  const [viewerFile, setViewerFile]   = useState(null);
+  const [activeTab, setActiveTab] = useState("details");
+  const [viewerFile, setViewerFile] = useState(null);
 
   // ── Load record for edit ───────────────────────────────────────────────────
   useEffect(() => {
@@ -220,26 +218,26 @@ const TicketsFormPage = () => {
         setLoading(true);
         const res = await axiosInstance.post(`/populate/read/tickets/${editId}`, {
           populateFields: {
-            clientId:    "name",
-            type:        "name,icon,color",
-            assignedTo:  "basicInfo.firstName,basicInfo.lastName",
+            clientId: "name",
+            type: "name,icon,color",
+            assignedTo: "basicInfo.firstName,basicInfo.lastName",
             attachments: "filename,originalName,mimetype,size,path",
           }
         });
         const d = res.data?.data || {};
         setForm({
-          clientId:           d.clientId || null,
-          product:            d.product || null,
-          title:              d.title || "",
-          userStory:          d.userStory || "",
-          type:               d.type || null,
-          priority:           d.priority ? { _id: d.priority, name: d.priority } : null,
-          dueDate:            d.dueDate ? d.dueDate.split("T")[0] : "",
-          assignedTo:         d.assignedTo || [],
-          impactAnalysis:     d.impactAnalysis || "",
-          url:                d.url || "",
+          clientId: d.clientId || null,
+          product: d.product || null,
+          title: d.title || "",
+          userStory: d.userStory || "",
+          type: d.type || null,
+          priority: d.priority ? { _id: d.priority, name: d.priority } : null,
+          dueDate: d.dueDate ? d.dueDate.split("T")[0] : "",
+          assignedTo: d.assignedTo || [],
+          impactAnalysis: d.impactAnalysis || "",
+          url: d.url || "",
           acceptanceCriteria: d.acceptanceCriteria || "",
-          description:        d.description || "",
+          description: d.description || "",
         });
         setExistingAttachments(d.attachments || []);
       } catch (e) {
@@ -279,18 +277,18 @@ const TicketsFormPage = () => {
     try {
       // Build payload — resolve IDs from autocomplete objects
       const payload = {
-        clientId:           form.clientId?._id || form.clientId || undefined,
-        product:            form.product?._id  || form.product  || undefined,
-        title:              form.title,
-        userStory:          form.userStory     || undefined,
-        type:               form.type?._id     || form.type     || undefined,
-        priority:           form.priority?._id || form.priority || undefined,
-        dueDate:            form.dueDate       || undefined,
-        assignedTo:         (form.assignedTo || []).map(a => a?._id || a),
-        impactAnalysis:     form.impactAnalysis     || undefined,
-        url:                form.url                || undefined,
+        clientId: form.clientId?._id || form.clientId || undefined,
+        product: form.product?._id || form.product || undefined,
+        title: form.title,
+        userStory: form.userStory || undefined,
+        type: form.type?._id || form.type || undefined,
+        priority: form.priority?._id || form.priority || undefined,
+        dueDate: form.dueDate || undefined,
+        assignedTo: (form.assignedTo || []).map(a => a?._id || a),
+        impactAnalysis: form.impactAnalysis || undefined,
+        url: form.url || undefined,
         acceptanceCriteria: form.acceptanceCriteria || undefined,
-        description:        form.description        || undefined,
+        description: form.description || undefined,
       };
 
       let ticketId = editId;
@@ -337,8 +335,8 @@ const TicketsFormPage = () => {
 
   // ── Tab definitions ────────────────────────────────────────────────────────
   const TABS = [
-    { id: "details",     label: "Details" },
-    { id: "spec",        label: "Specification" },
+    { id: "details", label: "Details" },
+    { id: "spec", label: "Specification" },
     { id: "attachments", label: `Attachments${pendingFiles.length > 0 ? ` (${pendingFiles.length})` : ""}` },
   ];
 
@@ -395,11 +393,10 @@ const TicketsFormPage = () => {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-4 py-2.5 text-[12.5px] font-semibold transition-all border-b-2 -mb-px ${
-                  activeTab === tab.id
+                className={`px-4 py-2.5 text-[12.5px] font-semibold transition-all border-b-2 -mb-px ${activeTab === tab.id
                     ? "border-[var(--module-ticket)] text-[var(--module-ticket)]"
                     : "border-transparent text-[var(--tracker-ink-muted)] hover:text-[var(--tracker-ink)]"
-                }`}
+                  }`}
               >
                 {tab.label}
               </button>
@@ -454,7 +451,7 @@ const TicketsFormPage = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <AutoCompleteField
                   label="Type"
-                  source="/populate/read/tasktypes"
+                  source="/populate/read/task_types"
                   value={form.type}
                   onChange={v => set("type", v)}
                   placeholder="Ticket type"
@@ -573,15 +570,13 @@ const TicketsFormPage = () => {
                 onDragLeave={() => setIsDragging(false)}
                 onDrop={handleDrop}
                 onClick={() => fileInputRef.current?.click()}
-                className={`rounded-2xl border-2 border-dashed p-10 flex flex-col items-center justify-center gap-3 cursor-pointer transition-all ${
-                  isDragging
+                className={`rounded-2xl border-2 border-dashed p-10 flex flex-col items-center justify-center gap-3 cursor-pointer transition-all ${isDragging
                     ? "border-[var(--module-ticket)] bg-[var(--module-ticket-light)]"
                     : "border-[var(--tracker-border)] bg-[var(--tracker-surface)] hover:border-[var(--tracker-ink-muted)] hover:bg-[var(--tracker-surface-1)]"
-                }`}
+                  }`}
               >
-                <div className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-all ${
-                  isDragging ? "bg-[var(--module-ticket-light)]" : "bg-[var(--tracker-surface-2)]"
-                }`}>
+                <div className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-all ${isDragging ? "bg-[var(--module-ticket-light)]" : "bg-[var(--tracker-surface-2)]"
+                  }`}>
                   <Upload size={24} className={isDragging ? "text-[var(--module-ticket)]" : "text-[var(--tracker-ink-subtle)]"} />
                 </div>
                 <div className="text-center">

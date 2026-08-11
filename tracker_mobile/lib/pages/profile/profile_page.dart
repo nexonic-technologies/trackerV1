@@ -24,10 +24,10 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   void initState() {
     super.initState();
-    _loadNotificationPreferences();
+    _loadnotification_preferences();
   }
 
-  Future<void> _loadNotificationPreferences() async {
+  Future<void> _loadnotification_preferences() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       if (mounted) {
@@ -136,13 +136,17 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                     const SizedBox(height: 12),
                     OutlinedButton.icon(
-                      onPressed: () => _showEditProfileModal(context, user, isDark),
+                      onPressed: () =>
+                          _showEditProfileModal(context, user, isDark),
                       icon: const Icon(Icons.edit_outlined, size: 16),
                       label: const Text('Edit Profile'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.brandSolid,
                         side: const BorderSide(color: AppColors.brandSolid),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 6,
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(20),
                         ),
@@ -467,29 +471,37 @@ class _ProfilePageState extends State<ProfilePage> {
                     try {
                       final userId = user?.id;
                       if (userId != null && userId.toString().isNotEmpty) {
-                        await ApiService().updateModel('employees', userId.toString(), {
-                          'name': nameController.text.trim(),
-                          'authInfo.workEmail': emailController.text.trim(),
-                        });
+                        await ApiService()
+                            .updateModel('employees', userId.toString(), {
+                              'name': nameController.text.trim(),
+                              'authInfo.workEmail': emailController.text.trim(),
+                            });
                       }
                       if (context.mounted) {
                         context.read<AuthProvider>().checkAuthStatus();
                         Navigator.pop(modalContext);
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Profile updated successfully!')),
+                          const SnackBar(
+                            content: Text('Profile updated successfully!'),
+                          ),
                         );
                       }
                     } catch (e) {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Failed to update profile')),
+                          const SnackBar(
+                            content: Text('Failed to update profile'),
+                          ),
                         );
                       }
                     }
                   },
                   child: const Text(
                     'Save Changes',
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ),
@@ -500,4 +512,3 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 }
-

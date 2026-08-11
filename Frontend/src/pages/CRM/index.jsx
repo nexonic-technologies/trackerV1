@@ -51,7 +51,7 @@ export default function CRMIndex() {
       const [clientsRes, quotationsRes, meetingsRes] = await Promise.all([
         read("clients", { limit: 1000 }),
         read("quotations", { limit: 1000 }),
-        read("crmmeetings", { limit: 1000, sort: { scheduledTime: -1 } })
+        read("crm_meetings", { limit: 1000, sort: { scheduledTime: -1 } })
       ]);
       setClients(clientsRes?.data || []);
       setQuotations(quotationsRes?.data || []);
@@ -190,8 +190,8 @@ export default function CRMIndex() {
               key={t.id}
               onClick={() => setActiveTab(t.id)}
               className={`flex items-center gap-2 px-4 py-2 text-[13px] font-medium rounded-t-[8px] transition cursor-pointer border-b-2 -mb-[8px] ${activeTab === t.id
-                  ? "border-[var(--module-accent)] text-[var(--module-accent)] bg-surface"
-                  : "border-transparent text-ink-subtle hover:text-ink hover:bg-surface-1/50"
+                ? "border-[var(--module-accent)] text-[var(--module-accent)] bg-surface"
+                : "border-transparent text-ink-subtle hover:text-ink hover:bg-surface-1/50"
                 }`}
             >
               <Icon className="h-4 w-4" />
@@ -278,8 +278,8 @@ export default function CRMIndex() {
                       </div>
                     </div>
                     <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wide border ${meeting.status === 'Completed' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
-                        meeting.status === 'Cancelled' ? 'bg-rose-50 text-rose-600 border-rose-100' :
-                          'bg-amber-50 text-amber-600 border-amber-100'
+                      meeting.status === 'Cancelled' ? 'bg-rose-50 text-rose-600 border-rose-100' :
+                        'bg-amber-50 text-amber-600 border-amber-100'
                       }`}>
                       {meeting.status}
                     </span>

@@ -260,19 +260,19 @@ export async function buildReadQuery(model, filter, user) {
     stepNum: 9,
     title: "Auditing & Ledger Logging",
     icon: <FileText size={18} />,
-    desc: "Write ledger record in AuditLogs. Assures compliance checks can verify trace details, showing mutated fields or access warnings.",
+    desc: "Write ledger record in audit_logs. Assures compliance checks can verify trace details, showing mutated fields or access warnings.",
     files: ["auditLogger.js"],
     allowedPath: {
       action: "READ",
       role: "Manager",
-      detail: "AuditLogs collection updated with READ action for user_mgr12.",
+      detail: "audit_logs collection updated with READ action for user_mgr12.",
       badge: "LOGGED",
       badgeColor: "bg-emerald-950/40 text-emerald-400 border-emerald-900/35"
     },
     deniedPath: {
       action: "UPDATE",
       role: "Employee",
-      detail: "AuditLogs collection updated with BLOCKED mutation warning for user_emp45.",
+      detail: "audit_logs collection updated with BLOCKED mutation warning for user_emp45.",
       badge: "LOGGED",
       badgeColor: "bg-red-950/30 text-red-500/80 border-red-900/30"
     },
@@ -402,15 +402,14 @@ function StepCard({ step, isActive, isPassed, isRevealed, isDeniedBlocked, isUnl
 
   return (
     <div
-      className={`transition-all duration-500 border rounded-[24px] p-5 shadow-xl relative overflow-hidden ${
-        !isUnlocked
+      className={`transition-all duration-500 border rounded-[24px] p-5 shadow-xl relative overflow-hidden ${!isUnlocked
           ? "bg-slate-950/20 border-slate-950/40 opacity-20 scale-95 select-none pointer-events-none"
           : isActive
-          ? "bg-slate-900/80 border-indigo-500/50 shadow-[0_0_30px_rgba(99,102,241,0.25)] scale-[1.01] opacity-100"
-          : isPassed
-          ? "bg-slate-900/40 border-slate-900/60 opacity-60 hover:opacity-80 scale-98"
-          : "bg-slate-950/40 border-slate-900/60 opacity-30 hover:opacity-50 scale-98"
-      }`}
+            ? "bg-slate-900/80 border-indigo-500/50 shadow-[0_0_30px_rgba(99,102,241,0.25)] scale-[1.01] opacity-100"
+            : isPassed
+              ? "bg-slate-900/40 border-slate-900/60 opacity-60 hover:opacity-80 scale-98"
+              : "bg-slate-950/40 border-slate-900/60 opacity-30 hover:opacity-50 scale-98"
+        }`}
     >
       {/* Locked overlay */}
       {!isUnlocked && (
@@ -430,14 +429,12 @@ function StepCard({ step, isActive, isPassed, isRevealed, isDeniedBlocked, isUnl
               onHeaderClick(step.stepNum);
             }
           }}
-          className={`flex justify-between items-center gap-4 ${
-            isUnlocked && !isActive ? "cursor-pointer select-none" : ""
-          }`}
+          className={`flex justify-between items-center gap-4 ${isUnlocked && !isActive ? "cursor-pointer select-none" : ""
+            }`}
         >
           <div className="flex items-center gap-3">
-            <div className={`p-2.5 bg-slate-950 border border-white/5 rounded-xl transition-colors ${
-              isActive ? "text-indigo-400" : isPassed ? "text-emerald-400" : "text-slate-500"
-            }`}>
+            <div className={`p-2.5 bg-slate-950 border border-white/5 rounded-xl transition-colors ${isActive ? "text-indigo-400" : isPassed ? "text-emerald-400" : "text-slate-500"
+              }`}>
               {step.icon}
             </div>
             <div>
@@ -450,22 +447,21 @@ function StepCard({ step, isActive, isPassed, isRevealed, isDeniedBlocked, isUnl
 
           <div className="flex items-center gap-2">
             {isUnlocked && (
-              <span className={`text-[7px] font-mono font-bold px-1.5 py-0.5 rounded border transition-colors ${
-                isActive
+              <span className={`text-[7px] font-mono font-bold px-1.5 py-0.5 rounded border transition-colors ${isActive
                   ? "bg-indigo-950/40 text-indigo-400 border-indigo-900/35"
                   : isPassed
-                  ? step.stepNum >= 6 && isDeniedBlocked
-                    ? "bg-red-950/40 text-red-400 border-red-900/35"
-                    : "bg-emerald-950/40 text-emerald-400 border-emerald-900/35"
-                  : "bg-slate-950 border-slate-900 text-slate-600"
-              }`}>
+                    ? step.stepNum >= 6 && isDeniedBlocked
+                      ? "bg-red-950/40 text-red-400 border-red-900/35"
+                      : "bg-emerald-950/40 text-emerald-400 border-emerald-900/35"
+                    : "bg-slate-950 border-slate-900 text-slate-600"
+                }`}>
                 {isActive
                   ? "ACTIVE"
                   : isPassed
-                  ? step.stepNum >= 6
-                    ? "B: BLOCKED"
-                    : "PASSED"
-                  : "LOCKED"}
+                    ? step.stepNum >= 6
+                      ? "B: BLOCKED"
+                      : "PASSED"
+                    : "LOCKED"}
               </span>
             )}
           </div>
@@ -560,13 +556,12 @@ function StepCard({ step, isActive, isPassed, isRevealed, isDeniedBlocked, isUnl
                   </div>
 
                   {/* Path B */}
-                  <div className={`border rounded-2xl p-4 space-y-2 relative overflow-hidden transition-all duration-300 ${
-                    isDeniedBlocked
+                  <div className={`border rounded-2xl p-4 space-y-2 relative overflow-hidden transition-all duration-300 ${isDeniedBlocked
                       ? "bg-slate-950/40 border-slate-900/60 opacity-40 text-slate-650"
                       : step.stepNum === 6
-                      ? "bg-red-500/10 border-red-500/30 text-red-400 shadow-[0_0_15px_rgba(239,68,68,0.1)]"
-                      : "bg-red-500/5 border-red-500/15 text-red-400"
-                  }`}>
+                        ? "bg-red-500/10 border-red-500/30 text-red-400 shadow-[0_0_15px_rgba(239,68,68,0.1)]"
+                        : "bg-red-500/5 border-red-500/15 text-red-400"
+                    }`}>
                     {step.stepNum === 6 && (
                       <div className="absolute inset-0 bg-red-950/5 pointer-events-none border border-red-500/20" />
                     )}
@@ -576,9 +571,8 @@ function StepCard({ step, isActive, isPassed, isRevealed, isDeniedBlocked, isUnl
                         {step.stepNum === 6 ? <ShieldAlert size={10} /> : <XCircle size={10} />}
                         REQUEST B (DENIED)
                       </span>
-                      <span className={`text-[7px] font-bold font-mono px-1.5 py-0.5 rounded border ${
-                        isDeniedBlocked ? "bg-slate-950 border-slate-900 text-slate-600" : step.deniedPath.badgeColor
-                      }`}>
+                      <span className={`text-[7px] font-bold font-mono px-1.5 py-0.5 rounded border ${isDeniedBlocked ? "bg-slate-950 border-slate-900 text-slate-600" : step.deniedPath.badgeColor
+                        }`}>
                         {isDeniedBlocked ? "TERMINATED" : step.deniedPath.badge}
                       </span>
                     </div>
@@ -635,7 +629,7 @@ function StepCard({ step, isActive, isPassed, isRevealed, isDeniedBlocked, isUnl
 
 export default function RequestJourney() {
   const sectionRef = useRef(null);
-  
+
   const [isInitialized, setIsInitialized] = useState(false);
   const [activeState, setActiveState] = useState(0);
   const [maxState, setMaxState] = useState(0);
@@ -723,20 +717,20 @@ export default function RequestJourney() {
   const scrollToStep = (stepNum) => {
     const mainEl = document.querySelector('main.overflow-y-auto');
     if (!mainEl || !sectionRef.current) return;
-    
+
     const sectionTop = sectionRef.current.offsetTop;
     const containerHeight = mainEl.clientHeight;
     const sectionHeight = sectionRef.current.offsetHeight;
-    
+
     let targetProgress = 0;
     if (stepNum > 0) {
       targetProgress = 0.05 + (stepNum - 0.5) * 0.095;
     } else {
       targetProgress = 0;
     }
-    
+
     const targetScrollTop = sectionTop + targetProgress * (sectionHeight - containerHeight);
-    
+
     mainEl.scrollTo({
       top: targetScrollTop,
       behavior: "smooth"
@@ -769,18 +763,17 @@ export default function RequestJourney() {
     <section ref={sectionRef} className="relative w-full">
       {/* Scroll-Linked Grid Layout */}
       <div className="grid md:grid-cols-12 gap-8 md:items-stretch items-start relative">
-        
+
         {/* Left Column: Sticky conduit tracks simulator */}
         <div className="col-span-12 md:col-span-4 lg:col-span-5 sticky top-[60px] md:top-[110px] h-[320px] md:h-full z-20">
           <div className="bg-slate-900/60 backdrop-blur-xl border border-slate-900 rounded-[28px] p-5 h-full flex flex-col justify-between shadow-2xl relative">
-            
+
             {/* LED Status Board */}
             <div className="w-full bg-slate-950 border border-slate-900 rounded-2xl p-4 font-mono text-[9px] space-y-2.5">
               <div className="flex items-center justify-between border-b border-white/5 pb-2">
                 <span className="text-slate-500 uppercase tracking-widest font-black">Conduit Status Panel</span>
-                <span className={`inline-flex items-center gap-1 font-bold ${
-                  isInitialized ? "text-emerald-400" : "text-amber-400"
-                }`}>
+                <span className={`inline-flex items-center gap-1 font-bold ${isInitialized ? "text-emerald-400" : "text-amber-400"
+                  }`}>
                   <span className={`w-1.5 h-1.5 rounded-full ${isInitialized ? "bg-emerald-500 animate-pulse" : "bg-amber-500"}`} />
                   {isInitialized ? "ONLINE" : "STANDBY"}
                 </span>
@@ -795,9 +788,8 @@ export default function RequestJourney() {
                 </div>
                 <div className="space-y-1 text-right">
                   <span className="text-slate-500 block">TRACE B (DENIED)</span>
-                  <span className={`font-semibold ${
-                    isBAtGate ? "text-red-500" : isInitialized ? "text-red-400/80" : "text-slate-500"
-                  }`}>
+                  <span className={`font-semibold ${isBAtGate ? "text-red-500" : isInitialized ? "text-red-400/80" : "text-slate-500"
+                    }`}>
                     {isBAtGate ? "BLOCKED 403" : isInitialized ? "trace-denied-456" : "N/A"}
                   </span>
                 </div>
@@ -811,8 +803,8 @@ export default function RequestJourney() {
                     {activeState < 6
                       ? "Calculating..."
                       : activeState < 10
-                      ? "B: 8ms | A: Running..."
-                      : "B: 8ms | A: 122ms"}
+                        ? "B: 8ms | A: Running..."
+                        : "B: 8ms | A: 122ms"}
                   </span>
                 </div>
               )}
@@ -820,7 +812,7 @@ export default function RequestJourney() {
 
             {/* Vertical Pipelines */}
             <div className="relative w-full flex-1 flex justify-center py-6 my-4 min-h-[160px] md:min-h-0 bg-slate-950/40 rounded-2xl border border-slate-900/60 overflow-hidden">
-              
+
               {/* Pipeline guide lines */}
               <div className="absolute left-[30%] top-6 bottom-6 w-1 bg-slate-950 rounded shadow-inner" />
               <div className="absolute left-[70%] top-6 bottom-6 w-1 bg-slate-950 rounded shadow-inner" />
@@ -841,13 +833,12 @@ export default function RequestJourney() {
                   return (
                     <div
                       key={s.stepNum}
-                      className={`w-6 h-6 rounded-full border flex items-center justify-center font-mono text-[9px] font-black transition-all duration-300 ${
-                        isActive
+                      className={`w-6 h-6 rounded-full border flex items-center justify-center font-mono text-[9px] font-black transition-all duration-300 ${isActive
                           ? "bg-indigo-600 border-indigo-400 text-white shadow-[0_0_12px_rgba(99,102,241,0.6)] scale-110"
                           : isInitialized && stepStateIdx < activeState
-                          ? "bg-slate-900 border-indigo-950 text-indigo-400"
-                          : "bg-slate-950 border-slate-900 text-slate-600"
-                      }`}
+                            ? "bg-slate-900 border-indigo-950 text-indigo-400"
+                            : "bg-slate-950 border-slate-900 text-slate-600"
+                        }`}
                     >
                       {s.stepNum}
                     </div>
@@ -857,9 +848,8 @@ export default function RequestJourney() {
 
               {/* Firewall Shield Gate Barrier at Step 6 (55.5%) */}
               <div className="absolute left-0 right-0 top-[55.5%] -translate-y-1/2 h-[3px] z-15 pointer-events-none">
-                <div className={`absolute inset-0 bg-red-500/30 shadow-[0_0_10px_rgba(239,68,68,0.5)] transition-opacity duration-300 ${
-                  isInitialized && activeState >= 6 ? "opacity-100" : "opacity-20"
-                }`} />
+                <div className={`absolute inset-0 bg-red-500/30 shadow-[0_0_10px_rgba(239,68,68,0.5)] transition-opacity duration-300 ${isInitialized && activeState >= 6 ? "opacity-100" : "opacity-20"
+                  }`} />
                 {isBAtGate && (
                   <Motion.div
                     initial={{ width: 0, opacity: 0 }}
@@ -887,11 +877,10 @@ export default function RequestJourney() {
               {/* Packet A (Allowed) */}
               <Motion.div
                 style={{ top: allowedYProgress }}
-                className={`absolute left-[30%] -translate-x-1/2 w-4.5 h-4.5 rounded-full z-20 flex items-center justify-center text-[8px] font-black shadow-lg transition-colors duration-300 ${
-                  isInitialized
+                className={`absolute left-[30%] -translate-x-1/2 w-4.5 h-4.5 rounded-full z-20 flex items-center justify-center text-[8px] font-black shadow-lg transition-colors duration-300 ${isInitialized
                     ? "bg-emerald-500 text-slate-950 shadow-emerald-500/40"
                     : "bg-slate-800 text-slate-500"
-                }`}
+                  }`}
               >
                 A
               </Motion.div>
@@ -899,13 +888,12 @@ export default function RequestJourney() {
               {/* Packet B (Denied) */}
               <Motion.div
                 style={{ top: deniedYProgress }}
-                className={`absolute left-[70%] -translate-x-1/2 w-4.5 h-4.5 rounded-full z-20 flex items-center justify-center text-[8px] font-black shadow-lg transition-colors duration-300 ${
-                  isBAtGate
+                className={`absolute left-[70%] -translate-x-1/2 w-4.5 h-4.5 rounded-full z-20 flex items-center justify-center text-[8px] font-black shadow-lg transition-colors duration-300 ${isBAtGate
                     ? "bg-red-600 text-white shadow-red-600/75 scale-110"
                     : isInitialized
-                    ? "bg-red-400 text-slate-950 shadow-red-400/40"
-                    : "bg-slate-800 text-slate-500"
-                }`}
+                      ? "bg-red-400 text-slate-950 shadow-red-400/40"
+                      : "bg-slate-800 text-slate-500"
+                  }`}
               >
                 {isBAtGate ? <Lock size={9} className="stroke-[3]" /> : "B"}
               </Motion.div>
@@ -929,14 +917,13 @@ export default function RequestJourney() {
 
         {/* Right Column: Sticky interactive storytelling timeline */}
         <div className="col-span-12 md:col-span-8 lg:col-span-7 pr-2 space-y-4 pb-12 scroll-smooth">
-          
+
           {/* Card 0: Request Creator Console */}
           <div
-            className={`transition-all duration-500 border rounded-[24px] p-5 md:p-6 shadow-2xl relative overflow-hidden backdrop-blur-md ${
-              activeState === 0
+            className={`transition-all duration-500 border rounded-[24px] p-5 md:p-6 shadow-2xl relative overflow-hidden backdrop-blur-md ${activeState === 0
                 ? "bg-slate-900/80 border-indigo-500/50 shadow-[0_0_30px_rgba(99,102,241,0.25)] scale-[1.01] opacity-100"
                 : "bg-slate-950/40 border-slate-900/60 opacity-40 hover:opacity-60 scale-98"
-            }`}
+              }`}
           >
             <div className="absolute top-0 right-0 w-48 h-48 rounded-full bg-indigo-500/5 blur-[60px] pointer-events-none" />
 
@@ -947,14 +934,12 @@ export default function RequestJourney() {
                   scrollToStep(0);
                 }
               }}
-              className={`flex justify-between items-center gap-4 ${
-                isInitialized && activeState !== 0 ? "cursor-pointer select-none" : ""
-              }`}
+              className={`flex justify-between items-center gap-4 ${isInitialized && activeState !== 0 ? "cursor-pointer select-none" : ""
+                }`}
             >
               <div className="flex items-center gap-3">
-                <div className={`p-2.5 bg-slate-950 border border-white/5 rounded-xl transition-colors ${
-                  activeState === 0 ? "text-indigo-400" : "text-slate-500"
-                }`}>
+                <div className={`p-2.5 bg-slate-950 border border-white/5 rounded-xl transition-colors ${activeState === 0 ? "text-indigo-400" : "text-slate-500"
+                  }`}>
                   <Terminal size={18} />
                 </div>
                 <div>
@@ -980,11 +965,10 @@ export default function RequestJourney() {
                     Reset
                   </button>
                 )}
-                <span className={`text-[7px] font-mono font-bold px-1.5 py-0.5 rounded border ${
-                  isInitialized
+                <span className={`text-[7px] font-mono font-bold px-1.5 py-0.5 rounded border ${isInitialized
                     ? "bg-emerald-950/40 text-emerald-400 border-emerald-900/35"
                     : "bg-amber-950/40 text-amber-400 border-amber-900/35"
-                }`}>
+                  }`}>
                   {isInitialized ? "ACTIVE" : "STANDBY"}
                 </span>
               </div>

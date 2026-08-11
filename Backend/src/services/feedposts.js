@@ -1,4 +1,4 @@
-export default function feedpostsService() {
+export default function feed_postsService() {
   return {
     /**
      * beforeCreate: Set the author and default values before saving a new post.
@@ -23,7 +23,7 @@ export default function feedpostsService() {
         const { default: fcmService } = await import('./fcmService.js');
         const { generateNotification } = await import('../middlewares/notificationMessagePrasher.js');
 
-        const postDoc = await models.feedposts.findById(docId)
+        const postDoc = await models.feed_posts.findById(docId)
           .populate('author', 'basicInfo.firstName basicInfo.lastName');
 
         if (!postDoc) return;
@@ -32,13 +32,13 @@ export default function feedpostsService() {
 
         // 1. Notify Mentions
         if (postDoc.mentions && postDoc.mentions.length > 0) {
-          const mentionMsg = generateNotification(authorName, { type: 'mention' }, 'feedposts');
+          const mentionMsg = generateNotification(authorName, { type: 'mention' }, 'feed_posts');
           await fcmService.dispatchNotification({
             type: 'mention',
             title: 'New Mention',
             message: mentionMsg,
             sender: userId,
-            meta: { model: 'feedposts', modelId: docId },
+            meta: { model: 'feed_posts', modelId: docId },
             receiversArray: postDoc.mentions
           });
         }
@@ -46,53 +46,53 @@ export default function feedpostsService() {
         // 2. Notify Group or Channel Members
         let receivers = [];
         if (postDoc.group) {
-          console.log('[DEBUG-FEEDPOSTS] Post in group:', postDoc.group);
-          const group = await models.feedgroups.findById(postDoc.group).select('members.employee name').lean();
+          console.log('[DEBUG-feed_posts] Post in group:', postDoc.group);
+          const group = await models.feed_groups.findById(postDoc.group).select('members.employee name').lean();
           if (group && group.members) {
-            console.log('[DEBUG-FEEDPOSTS] Group members:', group.members);
+            console.log('[DEBUG-feed_posts] Group members:', group.members);
             receivers.push(...group.members.map(m => m.employee));
             const groupName = group.name || 'a group';
-            const postMsg = generateNotification(authorName, { type: 'group_post', groupName }, 'feedposts');
-            console.log('[DEBUG-FEEDPOSTS] Dispatching to group receivers:', receivers);
+            const postMsg = generateNotification(authorName, { type: 'group_post', groupName }, 'feed_posts');
+            console.log('[DEBUG-feed_posts] Dispatching to group receivers:', receivers);
             await fcmService.dispatchNotification({
               type: 'post',
               title: `New Post in ${groupName}`,
               message: postMsg,
               sender: userId,
-              meta: { model: 'feedposts', modelId: docId },
+              meta: { model: 'feed_posts', modelId: docId },
               receiversArray: receivers
             });
           }
         } else if (postDoc.channel) {
-          console.log('[DEBUG-FEEDPOSTS] Post in channel:', postDoc.channel);
-          const channel = await models.feedchannels.findById(postDoc.channel).select('members.employee name groups').lean();
+          console.log('[DEBUG-feed_posts] Post in channel:', postDoc.channel);
+          const channel = await models.feed_channels.findById(postDoc.channel).select('members.employee name groups').lean();
           if (channel) {
-            console.log('[DEBUG-FEEDPOSTS] Channel members:', channel.members);
+            console.log('[DEBUG-feed_posts] Channel members:', channel.members);
             if (channel.members) receivers.push(...channel.members.map(m => m.employee));
-            
+
             // Channel also includes members of associated groups
             if (channel.groups && channel.groups.length > 0) {
-              const groups = await models.feedgroups.find({ _id: { $in: channel.groups } }).select('members.employee').lean();
+              const groups = await models.feed_groups.find({ _id: { $in: channel.groups } }).select('members.employee').lean();
               groups.forEach(g => {
                 if (g.members) receivers.push(...g.members.map(m => m.employee));
               });
             }
 
             const channelName = channel.name || 'a channel';
-            const channelMsg = generateNotification(authorName, { type: 'channel_post', channelName }, 'feedposts');
-            console.log('[DEBUG-FEEDPOSTS] Dispatching to channel receivers:', receivers);
+            const channelMsg = generateNotification(authorName, { type: 'channel_post', channelName }, 'feed_posts');
+            console.log('[DEBUG-feed_posts] Dispatching to channel receivers:', receivers);
             await fcmService.dispatchNotification({
               type: 'post',
               title: `New Post in ${channelName}`,
               message: channelMsg,
               sender: userId,
-              meta: { model: 'feedposts', modelId: docId },
+              meta: { model: 'feed_posts', modelId: docId },
               receiversArray: receivers
             });
           }
         }
       } catch (error) {
-        console.error('[DEBUG-FEEDPOSTS] feedposts afterCreate error:', error);
+        console.error('[DEBUG-feed_posts] feed_posts afterCreate error:', error);
       }
     },
 
@@ -113,19 +113,19 @@ export default function feedpostsService() {
         if (newReactionsCount > oldReactionsCount && data.author.toString() !== userId.toString()) {
           const reactor = await models.employees.findById(userId).select('basicInfo.firstName basicInfo.lastName').lean();
           const reactorName = `${reactor?.basicInfo?.firstName || ''} ${reactor?.basicInfo?.lastName || ''}`.trim() || 'Someone';
-          
-          const reactionMsg = generateNotification(reactorName, { type: 'reaction' }, 'feedposts');
+
+          const reactionMsg = generateNotification(reactorName, { type: 'reaction' }, 'feed_posts');
           await fcmService.dispatchNotification({
             type: 'reaction',
             title: 'New Reaction',
             message: reactionMsg,
             sender: userId,
-            meta: { model: 'feedposts', modelId: docId },
+            meta: { model: 'feed_posts', modelId: docId },
             receiversArray: [data.author]
           });
         }
       } catch (error) {
-        console.error('feedposts afterUpdate error:', error);
+        console.error('feed_posts afterUpdate error:', error);
       }
     },
 
@@ -154,21 +154,21 @@ export default function feedpostsService() {
       let userChannelIds = [];
 
       if (role === 'agent') {
-        // Agents are not in feedgroups, they only have access to external channels allowed for their client
+        // Agents are not in feed_groups, they only have access to external channels allowed for their client
         const clientObjectId = user?.client ? new mongoose.Types.ObjectId(user.client.toString()) : null;
-        
-        const userChannels = await models.feedchannels.find({
+
+        const userChannels = await models.feed_channels.find({
           isExternal: true,
           allowedClients: clientObjectId
         }).select('_id').lean();
         userChannelIds = userChannels.map(c => c._id);
       } else {
         // Find groups the employee is a member of
-        const userGroups = await models.feedgroups.find({ 'members.employee': userObjectId }).select('_id').lean();
+        const userGroups = await models.feed_groups.find({ 'members.employee': userObjectId }).select('_id').lean();
         userGroupIds = userGroups.map(g => g._id);
 
         // Find channels the employee is a member of (directly or via a group they're in)
-        const userChannels = await models.feedchannels.find({
+        const userChannels = await models.feed_channels.find({
           $or: [
             { 'members.employee': userObjectId },
             { groups: { $in: userGroupIds } }

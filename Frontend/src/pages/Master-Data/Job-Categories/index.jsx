@@ -1,4 +1,4 @@
 import { createListPage } from "../_simpleModuleFactory";
-import { jobCategoriesConfig } from "./config";
+import { job_categoriesConfig } from "./config";
 
-export default createListPage(jobCategoriesConfig);
+export default createListPage(job_categoriesConfig);

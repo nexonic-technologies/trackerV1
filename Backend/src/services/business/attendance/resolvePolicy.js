@@ -1,4 +1,14 @@
 import mongoose from 'mongoose';
+import { getTenantModel } from '../../../tenant/tenantContext.js';
+import { getModel } from '../../../utils/appRegistry.js';
+
+function resolveModel(name) {
+  try {
+    return getTenantModel(name) || getModel(name);
+  } catch (_) {
+    return null;
+  }
+}
 
 /**
  * Attendance Business Handler: resolvePolicy
@@ -20,9 +30,13 @@ export default async function resolvePolicy(state) {
   const isDbConnected = mongoose.connection && mongoose.connection.readyState === 1;
 
   if (isDbConnected) {
-    if (employeeId && !resolvedPolicy) {
+    const EmployeeModel = resolveModel('Employee');
+    const AttendancePolicyModel = resolveModel('AttendancePolicy');
+    const ShiftModel = resolveModel('Shift');
+
+    if (employeeId && !resolvedPolicy && EmployeeModel) {
       // 1. Check Employee document for active date-ranged policyAssignments
-      const emp = await Employee.findById(employeeId)
+      const emp = await EmployeeModel.findById(employeeId)
         .populate({ path: 'professionalInfo.policyAssignments.policy' })
         .populate({ path: 'professionalInfo.policyAssignments.shift' })
         .populate({ path: 'professionalInfo.department', populate: { path: 'attendancePolicy' } })
@@ -45,18 +59,18 @@ export default async function resolvePolicy(state) {
       }
     }
 
-    if (!resolvedPolicy) {
-      resolvedPolicy = await AttendancePolicy.findOne({ status: 'Active' })
+    if (!resolvedPolicy && AttendancePolicyModel) {
+      resolvedPolicy = await AttendancePolicyModel.findOne({ status: 'Active' })
         .sort({ createdAt: -1 })
         .lean();
     }
 
-    if (!resolvedShift && resolvedPolicy?.shiftConfig?.defaultShiftId) {
-      resolvedShift = await Shift.findById(resolvedPolicy.shiftConfig.defaultShiftId).lean();
+    if (!resolvedShift && resolvedPolicy?.shiftConfig?.defaultShiftId && ShiftModel) {
+      resolvedShift = await ShiftModel.findById(resolvedPolicy.shiftConfig.defaultShiftId).lean();
     }
 
-    if (!resolvedShift) {
-      resolvedShift = await Shift.findOne({ isActive: true }).lean();
+    if (!resolvedShift && ShiftModel) {
+      resolvedShift = await ShiftModel.findOne({ isActive: true }).lean();
     }
   }
 

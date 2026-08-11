@@ -1,4 +1,4 @@
 import { createListPage } from "../_simpleModuleFactory";
-import { projectTypesConfig } from "./config";
+import { project_typesConfig } from "./config";
 
-export default createListPage(projectTypesConfig);
+export default createListPage(project_typesConfig);

@@ -814,12 +814,12 @@
   },
   {
     "_id": "6a562c05f17a75c0cf9bf1c4",
-    "title": "PayrollRunsTab",
+    "title": "payroll_runsTab",
     "icon": {
       "iconName": "MdInsertDriveFile",
       "iconPackage": "react-icons/md"
     },
-    "mainRoute": "/payroll/payrollrunstab",
+    "mainRoute": "/payroll/payroll_runstab",
     "visibility": "protected",
     "resourceId": null,
     "allowedDepartments": [],
@@ -840,12 +840,12 @@
   },
   {
     "_id": "6a562c05f17a75c0cf9bf1c6",
-    "title": "PeriodClosuresTab",
+    "title": "period_closuresTab",
     "icon": {
       "iconName": "MdInsertDriveFile",
       "iconPackage": "react-icons/md"
     },
-    "mainRoute": "/payroll/periodclosurestab",
+    "mainRoute": "/payroll/period_closurestab",
     "visibility": "protected",
     "resourceId": null,
     "allowedDepartments": [],
@@ -866,12 +866,12 @@
   },
   {
     "_id": "6a562c05f17a75c0cf9bf1c8",
-    "title": "SalaryStructuresTab",
+    "title": "salary_structuresTab",
     "icon": {
       "iconName": "MdInsertDriveFile",
       "iconPackage": "react-icons/md"
     },
-    "mainRoute": "/payroll/salarystructurestab",
+    "mainRoute": "/payroll/salary_structurestab",
     "visibility": "protected",
     "resourceId": null,
     "allowedDepartments": [],

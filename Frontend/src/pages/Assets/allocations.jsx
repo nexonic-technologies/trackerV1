@@ -34,7 +34,7 @@ const Allocations = () => {
   const fetchAllocations = async () => {
     try {
       setLoading(true);
-      const res = await axiosInstance.post("/populate/read/assetallocations", {
+      const res = await axiosInstance.post("/populate/read/assets_allocations", {
         limit: 1000,
         populateFields: {
           assetId: "name,assetId,serialNumber,make,model,condition",
@@ -67,7 +67,7 @@ const Allocations = () => {
     const targetStatus = actionType === "Approve" ? "Active" : "Rejected";
 
     try {
-      await axiosInstance.put(`/populate/update/assetallocations/${actioningAllocId}`, {
+      await axiosInstance.put(`/populate/update/assets_allocations/${actioningAllocId}`, {
         status: targetStatus,
         approverComment
       });
@@ -132,7 +132,7 @@ const Allocations = () => {
                   const asset = alloc.assetId || {};
                   const emp = alloc.employeeId || {};
                   const isPending = alloc.status === "Pending Approval";
-                  
+
                   // Check if logged in user is the current assigned approver
                   const isCurrentReviewer = alloc.managerId?._id === user?.id;
 
@@ -234,9 +234,8 @@ const Allocations = () => {
                 <button
                   type="submit"
                   disabled={submittingWorkflow}
-                  className={`px-4 py-2 text-xs font-bold text-white rounded-lg shadow-md transition-colors ${
-                    actionType === "Approve" ? "bg-emerald-600 hover:bg-emerald-700" : "bg-red-650 hover:bg-red-700"
-                  }`}
+                  className={`px-4 py-2 text-xs font-bold text-white rounded-lg shadow-md transition-colors ${actionType === "Approve" ? "bg-emerald-600 hover:bg-emerald-700" : "bg-red-650 hover:bg-red-700"
+                    }`}
                 >
                   {submittingWorkflow ? "Processing..." : `Confirm ${actionType}`}
                 </button>

@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
-import models from "../models/Collection.js";
+import models from '../models/Collection.js';
+
 
 /**
  * Sync employee task queues when task assignees change.
@@ -17,12 +18,12 @@ export async function syncTaskQueueAssignment(taskId, newAssignees = [], oldAssi
 
       // 1. Remove from unassigned employees' queues
       for (const empId of removed) {
-        await models.employeetaskqueues.updateOne(
+        await models.employee_task_queues.updateOne(
           { employeeId: empId },
           { $pull: { queue: { taskId } } },
           { session }
         );
-        const queueDoc = await models.employeetaskqueues.findOne({ employeeId: empId }).session(session);
+        const queueDoc = await models.employee_task_queues.findOne({ employeeId: empId }).session(session);
         if (queueDoc) {
           queueDoc.queue.sort((a, b) => a.order - b.order);
           queueDoc.queue.forEach((item, idx) => {
@@ -46,9 +47,9 @@ export async function syncTaskQueueAssignment(taskId, newAssignees = [], oldAssi
           const priorityLevel = taskDoc.priorityLevel || "Low";
 
           for (const empId of added) {
-            let queueDoc = await models.employeetaskqueues.findOne({ employeeId: empId }).session(session);
+            let queueDoc = await models.employee_task_queues.findOne({ employeeId: empId }).session(session);
             if (!queueDoc) {
-              const created = await models.employeetaskqueues.create([{
+              const created = await models.employee_task_queues.create([{
                 employeeId: empId,
                 queue: []
               }], { session });
@@ -72,16 +73,16 @@ export async function syncTaskQueueAssignment(taskId, newAssignees = [], oldAssi
       }
     });
   } catch (error) {
-    console.error("[EmployeeTaskQueueService] Sync assignment error:", error);
+    console.error("[employee_task_queueservice] Sync assignment error:", error);
   } finally {
     await session.endSession();
   }
 }
 
 /**
- * EmployeeTaskQueues Service Factory
+ * employee_task_queues Service Factory
  */
-export default function employeetaskqueues() {
+export default function employee_task_queues() {
   return {
     beforeCreate: async (ctx) => {
       const { body } = ctx;
@@ -129,7 +130,7 @@ export default function employeetaskqueues() {
           const { scheduleETARecalculation } = await import("../utils/scheduleETARecalculation.js");
           await scheduleETARecalculation(result.employeeId);
         } catch (err) {
-          console.error("[EmployeeTaskQueueService] afterUpdate error:", err.message);
+          console.error("[employee_task_queueservice] afterUpdate error:", err.message);
         }
       }
     }

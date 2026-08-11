@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-const ticketActivityLogSchema = new mongoose.Schema({
+const ticketactivity_logsSchema = new mongoose.Schema({
   ticketId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'tickets',
@@ -28,6 +28,6 @@ const ticketActivityLogSchema = new mongoose.Schema({
   timestamps: true
 });
 
-ticketActivityLogSchema.index({ ticketId: 1, createdAt: -1 });
+ticketactivity_logsSchema.index({ ticketId: 1, createdAt: -1 });
 
-export default mongoose.model('ticket_activity_logs', ticketActivityLogSchema);
+export default mongoose.model('ticket_activity_logs', ticketactivity_logsSchema);

@@ -1,27 +1,39 @@
 import mongoose from 'mongoose';
-import Attendance from '../models/Attendance.js';
-import Employee from '../models/Employee.js';
-import Onboarding from '../models/Onboarding.js';
-import Payroll from '../models/Payroll.js';
-import PayrollRun from '../models/PayrollRun.js';
-import SalaryStructure from '../models/SalaryStructure.js';
-import EmployeeLifecycleHistory from '../models/EmployeeLifecycleHistory.js';
-import Tasks from '../models/Tasks.js';
-import Ticket from '../models/Ticket.js';
-import Asset from '../models/Asset.js';
-import AssetAllocation from '../models/AssetAllocation.js';
-import AssetPurchase from '../models/AssetPurchase.js';
-import Expense from '../models/Expense.js';
-import Quotation from '../models/Quotation.js';
-import OrderAcknowledgment from '../models/OrderAcknowledgment.js';
-import CRMActivity from '../models/CRMActivity.js';
-import Client from '../models/Client.js';
-import Department from '../models/Department.js';
-import TimeTrackerSession from '../models/TimeTrackerSession.js';
-import PaymentJournal from '../models/PaymentJournal.js';
-import PeriodClosure from '../models/PeriodClosure.js';
-import ServiceProvider from '../models/ServiceProvider.js';
-import ErrorLog from '../models/ErrorLog.js';
+import { getTenantModel } from '../tenant/tenantContext.js';
+
+const createModelProxy = (modelName) => new Proxy({}, {
+  get(_, prop) {
+    const M = getTenantModel(modelName);
+    if (!M) throw new Error(`[ReportService] Model "${modelName}" not found on active tenant context`);
+    const target = M[prop];
+    return typeof target === 'function' ? target.bind(M) : target;
+  }
+});
+
+const Attendance = createModelProxy('Attendance');
+const Employee = createModelProxy('Employee');
+const Onboarding = createModelProxy('Onboarding');
+const Payroll = createModelProxy('Payroll');
+const PayrollRun = createModelProxy('PayrollRun');
+const SalaryStructure = createModelProxy('SalaryStructure');
+const EmployeeLifecycleHistory = createModelProxy('EmployeeLifecycleHistory');
+const Tasks = createModelProxy('Tasks');
+const Ticket = createModelProxy('Ticket');
+const Asset = createModelProxy('Asset');
+const AssetAllocation = createModelProxy('AssetAllocation');
+const AssetPurchase = createModelProxy('AssetPurchase');
+const Expense = createModelProxy('Expense');
+const Quotation = createModelProxy('Quotation');
+const OrderAcknowledgement = createModelProxy('OrderAcknowledgement');
+const CRMActivity = createModelProxy('CRMActivity');
+const Client = createModelProxy('Client');
+const Department = createModelProxy('Department');
+const time_tracker_session = createModelProxy('TimeTrackerSession');
+const PaymentJournal = createModelProxy('PaymentJournal');
+const PeriodClosure = createModelProxy('PeriodClosure');
+const ServiceProvider = createModelProxy('ServiceProvider');
+const ErrorLog = createModelProxy('ErrorLog');
+
 
 class ReportService {
   // Helper to convert JSON array to CSV string
@@ -454,12 +466,12 @@ class ReportService {
 
     const clients = await Client.find({ isDeleted: { $ne: true } }).lean();
     const orders = await OrderAcknowledgment.find(query).lean();
-    const sessions = await TimeTrackerSession.find().populate('userId').lean();
+    const sessions = await time_tracker_session.find().populate('userId').lean();
     const expenses = await Expense.find({ isBillable: true }).lean();
 
     return clients.map(client => {
       const clientIdStr = client._id.toString();
-      
+
       const clientOrders = orders.filter(o => o.clientId?.toString() === clientIdStr || o.client?.toString() === clientIdStr);
       const invoicedRevenue = clientOrders.reduce((sum, o) => sum + (o.totalOrderValue || o.agreedValue || 0), 0);
 
@@ -498,7 +510,7 @@ class ReportService {
   async getDepartmentScorecardReport(month, year) {
     const departments = await Department.find({ isDeleted: { $ne: true } }).lean();
     const employees = await Employee.find({ isDeleted: false }).lean();
-    
+
     const m = parseInt(month || new Date().getMonth() + 1, 10);
     const y = parseInt(year || new Date().getFullYear(), 10);
 
@@ -565,10 +577,10 @@ class ReportService {
     }).lean();
     const totalOperationalOpex = expenses.reduce((sum, e) => sum + (e.totalAmount || 0), 0);
 
-    const assetPurchases = await AssetPurchase.find({
+    const assets_purchases = await AssetPurchase.find({
       createdAt: { $gte: startDate, $lte: endDate }
     }).lean();
-    const totalCapex = assetPurchases.reduce((sum, a) => sum + (a.totalAmount || 0), 0);
+    const totalCapex = assets_purchases.reduce((sum, a) => sum + (a.totalAmount || 0), 0);
 
     const netOperatingMargin = totalInvoicedRevenue - (totalPayrollCost + totalOperationalOpex);
     const activeHeadcount = await Employee.countDocuments({ status: 'Active', isDeleted: false });
@@ -605,10 +617,10 @@ class ReportService {
     const expenses = await Expense.find({ status: { $in: ['Reimbursed', 'Approved'] } }).lean();
     const expenseReimbursements = expenses.reduce((sum, e) => sum + (e.totalAmount || 0), 0);
 
-    const assetPurchases = await AssetPurchase.find({ status: { $in: ['Received', 'Completed', 'Approved'] } }).lean();
-    const vendorAssetPayments = assetPurchases.reduce((sum, a) => sum + (a.paidAmount || a.totalAmount || 0), 0);
+    const assets_purchases = await AssetPurchase.find({ status: { $in: ['Received', 'Completed', 'Approved'] } }).lean();
+    const vendorassets_payments = assets_purchases.reduce((sum, a) => sum + (a.paidAmount || a.totalAmount || 0), 0);
 
-    const totalOperatingOutflows = netSalaryPayouts + expenseReimbursements + vendorAssetPayments;
+    const totalOperatingOutflows = netSalaryPayouts + expenseReimbursements + vendorassets_payments;
     const netCashPosition = totalOperatingInflows - totalOperatingOutflows;
 
     return {
@@ -619,7 +631,7 @@ class ReportService {
       operatingOutflows: {
         netSalaryPayouts,
         expenseReimbursements,
-        vendorAssetPayments,
+        vendorassets_payments,
         totalOutflows: totalOperatingOutflows
       },
       netCashPosition
@@ -645,8 +657,8 @@ class ReportService {
       const expenses = await Expense.find({ createdAt: { $gte: startDate, $lte: endDate } }).lean();
       const opex = expenses.reduce((sum, e) => sum + (e.totalAmount || 0), 0);
 
-      const assetPurchases = await AssetPurchase.find({ createdAt: { $gte: startDate, $lte: endDate } }).lean();
-      const capex = assetPurchases.reduce((sum, a) => sum + (a.totalAmount || 0), 0);
+      const assets_purchases = await AssetPurchase.find({ createdAt: { $gte: startDate, $lte: endDate } }).lean();
+      const capex = assets_purchases.reduce((sum, a) => sum + (a.totalAmount || 0), 0);
 
       const totalCost = payrollCost + opex + capex;
       const netMargin = revenue - totalCost;
@@ -674,7 +686,7 @@ class ReportService {
       .populate('professionalInfo.department', 'name')
       .lean();
 
-    const sessions = await TimeTrackerSession.find().lean();
+    const sessions = await time_tracker_session.find().lean();
     const workingDays = 22;
     const paidHoursPerEmployee = workingDays * 8;
 
@@ -707,7 +719,7 @@ class ReportService {
 
   // MIS-08: Vendor Consolidation Report
   async getVendorConsolidationReport() {
-    const assetPurchases = await AssetPurchase.find({ isDeleted: { $ne: true } })
+    const assets_purchases = await AssetPurchase.find({ isDeleted: { $ne: true } })
       .populate('vendor', 'name')
       .lean();
 
@@ -715,7 +727,7 @@ class ReportService {
 
     const vendorMap = {};
 
-    assetPurchases.forEach(ap => {
+    assets_purchases.forEach(ap => {
       const vName = ap.vendor?.name || ap.vendorName || 'General Asset Vendor';
       if (!vendorMap[vName]) {
         vendorMap[vName] = { vendorName: vName, type: 'Asset Vendor', totalOrders: 0, totalSpend: 0, paidAmount: 0 };

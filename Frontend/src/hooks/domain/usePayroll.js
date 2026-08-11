@@ -16,7 +16,7 @@ export function usePayroll(initialOptions = {}) {
     setLoading(true);
     setError(null);
     try {
-      const data = await PayrollService.getPayrollRuns(options);
+      const data = await PayrollService.getpayroll_runs(options);
       setRuns(data?.data || data || []);
     } catch (err) {
       console.error('usePayroll fetchRuns error:', err);

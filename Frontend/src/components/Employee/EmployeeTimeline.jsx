@@ -13,7 +13,7 @@ export default function EmployeeTimeline({ employeeId }) {
     const fetchTimeline = async () => {
       try {
         setLoading(true);
-        const res = await axiosInstance.get(`/populate/read/employeelifecyclehistories?employeeId=${employeeId}&sort=-effectiveDate`);
+        const res = await axiosInstance.get(`/populate/read/employee_life_cycle_histories?employeeId=${employeeId}&sort=-effectiveDate`);
         if (res.data?.data) {
           setTimeline(res.data.data);
         }

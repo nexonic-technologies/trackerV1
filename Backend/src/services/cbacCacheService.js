@@ -1,9 +1,12 @@
 // services/cbacCacheService.js
 // Cache service for UI capabilities
-// This does NOT replace AccessPolicies - it only caches UI visibility decisions
+// This does NOT replace access_policies - it only caches UI visibility decisions
 
-import PermissionVersion from '../models/PermissionVersion.js';
+import models from '../models/Collection.js';
 import { resolveUserCapabilities } from './cbacResolutionService.js';
+
+const PermissionVersion = models.permissionversions;
+
 
 // In-memory cache for UI capabilities
 const uiCapabilityCache = new Map();
@@ -81,7 +84,7 @@ export async function invalidateUserCache(userId) {
   // Increment permission version
   await PermissionVersion.findOneAndUpdate(
     { userId },
-    { 
+    {
       $inc: { version: 1 },
       $set: { updatedAt: new Date() }
     },
@@ -112,7 +115,7 @@ export async function getUserCapabilities(user) {
 
   const userId = user._id || user.id;
   const roleId = user.professionalInfo?.role?.toString() || user.role?.toString();
-  
+
   let version = 1;
   if (roleId) {
     const { getRoleMeta } = await import('../utils/cache.js');

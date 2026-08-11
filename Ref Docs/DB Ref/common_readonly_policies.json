@@ -11,12 +11,20 @@
     },
     "forbiddenAccess": {
       "read": [],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
+      "read": [
+        "*"
+      ],
       "create": [],
       "update": [],
       "delete": []
@@ -41,12 +49,20 @@
     },
     "forbiddenAccess": {
       "read": [],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
+      "read": [
+        "*"
+      ],
       "create": [],
       "update": [],
       "delete": []
@@ -62,7 +78,7 @@
   {
     "role": "68d8b98af397d1d97620ba97",
     "roleName": "EMPLOYEE",
-    "modelName": "leavetypes",
+    "modelName": "leave_types",
     "permissions": {
       "read": true,
       "create": false,
@@ -71,12 +87,20 @@
     },
     "forbiddenAccess": {
       "read": [],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
+      "read": [
+        "*"
+      ],
       "create": [],
       "update": [],
       "delete": []
@@ -101,12 +125,20 @@
     },
     "forbiddenAccess": {
       "read": [],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
+      "read": [
+        "*"
+      ],
       "create": [],
       "update": [],
       "delete": []
@@ -131,12 +163,20 @@
     },
     "forbiddenAccess": {
       "read": [],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
+      "read": [
+        "*"
+      ],
       "create": [],
       "update": [],
       "delete": []
@@ -152,7 +192,7 @@
   {
     "role": "68d8b98af397d1d97620ba97",
     "roleName": "EMPLOYEE",
-    "modelName": "tasktypes",
+    "modelName": "task_types",
     "permissions": {
       "read": true,
       "create": false,
@@ -161,12 +201,20 @@
     },
     "forbiddenAccess": {
       "read": [],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
+      "read": [
+        "*"
+      ],
       "create": [],
       "update": [],
       "delete": []
@@ -182,7 +230,7 @@
   {
     "role": "68d8b98af397d1d97620ba97",
     "roleName": "EMPLOYEE",
-    "modelName": "projecttypes",
+    "modelName": "project_types",
     "permissions": {
       "read": true,
       "create": false,
@@ -191,12 +239,20 @@
     },
     "forbiddenAccess": {
       "read": [],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
+      "read": [
+        "*"
+      ],
       "create": [],
       "update": [],
       "delete": []
@@ -221,12 +277,20 @@
     },
     "forbiddenAccess": {
       "read": [],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
+      "read": [
+        "*"
+      ],
       "create": [],
       "update": [],
       "delete": []
@@ -251,12 +315,20 @@
     },
     "forbiddenAccess": {
       "read": [],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
+      "read": [
+        "*"
+      ],
       "create": [],
       "update": [],
       "delete": []
@@ -281,12 +353,20 @@
     },
     "forbiddenAccess": {
       "read": [],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
+      "read": [
+        "*"
+      ],
       "create": [],
       "update": [],
       "delete": []
@@ -302,7 +382,7 @@
   {
     "role": "68d8b8caf397d1d97620ba93",
     "roleName": "MANAGER",
-    "modelName": "leavetypes",
+    "modelName": "leave_types",
     "permissions": {
       "read": true,
       "create": false,
@@ -311,12 +391,20 @@
     },
     "forbiddenAccess": {
       "read": [],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
+      "read": [
+        "*"
+      ],
       "create": [],
       "update": [],
       "delete": []
@@ -341,12 +429,20 @@
     },
     "forbiddenAccess": {
       "read": [],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
+      "read": [
+        "*"
+      ],
       "create": [],
       "update": [],
       "delete": []
@@ -373,12 +469,20 @@
       "read": [],
       "create": [],
       "update": [],
-      "delete": ["*"]
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
       "delete": []
     },
     "registry": [],
@@ -392,7 +496,7 @@
   {
     "role": "68d8b8caf397d1d97620ba93",
     "roleName": "MANAGER",
-    "modelName": "tasktypes",
+    "modelName": "task_types",
     "permissions": {
       "read": true,
       "create": true,
@@ -403,12 +507,20 @@
       "read": [],
       "create": [],
       "update": [],
-      "delete": ["*"]
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
       "delete": []
     },
     "registry": [],
@@ -422,7 +534,7 @@
   {
     "role": "68d8b8caf397d1d97620ba93",
     "roleName": "MANAGER",
-    "modelName": "projecttypes",
+    "modelName": "project_types",
     "permissions": {
       "read": true,
       "create": true,
@@ -433,12 +545,20 @@
       "read": [],
       "create": [],
       "update": [],
-      "delete": ["*"]
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
-      "create": ["*"],
-      "update": ["*"],
+      "read": [
+        "*"
+      ],
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
       "delete": []
     },
     "registry": [],
@@ -461,12 +581,20 @@
     },
     "forbiddenAccess": {
       "read": [],
-      "create": ["*"],
-      "update": ["*"],
-      "delete": ["*"]
+      "create": [
+        "*"
+      ],
+      "update": [
+        "*"
+      ],
+      "delete": [
+        "*"
+      ]
     },
     "allowAccess": {
-      "read": ["*"],
+      "read": [
+        "*"
+      ],
       "create": [],
       "update": [],
       "delete": []

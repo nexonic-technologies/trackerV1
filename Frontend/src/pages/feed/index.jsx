@@ -91,7 +91,7 @@ export default function Feeds() {
 
   const fetchPosts = async () => {
     try {
-      const response = await readPaginated('feedposts', 1, 10, {
+      const response = await readPaginated('feed_posts', 1, 10, {
         populateFields: 'author,group,channel',
         sort: '-createdAt'
       });
@@ -106,7 +106,7 @@ export default function Feeds() {
 
   const fetchStarredPosts = async () => {
     try {
-      const response = await readPaginated('feedposts', 1, 10, {
+      const response = await readPaginated('feed_posts', 1, 10, {
         filter: JSON.stringify({ bookmarkedBy: user?.id }),
         populateFields: 'author,group,channel',
         sort: '-createdAt'
@@ -122,7 +122,7 @@ export default function Feeds() {
 
   const fetchMentionPosts = async () => {
     try {
-      const response = await readPaginated('feedposts', 1, 10, {
+      const response = await readPaginated('feed_posts', 1, 10, {
         filter: JSON.stringify({ mentions: user?.id }),
         populateFields: 'author,group,channel',
         sort: '-createdAt'
@@ -138,7 +138,7 @@ export default function Feeds() {
 
   const fetchMyFeeds = async () => {
     try {
-      const response = await readPaginated('feedposts', 1, 10, {
+      const response = await readPaginated('feed_posts', 1, 10, {
         filter: JSON.stringify({ author: user?.id }),
         populateFields: 'author,group,channel',
         sort: '-createdAt'
@@ -154,7 +154,7 @@ export default function Feeds() {
 
   const fetchFollowingPosts = async () => {
     try {
-      const response = await readPaginated('feedposts', 1, 10, {
+      const response = await readPaginated('feed_posts', 1, 10, {
         filter: JSON.stringify({ followers: user?.id }),
         populateFields: 'author,group,channel',
         sort: '-createdAt'
@@ -170,7 +170,7 @@ export default function Feeds() {
 
   const fetchBroadcastPosts = async () => {
     try {
-      const response = await readPaginated('feedposts', 1, 10, {
+      const response = await readPaginated('feed_posts', 1, 10, {
         filter: JSON.stringify({ isBroadcast: true }),
         populateFields: 'author,group,channel',
         sort: '-createdAt'
@@ -186,7 +186,7 @@ export default function Feeds() {
 
   const fetchDraft = async () => {
     try {
-      const response = await readPaginated('feedposts', 1, 10, {
+      const response = await readPaginated('feed_posts', 1, 10, {
         filter: JSON.stringify({ isDraft: true, author: user?.id }),
         populateFields: 'author,group,channel',
         sort: '-createdAt'
@@ -202,7 +202,7 @@ export default function Feeds() {
 
   const fetchSearchPost = async (id) => {
     try {
-      const response = await readPaginated('feedposts', 1, 10, {
+      const response = await readPaginated('feed_posts', 1, 10, {
         filter: JSON.stringify({ $or: [{ group: id }, { channel: id }] }),
         populateFields: 'author,group,channel',
         sort: '-createdAt'
@@ -226,10 +226,10 @@ export default function Feeds() {
 
   const fetchInitialData = async () => {
     try {
-      const gRes = await readPaginated('feedgroups', 1, 100, { sort: 'name' });
+      const gRes = await readPaginated('feed_groups', 1, 100, { sort: 'name' });
       if (gRes?.data) setGroups(gRes.data);
 
-      const cRes = await readPaginated('feedchannels', 1, 100, { sort: 'name' });
+      const cRes = await readPaginated('feed_channels', 1, 100, { sort: 'name' });
       if (cRes?.data) setChannels(cRes.data);
 
       const eRes = await readPaginated('employees', 1, 100);
@@ -278,10 +278,10 @@ export default function Feeds() {
       }
 
       if (editDraftId) {
-        await update('feedposts', editDraftId, payload);
+        await update('feed_posts', editDraftId, payload);
         toast.success('Draft updated successfully!');
       } else {
-        const res = await create('feedposts', payload);
+        const res = await create('feed_posts', payload);
         if (res?.data?._id) {
           setEditDraftId(res.data._id);
         }
@@ -358,12 +358,12 @@ export default function Feeds() {
 
       if (editDraftId) {
         payload.isDraft = false;
-        await update('feedposts', editDraftId, payload);
+        await update('feed_posts', editDraftId, payload);
         toast.success('Post published successfully!');
         setEditDraftId(null);
       } else {
         payload.isDraft = false;
-        await create('feedposts', payload, 'Post created successfully!');
+        await create('feed_posts', payload, 'Post created successfully!');
       }
       localStorage.removeItem('feed-post-draft');
       setPostContent('');
@@ -454,9 +454,9 @@ export default function Feeds() {
     if (!newGroup.name.trim()) return;
     try {
       if (editGroupId) {
-        await update('feedgroups', editGroupId, { ...newGroup }, 'Group updated successfully!');
+        await update('feed_groups', editGroupId, { ...newGroup }, 'Group updated successfully!');
       } else {
-        await create('feedgroups', { ...newGroup, createdBy: user?.id }, 'Group created successfully!');
+        await create('feed_groups', { ...newGroup, createdBy: user?.id }, 'Group created successfully!');
       }
       setNewGroup({ name: '', description: '', members: [] });
       setEditGroupId(null);
@@ -471,9 +471,9 @@ export default function Feeds() {
     if (!newChannel.name.trim()) return;
     try {
       if (editChannelId) {
-        await update('feedchannels', editChannelId, { ...newChannel }, 'Channel updated successfully!');
+        await update('feed_channels', editChannelId, { ...newChannel }, 'Channel updated successfully!');
       } else {
-        await create('feedchannels', { ...newChannel, createdBy: user?.id }, 'Channel created successfully!');
+        await create('feed_channels', { ...newChannel, createdBy: user?.id }, 'Channel created successfully!');
       }
       setNewChannel({ name: '', description: '', members: [] });
       setEditChannelId(null);

@@ -1,5 +1,5 @@
 /**
- * JobTypes Service
+ * job_types Service
  * Business rules for job type lifecycle management.
  * 
  * Key behaviors:
@@ -7,7 +7,7 @@
  *   - Inherits isBillable from category if not explicitly set
  *   - Prevents deactivation if active sessions reference this job type
  */
-export default function jobtypes() {
+export default function job_types() {
   return {
     beforeCreate: async (ctx) => {
       const { body } = ctx;
@@ -15,7 +15,7 @@ export default function jobtypes() {
 
       // Validate categoryId exists and is active
       if (body.categoryId) {
-        const category = await models.jobcategories.findById(body.categoryId).lean();
+        const category = await models.job_categories.findById(body.categoryId).lean();
         if (!category) {
           throw new Error('Invalid job category: category not found.');
         }
@@ -41,7 +41,7 @@ export default function jobtypes() {
 
       // If changing category, validate new category
       if (body.categoryId) {
-        const category = await models.jobcategories.findById(body.categoryId).lean();
+        const category = await models.job_categories.findById(body.categoryId).lean();
         if (!category || !category.isActive) {
           throw new Error('Invalid or inactive job category.');
         }
@@ -49,7 +49,7 @@ export default function jobtypes() {
 
       // If deactivating, check no active sessions reference this job type
       if (body.isActive === false || body.metaStatus === 'inactive') {
-        const activeSessions = await models.timetrackersessions.countDocuments({
+        const activeSessions = await models.time_tracker_sessions.countDocuments({
           jobTypeId: docId,
           status: 'active'
         });

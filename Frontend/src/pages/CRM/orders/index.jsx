@@ -25,7 +25,7 @@ const CRMOrders = () => {
 
   const fetchOrders = async () => {
     try {
-      const res = await axiosInstance.post("/populate/read/orderacknowledgements", {
+      const res = await axiosInstance.post("/populate/read/order_acknowledgements", {
         limit: 1000,
         populateFields: ["clientId", "quotationId", "salesPerson", "completedBy"]
       });
@@ -42,7 +42,7 @@ const CRMOrders = () => {
   const handleApprovalSubmit = async (formData) => {
     try {
       // Simulate client approval and activate client
-      await axiosInstance.put(`/populate/update/orderacknowledgements/${selectedOrder._id}`, {
+      await axiosInstance.put(`/populate/update/order_acknowledgements/${selectedOrder._id}`, {
         status: "Client Approved",
         clientApproval: {
           approvedBy: formData.approvedBy,
@@ -51,7 +51,7 @@ const CRMOrders = () => {
           signatureRef: formData.signatureRef
         }
       });
-      
+
       toast.success("Order Approved by client! Client is now Active and modules are linked.");
       setApprovalFormOpen(false);
       setSelectedOrder(null);
@@ -83,17 +83,16 @@ const CRMOrders = () => {
         hiddenColumns={["_id", "orderData"]}
         customRender={{
           status: (row) => (
-            <span className={`px-2 py-1 text-xs rounded-full font-semibold ${
-              row.status === "Client Approved" || row.status === "Active"
+            <span className={`px-2 py-1 text-xs rounded-full font-semibold ${row.status === "Client Approved" || row.status === "Active"
                 ? "bg-green-100 text-green-800"
                 : row.status === "Completed"
-                ? "bg-emerald-100 text-emerald-800"
-                : row.status === "Pending Client Approval"
-                ? "bg-amber-100 text-amber-800"
-                : row.status === "Cancelled"
-                ? "bg-red-100 text-red-800"
-                : "bg-gray-100 text-gray-800"
-            }`}>
+                  ? "bg-emerald-100 text-emerald-800"
+                  : row.status === "Pending Client Approval"
+                    ? "bg-amber-100 text-amber-800"
+                    : row.status === "Cancelled"
+                      ? "bg-red-100 text-red-800"
+                      : "bg-gray-100 text-gray-800"
+              }`}>
               {row.status}
             </span>
           ),

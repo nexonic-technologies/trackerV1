@@ -2,13 +2,13 @@ import { useState, useEffect, useCallback } from "react";
 import axiosInstance from "../../api/axiosInstance";
 import toast from "react-hot-toast";
 import { Link } from "react-router-dom";
-import { 
-  BarChart3, 
-  DollarSign, 
-  FileText, 
-  Calendar, 
-  CreditCard, 
-  ArrowUpRight, 
+import {
+  BarChart3,
+  DollarSign,
+  FileText,
+  Calendar,
+  CreditCard,
+  ArrowUpRight,
   TrendingUp,
   Clock,
   CheckCircle2
@@ -22,18 +22,18 @@ export default function AccountsDashboard() {
   const [loading, setLoading] = useState(true);
   const [expenses, setExpenses] = useState([]);
   const [payments, setPayments] = useState([]);
-  const [periodClosures, setPeriodClosures] = useState([]);
+  const [period_closures, setperiod_closures] = useState([]);
 
   const fetchData = useCallback(async () => {
     try {
       setLoading(true);
       const [closuresRes, expensesRes, paymentsRes] = await Promise.all([
-        axiosInstance.post("/populate/read/periodclosures", { limit: 1000, sort: { createdAt: -1 } }),
+        axiosInstance.post("/populate/read/period_closures", { limit: 1000, sort: { createdAt: -1 } }),
         axiosInstance.post("/populate/read/expenses", { limit: 1000, sort: { createdAt: -1 } }),
         axiosInstance.post("/populate/read/payments", { limit: 1000, sort: { createdAt: -1 } })
       ]);
 
-      setPeriodClosures(closuresRes.data?.data || []);
+      setperiod_closures(closuresRes.data?.data || []);
       setExpenses(expensesRes.data?.data || []);
       setPayments(paymentsRes.data?.data || []);
     } catch (error) {
@@ -51,33 +51,33 @@ export default function AccountsDashboard() {
   const totalExpenses = expenses.reduce((sum, e) => sum + (e.dayTotal || 0), 0);
   const totalPayments = payments.reduce((sum, p) => sum + (p.amount || 0), 0);
   const pendingApprovalsCount = expenses.filter((e) => e.status === "pending").length;
-  const closedPeriodsCount = periodClosures.filter((c) => c.status === "Closed").length;
+  const closedPeriodsCount = period_closures.filter((c) => c.status === "Closed").length;
 
   const stats = [
-    { 
-      label: "Total Expenses", 
-      value: formatCurrency(totalExpenses), 
+    {
+      label: "Total Expenses",
+      value: formatCurrency(totalExpenses),
       color: "#f59e0b",
       icon: DollarSign,
       link: "/accounts/reports/expenses"
     },
-    { 
-      label: "Total Payments", 
-      value: formatCurrency(totalPayments), 
+    {
+      label: "Total Payments",
+      value: formatCurrency(totalPayments),
       color: "#10b981",
       icon: CreditCard,
       link: "/accounts/reports/payments"
     },
-    { 
-      label: "Pending Approvals", 
-      value: pendingApprovalsCount, 
+    {
+      label: "Pending Approvals",
+      value: pendingApprovalsCount,
       color: "#ef4444",
       icon: Clock,
       link: "/accounts/reports/expenses"
     },
-    { 
-      label: "Closed Periods", 
-      value: closedPeriodsCount, 
+    {
+      label: "Closed Periods",
+      value: closedPeriodsCount,
       color: "#64748b",
       icon: Calendar,
       link: "/accounts/reports/period-closures"

@@ -25,6 +25,8 @@ const LogoutPage = () => {
       localStorage.removeItem('auth_token');
       localStorage.removeItem('refresh_token');
       localStorage.removeItem('device_uuid');
+      localStorage.removeItem('x-tenant-id');
+      localStorage.removeItem('x-tenant-slug');
       
       // Clear context (passing true to skip the duplicate logout API call)
       await logout(true);

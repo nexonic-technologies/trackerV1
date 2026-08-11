@@ -11,7 +11,7 @@
  *   - buildReadQuery / buildCreateQuery / buildUpdateQuery / buildDeleteQuery
  *     → service module import on every CRUD operation
  *   - populateHelper → Employee, Role, policyEngine, Collection imports
- *   - accesspolicies → Role imported 3× in separate branches
+ *   - access_policies → Role imported 3× in separate branches
  *   - contextBuilder → Role imported inside every auth middleware call
  *   - domainEventService → imported in create/update AFTER a DB write
  */

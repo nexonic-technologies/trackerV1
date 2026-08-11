@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-const ClientLedgerSchema = new mongoose.Schema({
+const clients_ledgersSchema = new mongoose.Schema({
   clientId: { type: mongoose.Schema.Types.ObjectId, ref: 'clients', required: true, index: true },
   date: { type: Date, required: true, default: Date.now },
 
@@ -15,7 +15,7 @@ const ClientLedgerSchema = new mongoose.Schema({
 
   referenceModel: {
     type: String,
-    enum: ['orderacknowledgements', 'paymentjournals'],
+    enum: ['order_acknowledgements', 'payment_journals'],
     required: true
   },
   referenceId: {
@@ -30,7 +30,7 @@ const ClientLedgerSchema = new mongoose.Schema({
   entryBy: { type: mongoose.Schema.Types.ObjectId, ref: 'employees' }
 }, { timestamps: true });
 
-ClientLedgerSchema.index({ clientId: 1, date: -1 });
-ClientLedgerSchema.index({ referenceModel: 1, referenceId: 1 });
+clients_ledgersSchema.index({ clientId: 1, date: -1 });
+clients_ledgersSchema.index({ referenceModel: 1, referenceId: 1 });
 
-export default mongoose.model('clientledgers', ClientLedgerSchema);
+export default mongoose.model('clients_ledgers', clients_ledgersSchema);

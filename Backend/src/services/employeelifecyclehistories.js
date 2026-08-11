@@ -1,7 +1,7 @@
 /**
- * employeelifecyclehistories.js — Service hooks for EmployeeLifecycleHistory model.
+ * employee_life_cycle_histories.js — Service hooks for EmployeeLifecycleHistory model.
  */
-export default function employeelifecyclehistories() {
+export default function employee_life_cycle_histories() {
   return {
     async beforeCreate(ctx) {
       const { body, user } = ctx;

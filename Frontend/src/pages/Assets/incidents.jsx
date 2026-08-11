@@ -23,7 +23,7 @@ const Incidents = () => {
   const fetchIncidents = async () => {
     try {
       setLoading(true);
-      const res = await axiosInstance.post("/populate/read/assetincidents", {
+      const res = await axiosInstance.post("/populate/read/assets_incidents", {
         limit: 1000,
         populateFields: {
           assetId: "name,assetId,serialNumber,make,model",
@@ -66,7 +66,7 @@ const Incidents = () => {
     }
 
     try {
-      await axiosInstance.put(`/populate/update/assetincidents/${actioningIncidentId}`, payload);
+      await axiosInstance.put(`/populate/update/assets_incidents/${actioningIncidentId}`, payload);
       toast.success(`Incident status updated to ${payload.status}`);
       fetchIncidents();
       setModalOpen(false);
@@ -129,7 +129,7 @@ const Incidents = () => {
                   const emp = incident.employeeId || {};
                   const isReported = incident.status === "Reported";
                   const isInvestigating = incident.status === "Under Investigation";
-                  
+
                   // Check if logged in user is the current reviewer
                   const isCurrentReviewer = incident.managerId?._id === user?.id;
 
@@ -263,10 +263,9 @@ const Incidents = () => {
                 <button
                   type="submit"
                   disabled={submittingWorkflow}
-                  className={`px-4 py-2 text-xs font-bold text-white rounded-lg shadow-md transition-colors ${
-                    actionType === "Approve" ? "bg-emerald-600 hover:bg-emerald-700" :
-                    actionType === "Investigate" ? "bg-blue-600 hover:bg-blue-700" : "bg-red-650 hover:bg-red-700"
-                  }`}
+                  className={`px-4 py-2 text-xs font-bold text-white rounded-lg shadow-md transition-colors ${actionType === "Approve" ? "bg-emerald-600 hover:bg-emerald-700" :
+                      actionType === "Investigate" ? "bg-blue-600 hover:bg-blue-700" : "bg-red-650 hover:bg-red-700"
+                    }`}
                 >
                   {submittingWorkflow ? "Processing..." : `Confirm ${actionType}`}
                 </button>

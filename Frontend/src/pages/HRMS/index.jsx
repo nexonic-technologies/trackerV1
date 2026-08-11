@@ -27,7 +27,7 @@ export default function HRMSDashboard() {
   const [activeTab, setActiveTab] = useState("dashboard"); // dashboard, jobs, pipeline, onboarding
 
   // Data States
-  const [jobOpenings, setJobOpenings] = useState([]);
+  const [job_openings, setjob_openings] = useState([]);
   const [candidates, setCandidates] = useState([]);
   const [onboardings, setOnboardings] = useState([]);
   const [departments, setDepartments] = useState([]);
@@ -87,7 +87,7 @@ export default function HRMSDashboard() {
     try {
       setLoading(true);
       const [jobsRes, candRes, onbRes, deptRes, desgRes, rolesRes, empRes] = await Promise.all([
-        read("jobopenings", { limit: 1000, populateFields: { department: "name", designation: "title" } }),
+        read("job_openings", { limit: 1000, populateFields: { department: "name", designation: "title" } }),
         read("candidates", { limit: 1000, populateFields: { jobOpeningId: "title,department,designation" } }),
         read("onboardings", { limit: 1000, populateFields: { employeeId: "basicInfo.firstName,basicInfo.lastName", department: "name", designation: "title" } }),
         read("departments", { limit: 500 }),
@@ -95,7 +95,7 @@ export default function HRMSDashboard() {
         read("roles", { limit: 500, filter: { isActive: true } }),
         read("employees", { limit: 1000, filter: { status: "Active" } })
       ]);
-      setJobOpenings(jobsRes?.data || []);
+      setjob_openings(jobsRes?.data || []);
       setCandidates(candRes?.data || []);
       setOnboardings(onbRes?.data || []);
       setDepartments(deptRes?.data || []);
@@ -116,7 +116,7 @@ export default function HRMSDashboard() {
 
   // Aggregated summaries
   const summaries = useMemo(() => {
-    const activeJobs = jobOpenings.filter(j => j.status === 'Published').length;
+    const activeJobs = job_openings.filter(j => j.status === 'Published').length;
     const pendingOnboardings = onboardings.filter(o => o.status !== 'Completed').length;
     const stageCounts = {};
     CANDIDATE_STAGES.forEach(s => { stageCounts[s] = 0; });
@@ -128,7 +128,7 @@ export default function HRMSDashboard() {
       pendingOnboardings,
       stageCounts
     };
-  }, [jobOpenings, candidates, onboardings]);
+  }, [job_openings, candidates, onboardings]);
 
   // Create Job Opening
   const handleCreateJob = async (e) => {
@@ -138,7 +138,7 @@ export default function HRMSDashboard() {
       return;
     }
     try {
-      await create("jobopenings", newJob, "Job Opening created successfully!");
+      await create("job_openings", newJob, "Job Opening created successfully!");
       setJobModalOpen(false);
       setNewJob({ title: "", department: "", designation: "", location: "", jobType: "Full-Time", openings: 1, description: "", requirements: "" });
       fetchData();
@@ -417,7 +417,7 @@ export default function HRMSDashboard() {
                 </tr>
               </thead>
               <tbody>
-                {jobOpenings.map((job) => (
+                {job_openings.map((job) => (
                   <tr key={job._id} className="hover:bg-accent/5 border-b border-hairline-soft transition">
                     <td className="px-4 py-3 font-semibold text-ink">{job.title}</td>
                     <td className="px-3 py-3 text-ink-subtle">{job.department?.name || "—"}</td>
@@ -430,15 +430,15 @@ export default function HRMSDashboard() {
                         onChange={async (e) => {
                           const newStatus = e.target.value;
                           try {
-                            await update("jobopenings", job._id, { status: newStatus }, "Job status updated!");
+                            await update("job_openings", job._id, { status: newStatus }, "Job status updated!");
                             fetchData();
                           } catch (err) {
                             toast.error("Failed to update status");
                           }
                         }}
                         className={`px-2 py-0.5 rounded-full text-[10px] font-bold outline-none cursor-pointer border ${job.status === 'Published' ? 'bg-emerald-50 text-emerald-600 border-emerald-200' :
-                            job.status === 'Filled' ? 'bg-blue-50 text-blue-600 border-blue-200' :
-                              'bg-slate-50 text-slate-600 border-slate-200'
+                          job.status === 'Filled' ? 'bg-blue-50 text-blue-600 border-blue-200' :
+                            'bg-slate-50 text-slate-600 border-slate-200'
                           }`}
                       >
                         <option value="Draft">Draft</option>
@@ -451,7 +451,7 @@ export default function HRMSDashboard() {
                 ))
                 }
                 {
-                  jobOpenings.length === 0 && (
+                  job_openings.length === 0 && (
                     <tr><td colSpan={6} className="text-center py-12 text-ink-tertiary">No job postings found. Click Create Opening.</td></tr>
                   )
                 }
@@ -538,7 +538,7 @@ export default function HRMSDashboard() {
               const empName = o.employeeId?.basicInfo
                 ? `${o.employeeId.basicInfo.firstName || ""} ${o.employeeId.basicInfo.lastName || ""}`
                 : "Employee";
-              
+
               const isReadyToJoin = o.status === 'Ready To Join';
               const isCompleted = ['Joined', 'Completed'].includes(o.status);
               const isException = ['Cancelled', 'Postponed', 'No Show'].includes(o.status);

@@ -1,11 +1,13 @@
-// src/services/accesspolicies.js
+// src/services/access_policies.js
 //
-// Service hook for the AccessPolicies model.
+// Service hook for the access_policies model.
 // When policies are created, updated, or deleted, the in-memory cache is
 // invalidated and all connected frontend clients are notified via Socket.io.
 
 import { invalidatePermissions } from "../utils/permissionInvalidator.js";
-import Role from "../models/Role.js";
+import models from "../models/Collection.js";
+
+const Role = models.roles;
 
 export default function () {
   return {
@@ -19,7 +21,7 @@ export default function () {
         try {
           await Role.findByIdAndUpdate(roleId, { $inc: { permissionVersion: 1 } });
         } catch (err) {
-          console.warn("[AccessPoliciesHook] Failed to increment role permissionVersion:", err.message);
+          console.warn("[access_policiesHook] Failed to increment role permissionVersion:", err.message);
         }
       }
       await invalidatePermissions(roleId);
@@ -35,7 +37,7 @@ export default function () {
         try {
           await Role.findByIdAndUpdate(roleId, { $inc: { permissionVersion: 1 } });
         } catch (err) {
-          console.warn("[AccessPoliciesHook] Failed to increment role permissionVersion:", err.message);
+          console.warn("[access_policiesHook] Failed to increment role permissionVersion:", err.message);
         }
       }
       await invalidatePermissions(roleId);
@@ -52,7 +54,7 @@ export default function () {
         try {
           await Role.findByIdAndUpdate(roleId, { $inc: { permissionVersion: 1 } });
         } catch (err) {
-          console.warn("[AccessPoliciesHook] Failed to increment role permissionVersion:", err.message);
+          console.warn("[access_policiesHook] Failed to increment role permissionVersion:", err.message);
         }
       }
       await invalidatePermissions(roleId);

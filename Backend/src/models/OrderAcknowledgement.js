@@ -1,13 +1,13 @@
 import mongoose from 'mongoose';
 
 const OrderModuleSchema = new mongoose.Schema({
-  projectTypeId: { type: mongoose.Schema.Types.ObjectId, ref: 'projecttypes', required: true },
+  projectTypeId: { type: mongoose.Schema.Types.ObjectId, ref: 'project_types', required: true },
   serviceProviderId: { type: mongoose.Schema.Types.ObjectId, ref: 'serviceproviders' },
   agreedValue: { type: Number, required: true, min: 0 },
   description: { type: String, trim: true }
 });
 
-const OrderAcknowledgementSchema = new mongoose.Schema({
+const order_acknowledgementsSchema = new mongoose.Schema({
   orderNumber: { type: String, unique: true },
   quotationId: { type: mongoose.Schema.Types.ObjectId, ref: 'quotations', required: true, index: true },
   clientId: { type: mongoose.Schema.Types.ObjectId, ref: 'clients', required: true, index: true },
@@ -53,6 +53,6 @@ const OrderAcknowledgementSchema = new mongoose.Schema({
   expectedEndDate: { type: Date }
 }, { timestamps: true });
 
-OrderAcknowledgementSchema.index({ clientId: 1, status: 1 });
+order_acknowledgementsSchema.index({ clientId: 1, status: 1 });
 
-export default mongoose.model('orderacknowledgements', OrderAcknowledgementSchema);
+export default mongoose.model('order_acknowledgements', order_acknowledgementsSchema);

@@ -3,7 +3,7 @@ import axiosInstance from '../../../api/axiosInstance.js';
 import AttendancePolicyEditor from './AttendancePolicyEditor.jsx';
 import AttendancePreviewModal from './AttendancePreviewModal.jsx';
 
-export default function AttendancePoliciesPage() {
+export default function attendance_policiesPage() {
   const [policies, setPolicies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [editingPolicy, setEditingPolicy] = useState(null);
@@ -14,7 +14,7 @@ export default function AttendancePoliciesPage() {
   const fetchPolicies = async () => {
     setLoading(true);
     try {
-      const res = await axiosInstance.post('/populate/read/attendancepolicies', {
+      const res = await axiosInstance.post('/populate/read/attendance_policies', {
         page: 1,
         limit: 50,
         sort: { createdAt: -1 }
@@ -34,9 +34,9 @@ export default function AttendancePoliciesPage() {
   const handleSavePolicy = async (formData) => {
     try {
       if (formData._id) {
-        await axiosInstance.put(`/populate/update/attendancepolicies/${formData._id}`, formData);
+        await axiosInstance.put(`/populate/update/attendance_policies/${formData._id}`, formData);
       } else {
-        await axiosInstance.post('/populate/create/attendancepolicies', formData);
+        await axiosInstance.post('/populate/create/attendance_policies', formData);
       }
       setShowEditor(false);
       setEditingPolicy(null);
@@ -124,7 +124,13 @@ export default function AttendancePoliciesPage() {
                   {policies.map((p) => (
                     <tr key={p._id} className="hover:bg-surface-1/50 transition-colors">
                       <td className="px-6 py-4 font-medium text-ink">
-                        {p.name}
+                        <button
+                          type="button"
+                          onClick={() => { setEditingPolicy(p); setShowEditor(true); }}
+                          className="text-left font-bold text-ink hover:text-brand transition-colors cursor-pointer"
+                        >
+                          {p.name}
+                        </button>
                         {p.description && <div className="text-xs text-ink-subtle font-normal mt-0.5">{p.description}</div>}
                       </td>
                       <td className="px-6 py-4">
@@ -133,11 +139,10 @@ export default function AttendancePoliciesPage() {
                         </span>
                       </td>
                       <td className="px-6 py-4">
-                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border ${
-                          p.status === 'Active' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20' :
-                          p.status === 'Draft' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20' :
-                          'bg-surface-chip text-ink-subtle border-hairline-soft'
-                        }`}>
+                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border ${p.status === 'Active' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20' :
+                            p.status === 'Draft' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20' :
+                              'bg-surface-chip text-ink-subtle border-hairline-soft'
+                          }`}>
                           <span className="w-1.5 h-1.5 rounded-full bg-current"></span>
                           {p.status || 'Active'}
                         </span>
@@ -159,7 +164,7 @@ export default function AttendancePoliciesPage() {
                           onClick={() => { setEditingPolicy(p); setShowEditor(true); }}
                           className="px-3 py-1.5 text-xs font-semibold text-ink hover:bg-surface-1 rounded-md border border-hairline-soft transition-colors cursor-pointer"
                         >
-                          Edit
+                          View / Edit
                         </button>
                       </td>
                     </tr>

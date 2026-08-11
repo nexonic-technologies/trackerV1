@@ -1,13 +1,15 @@
 import { buildQuery } from "../utils/policy/policyEngine.js";
+import { getRoleMeta } from "../utils/cache.js";
 import { parseFilter } from "../utils/filterParser.js";
 import queryOptimizer from "../utils/queryOptimizer.js";
 import { DEFAULT_POPULATE_FIELDS } from "../Config/defaultPopulateFields.js";
 import { raceConditionHandler } from "../services/raceConditionHandler.js";
 import { getFingerprint } from "../utils/deviceFingerprint.js";
 import { cachedImport } from "../utils/importCache.js";
+import { sanitizeErrorResponse } from "../utils/errorSanitizer.js";
 
 // Unified context helper with backward compatibility getters
-function makeCtx({ action, modelName, docId, fields, filter, populateFields, body, user }) {
+function makeCtx({ action, modelName, docId, fields, filter, populateFields, body, user, tenantContext }) {
   const ctx = {
     action,
     modelName,
@@ -17,6 +19,7 @@ function makeCtx({ action, modelName, docId, fields, filter, populateFields, bod
     populateFields,
     body,
     user,
+    tenantContext,
     get userId() { return this.user?.id; },
     get role() { return this.user?.role; }
   };
@@ -50,7 +53,7 @@ export async function populateHelper(req, res, next) {
     const isPublicExternal = !req.user?.role && (
       req.headers['x-source'] === 'external' ||
       model === 'candidates' ||
-      model === 'jobopenings'
+      model === 'job_openings'
     );
 
     if (isPublicExternal) {
@@ -215,7 +218,7 @@ export async function populateHelper(req, res, next) {
         rawPopulateFields = getDetailedPopulate(model);
       } else if (typeNum === 3) {
         // Statistics: aggregation for counts/summaries
-        return await handleStatistics(req, res, model, user, finalFilter || {});
+        return await handleStatistics(req, res, next, model, user, finalFilter || {});
       }
     }
 
@@ -429,7 +432,8 @@ export async function populateHelper(req, res, next) {
       filter: queryFilter,
       populateFields: finalPopulate, // Pass the merged object
       body: requestBody,
-      user: { id: user.id, role: user.role, userType: user.userType, client: user.client }
+      user: { id: user.id, role: user.role, userType: user.userType, client: user.client },
+      tenantContext: req.tenantContext
     }));
 
     const statusCode = action === "create" ? 201 : 200;
@@ -467,18 +471,7 @@ export async function populateHelper(req, res, next) {
 
     return res.status(statusCode).json(response);
   } catch (error) {
-    console.error("populateHelper error:", error.message);
-
-    const statusCode = error.status || 500;
-    const errorResponse = {
-      success: false,
-      message: error.message || "Internal server error",
-      action: req.params?.action,
-      model: req.params?.model,
-      ...(process.env.NODE_ENV === 'development' && { stack: error.stack })
-    };
-
-    return res.status(statusCode).json(errorResponse);
+    next(error);
   }
 }
 
@@ -492,7 +485,7 @@ function getSummaryFields(model) {
     clients: ['name', 'email', 'contactPerson', 'status', 'createdAt'],
     notifications: ['message', 'read', 'createdAt', 'sender', 'type'],
     todos: ['text', 'completed', 'createdAt', 'priority'],
-    dailyactivities: ['employee', 'date', 'activities', 'totalHours', 'createdAt'],
+    daily_activities: ['employee', 'date', 'activities', 'totalHours', 'createdAt'],
     payrolls: ['employeeId', 'month', 'year', 'netSalary', 'status', 'processedAt'],
     tickets: ['ticketId', 'title', 'category', 'priority', 'status', 'createdBy', 'createdAt'],
     shifts: ['name', 'startTime', 'endTime', 'workingHours', 'isActive'],
@@ -535,7 +528,7 @@ function getSummaryPopulate(model) {
     todos: [
       { path: 'employee', select: 'basicInfo.firstName basicInfo.lastName' }
     ],
-    dailyactivities: [
+    daily_activities: [
       { path: 'employee', select: 'basicInfo.firstName basicInfo.lastName professionalInfo.empId' }
     ],
     payrolls: [
@@ -550,7 +543,7 @@ function getSummaryPopulate(model) {
       { path: 'createdBy', select: 'basicInfo.firstName basicInfo.lastName' },
       { path: 'approvedBy', select: 'basicInfo.firstName basicInfo.lastName' }
     ],
-    wfhrequests: [
+    wfh_requests: [
       { path: 'employeeId', select: 'basicInfo.firstName basicInfo.lastName professionalInfo.empId' },
       { path: 'departmentId', select: 'name' }
     ],
@@ -587,7 +580,7 @@ function getDetailedPopulate(model) {
       { path: 'sender', select: 'basicInfo professionalInfo' },
       { path: 'recipient', select: 'basicInfo.firstName basicInfo.lastName' }
     ],
-    dailyactivities: [
+    daily_activities: [
       { path: 'employee', select: 'basicInfo professionalInfo.designation professionalInfo.department' }
     ],
     payrolls: [
@@ -605,7 +598,7 @@ function getDetailedPopulate(model) {
       { path: 'approvedBy', select: 'basicInfo professionalInfo' },
       { path: 'department', select: 'name' }
     ],
-    wfhrequests: [
+    wfh_requests: [
       { path: 'employeeId', select: 'basicInfo professionalInfo.designation professionalInfo.department professionalInfo.empId' },
       { path: 'departmentId', select: 'name' },
       { path: 'managerId', select: 'basicInfo.firstName basicInfo.lastName' }
@@ -650,16 +643,12 @@ async function handleAgentClientProducts(req, res, agentId) {
       clientName: agent.client.name
     });
   } catch (error) {
-    console.error('Error fetching agent client products:', error);
-    return res.status(500).json({
-      success: false,
-      message: 'Internal server error'
-    });
+    next(error);
   }
 }
 
 // Handle statistics aggregation for models
-async function handleStatistics(req, res, modelName, user, filter) {
+async function handleStatistics(req, res, next, modelName, user, filter) {
   try {
     const { buildQuery } = await cachedImport("../utils/policy/policyEngine.js");
     const { default: models } = await cachedImport("../models/Collection.js");
@@ -695,11 +684,11 @@ async function handleStatistics(req, res, modelName, user, filter) {
         delete stats._id;
       }
     } else {
-       // Fallback for other models: basic count
-       const Model = models[modelName];
-       if (Model) {
-         stats.totalCount = await Model.countDocuments(scopedFilter);
-       }
+      // Fallback for other models: basic count
+      const Model = models[modelName];
+      if (Model) {
+        stats.totalCount = await Model.countDocuments(scopedFilter);
+      }
     }
 
     return res.json({
@@ -708,10 +697,6 @@ async function handleStatistics(req, res, modelName, user, filter) {
       type: 'statistics'
     });
   } catch (error) {
-    console.error(`Error in handleStatistics for ${modelName}:`, error);
-    return res.status(500).json({
-      success: false,
-      message: 'Failed to aggregate statistics'
-    });
+    next(error);
   }
 }

@@ -1,7 +1,9 @@
-import Task from '../../models/Tasks.js';
+import models from '../../models/Collection.js';
+const Task = models.tasks;
+
 import { ACTIVE_TASK_STATUSES } from './taskStatusConstants.js';
 import { taskStatusRules } from './taskStatusRules.js';
-import { pauseActiveTimerOnCheckout } from '../timetrackersessions.js';
+import { pauseActiveTimerOnCheckout } from '.TimeTrackerSessions.js';
 
 // Optional: import activityService from '../activityService.js';
 // To keep it simple and decoupled for now, we can update the stageHistory directly
@@ -10,7 +12,7 @@ class TaskStatusService {
   /**
    * Handle business rules when an employee checks out.
    * 1. Finds all active tasks assigned to the employee and puts them on Hold.
-   * 2. Auto-pauses any active job session (via TimeTrackerSession service).
+   * 2. Auto-pauses any active job session (via time_tracker_session service).
    * 
    * @param {string} employeeId - The ID of the employee checking out
    * @param {string} systemUserId - Optional ID of the user triggering this (usually same as employeeId or system)

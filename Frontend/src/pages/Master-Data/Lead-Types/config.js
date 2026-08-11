@@ -1,11 +1,11 @@
-import { leadTypeFormFields, leadTypeSubmitButton } from "../../../constants/LeadTypeForm";
+import { leadTypeFormFields, lead_typesubmitButton } from "../../../constants/LeadTypeForm";
 import { buildSimpleModule } from "../buildSimpleModule";
 
-export const leadTypesConfig = buildSimpleModule({
+export const lead_typesConfig = buildSimpleModule({
   folder: "Lead-Types",
-  model: "leadtypes",
+  model: "lead_types",
   title: "Lead Types",
   singularName: "Lead Type",
   fields: leadTypeFormFields,
-  submitButton: leadTypeSubmitButton,
+  submitButton: lead_typesubmitButton,
 });

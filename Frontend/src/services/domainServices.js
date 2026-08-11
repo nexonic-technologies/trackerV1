@@ -27,27 +27,27 @@ export class EmployeeService {
 
 export class PayrollService {
   static async getRuns(options = {}) {
-    const req = PopulateApi.READ('payrollruns', null, options);
+    const req = PopulateApi.READ('payroll_runs', null, options);
     const response = await axiosInstance.post(req.url, req.payload);
     return response.data;
   }
   static async createRun(data) {
-    const req = PopulateApi.CREATE('payrollruns', data);
+    const req = PopulateApi.CREATE('payroll_runs', data);
     const response = await axiosInstance.post(req.url, req.payload);
     return response.data;
   }
   static async updateRun(id, data) {
-    const req = PopulateApi.UPDATE('payrollruns', id, data);
+    const req = PopulateApi.UPDATE('payroll_runs', id, data);
     const response = await axiosInstance.put(req.url, req.payload);
     return response.data;
   }
   static async getStructures(options = {}) {
-    const req = PopulateApi.READ('salarystructures', null, options);
+    const req = PopulateApi.READ('salary_structures', null, options);
     const response = await axiosInstance.post(req.url, req.payload);
     return response.data;
   }
   static async createStructure(data) {
-    const req = PopulateApi.CREATE('salarystructures', data);
+    const req = PopulateApi.CREATE('salary_structures', data);
     const response = await axiosInstance.post(req.url, req.payload);
     return response.data;
   }
@@ -56,18 +56,18 @@ export class PayrollService {
     const response = await axiosInstance.post(req.url, req.payload);
     return response.data;
   }
-  static async getPeriodClosures(options = {}) {
-    const req = PopulateApi.READ('periodclosures', null, options);
+  static async getperiod_closures(options = {}) {
+    const req = PopulateApi.READ('period_closures', null, options);
     const response = await axiosInstance.post(req.url, req.payload);
     return response.data;
   }
   static async createPeriodClosure(data) {
-    const req = PopulateApi.CREATE('periodclosures', data);
+    const req = PopulateApi.CREATE('period_closures', data);
     const response = await axiosInstance.post(req.url, req.payload);
     return response.data;
   }
   static async updatePeriodClosure(id, data) {
-    const req = PopulateApi.UPDATE('periodclosures', id, data);
+    const req = PopulateApi.UPDATE('period_closures', id, data);
     const response = await axiosInstance.post(req.url, req.payload);
     return response.data;
   }

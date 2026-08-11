@@ -24,7 +24,7 @@ const Categories = () => {
   const fetchCategories = async () => {
     try {
       setLoading(true);
-      const res = await axiosInstance.post("/populate/read/assetcategories", { limit: 1000 });
+      const res = await axiosInstance.post("/populate/read/assets_categories", { limit: 1000 });
       setCategories(res.data?.data || []);
     } catch (error) {
       console.error("Error fetching categories:", error);
@@ -75,10 +75,10 @@ const Categories = () => {
 
     try {
       if (editingCategory) {
-        await axiosInstance.put(`/populate/update/assetcategories/${editingCategory._id}`, payload);
+        await axiosInstance.put(`/populate/update/assets_categories/${editingCategory._id}`, payload);
         toast.success("Category updated successfully");
       } else {
-        await axiosInstance.post("/populate/create/assetcategories", payload);
+        await axiosInstance.post("/populate/create/assets_categories", payload);
         toast.success("Category created successfully");
       }
       fetchCategories();
@@ -94,7 +94,7 @@ const Categories = () => {
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this category?")) return;
     try {
-      await axiosInstance.delete(`/populate/delete/assetcategories/${id}`);
+      await axiosInstance.delete(`/populate/delete/assets_categories/${id}`);
       toast.success("Category deleted successfully");
       fetchCategories();
     } catch (error) {
@@ -154,11 +154,10 @@ const Categories = () => {
                     <td className="px-5 py-4 text-xs text-gray-800 dark:text-gray-200 text-right font-medium">{cat.depreciationRate || 0}%</td>
                     <td className="px-5 py-4 text-xs text-gray-800 dark:text-gray-200 text-right font-medium">{cat.warrantyMonths || 12}m</td>
                     <td className="px-5 py-4 text-xs text-center">
-                      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                        cat.isActive !== false
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${cat.isActive !== false
                           ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                           : "bg-gray-500/10 text-gray-600 dark:text-gray-400"
-                      }`}>
+                        }`}>
                         {cat.isActive !== false ? "Active" : "Inactive"}
                       </span>
                     </td>

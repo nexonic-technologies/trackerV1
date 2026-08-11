@@ -1,4 +1,5 @@
 import models from '../models/Collection.js';
+
 import { emitTicketEvent } from './ticketSocketEmitter.js';
 import fcmService from './fcmService.js';
 import mongoose from 'mongoose';
@@ -14,7 +15,7 @@ export default function ticketCommentsService() {
       console.log('[TicketComments] beforeCreate body:', body);
       // 1. Enforce creator fields
       body.commentedBy = new mongoose.Types.ObjectId(userId);
-      
+
       const isAgent = role.toString() === 'agent' || role.toString() === '6a25cbc1cd36294f5e578696';
       body.commenterModel = isAgent ? 'agents' : 'employees';
 
@@ -57,7 +58,7 @@ export default function ticketCommentsService() {
         // 2. Register the commenter as a watcher/participant on this ticket if not already added
         await models.ticket_participants.findOneAndUpdate(
           { ticketId: comment.ticketId, userId: comment.commentedBy },
-          { 
+          {
             $setOnInsert: {
               userModel: comment.commenterModel,
               role: 'watcher'
@@ -130,7 +131,7 @@ export default function ticketCommentsService() {
           if (receiverIds.length > 0) {
             const notificationTitle = `New comment on Ticket ${ticket?.ticketId || ''}`;
             const notificationMessage = `${commenterName}: ${comment.message}`;
-            
+
             await fcmService.dispatchTicketNotification({
               type: 'ticket',
               title: notificationTitle,
@@ -194,7 +195,7 @@ export default function ticketCommentsService() {
       if (isAuthor) return; // Author is allowed to delete
 
       // Check if user is Admin/Super Admin dynamically via Access Policies
-      const policy = await models.accesspolicies.findOne({ role: role, modelName: 'ticket_comments' }).lean();
+      const policy = await models.access_policies.findOne({ role: role, modelName: 'ticket_comments' }).lean();
       const hasDeletePermission = policy?.permissions?.delete === true;
 
       if (!hasDeletePermission) {

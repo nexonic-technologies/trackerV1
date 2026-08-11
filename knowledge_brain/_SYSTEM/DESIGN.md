@@ -962,8 +962,8 @@ ui-architecture-connections:
 
   dynamic-status-chips:
     mapping: >
-      Chip colors and text values are never hardcoded. They are fetched from `statusconfigs` and
-      `statusmappings` at runtime to match the operational and metaStatus states of records.
+      Chip colors and text values are never hardcoded. They are fetched from `status_configss` and
+      `status_mappings` at runtime to match the operational and metaStatus states of records.
 
   accessibility-compliance:
     wcag: >

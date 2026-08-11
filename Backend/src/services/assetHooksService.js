@@ -1,4 +1,5 @@
-import models from "../models/Collection.js";
+import models from '../models/Collection.js';
+
 
 /**
  * Write an entry to the Asset Stock Ledger
@@ -29,7 +30,7 @@ export async function writeLedgerEntry({
       actorId = defaultEmp?._id;
     }
 
-    const ledgerDoc = new models.assetstockledgers({
+    const ledgerDoc = new models.assets_stock_ledgers({
       assetId,
       transactionType,
       triggerType,
@@ -65,7 +66,7 @@ export async function handleGRNReceipt(purchase, userId) {
     }
 
     // 2. Fetch vendor details
-    const vendor = await models.assetvendors.findById(purchase.vendorId).lean();
+    const vendor = await models.assets_vendors.findById(purchase.vendorId).lean();
     const vendorName = vendor ? vendor.name : "Unknown Vendor";
 
     // 3. Resolve creator employee ID
@@ -91,9 +92,9 @@ export async function handleGRNReceipt(purchase, userId) {
       for (let i = 0; i < qty; i++) {
         currentCount++;
         const assetId = `AST-${String(currentCount).padStart(6, '0')}`;
-        
+
         // Formulate a unique serial number if a prefix is provided
-        const serialNumber = item.serialNumberPrefix 
+        const serialNumber = item.serialNumberPrefix
           ? `${item.serialNumberPrefix}${assetId}`
           : undefined;
 
@@ -129,7 +130,7 @@ export async function handleGRNReceipt(purchase, userId) {
           newState: "Available",
           quantity: 1,
           performedBy: creatorId,
-          referenceModel: "assetpurchases",
+          referenceModel: "assets_purchases",
           referenceId: purchase._id
         });
       }

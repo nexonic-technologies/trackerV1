@@ -470,7 +470,7 @@ Excel, PDF
 
 ### A-04 Special Logic (Unreturned Assets)
 This report requires a cross-model join across:
-1. `assetallocations` (status = Active)
+1. `assets_allocations` (status = Active)
 2. `employees` (status ∈ [Resigned, Terminated, On Notice])
 
 The engine must NOT rely on a single collection. This is a declarative multi-model join that `buildReport()` must support via `$lookup` pipeline stages.
@@ -482,9 +482,9 @@ GET  /api/reports/assets/:reportId/export
 ```
 
 ### Performance Considerations
-- Index: `assetallocations.status`, `assetallocations.employeeId`, `assets.status`, `assets.category`
-- A-04 (Unreturned Assets) requires compound index: `{ status: 1, employeeId: 1 }` on `assetallocations`
-- A-08 (Active Repairs): `{ status: 1, sentDate: 1 }` on `assetrepairs`
+- Index: `assets_allocations.status`, `assets_allocations.employeeId`, `assets.status`, `assets.category`
+- A-04 (Unreturned Assets) requires compound index: `{ status: 1, employeeId: 1 }` on `assets_allocations`
+- A-08 (Active Repairs): `{ status: 1, sentDate: 1 }` on `assets_repairs`
 
 ---
 

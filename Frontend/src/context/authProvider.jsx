@@ -53,6 +53,8 @@ const _clearTokens = () => {
   localStorage.removeItem('auth_token');
   localStorage.removeItem('refresh_token');
   localStorage.removeItem('device_uuid');
+  localStorage.removeItem('x-tenant-id');
+  localStorage.removeItem('x-tenant-slug');
 };
 
 const AuthContext = createContext();

@@ -11,16 +11,16 @@ const ViewedBySchema = new Schema({
   viewedAt: { type: Date, default: Date.now }
 }, { _id: false });
 
-const FeedPostSchema = new Schema({
+const feed_postsSchema = new Schema({
   author: { type: Schema.Types.ObjectId, refPath: 'authorModel', required: true, index: true },
   authorModel: { type: String, enum: ['employees', 'agents'], default: 'employees' },
   postType: { type: String, enum: ['Update', 'Announcement', 'Question', 'General', 'Poll'], default: 'General', index: true },
   subject: { type: String }, // Subject/Title
   content: { type: String, required: true }, // Rich text enabled from frontend
   attachments: [{ type: String }],
-  group: { type: Schema.Types.ObjectId, ref: 'feedgroups', index: true },
-  channel: { type: Schema.Types.ObjectId, ref: 'feedchannels', index: true },
-  channels: [{ type: Schema.Types.ObjectId, ref: 'feedchannels', index: true }],
+  group: { type: Schema.Types.ObjectId, ref: 'feed_groups', index: true },
+  channel: { type: Schema.Types.ObjectId, ref: 'feed_channels', index: true },
+  channels: [{ type: Schema.Types.ObjectId, ref: 'feed_channels', index: true }],
   isBroadcast: { type: Boolean, default: false, index: true },
   pollOptions: [{
     optionText: { type: String, required: true },
@@ -42,6 +42,6 @@ const FeedPostSchema = new Schema({
 }, { timestamps: true });
 
 // Optimizing queries for sorting and filtering
-FeedPostSchema.index({ createdAt: -1 });
+feed_postsSchema.index({ createdAt: -1 });
 
-export default model('feedposts', FeedPostSchema);
+export default model('feed_posts', feed_postsSchema);

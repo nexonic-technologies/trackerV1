@@ -5,7 +5,7 @@ The platform handles notifications using a dual-collection model and a dedicated
 
 ## Models
 1. **NotificationContent (`notifications`)**: Stores the actual notification payload (title, message, type, meta). Created once per event.
-2. **NotificationReceptionist (`notificationreceptionists`)**: Stores user-specific delivery status. Maps 1-to-many from `notifications` to `employees`. Tracks `isRead`, `isClicked`, `fcmStatus` (pending/sent/failed), and `fcmErrorReason`.
+2. **NotificationReceptionist (`notification_receptionists`)**: Stores user-specific delivery status. Maps 1-to-many from `notifications` to `employees`. Tracks `isRead`, `isClicked`, `fcmStatus` (pending/sent/failed), and `fcmErrorReason`.
 
 ## Services & Middlewares
 - **`fcmService.js`**: Core service that handles FCM push notifications. It now utilizes a background `JobQueue` (via `jobQueue.js`) to asynchronously execute `admin.messaging().sendEachForMulticast()`. This ensures the API response is not blocked, network errors are retried securely, and the `NotificationReceptionist` trackers are accurately updated.
@@ -13,8 +13,8 @@ The platform handles notifications using a dual-collection model and a dedicated
 - **`jobQueue.js`**: Simple in-memory queue used by `fcmService.js` for handling concurrent pushes, retry delay mechanisms (5000ms), and batch processing (concurrency: 5) of multicast messages.
 
 ## Data Flow (Post/Reaction Example)
-1. User creates a FeedPost (`feedposts`).
-2. `feedposts.js` hook (`afterCreate`) processes mentions, groups, and channels.
+1. User creates a FeedPost (`feed_posts`).
+2. `feed_posts.js` hook (`afterCreate`) processes mentions, groups, and channels.
 3. Hook calls `fcmService.dispatchNotification()`.
 4. Service creates `NotificationContent`.
 5. Service finds active `sessions` with an `fcmToken` for target users.

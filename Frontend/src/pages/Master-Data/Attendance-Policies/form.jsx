@@ -1,4 +1,4 @@
 import { createFormPage } from "../_simpleModuleFactory";
-import { attendancePoliciesConfig } from "./config";
+import { attendance_policiesConfig } from "./config";
 
-export default createFormPage(attendancePoliciesConfig);
+export default createFormPage(attendance_policiesConfig);

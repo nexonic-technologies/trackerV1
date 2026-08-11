@@ -67,7 +67,7 @@ export default function candidates() {
           const { default: Department } = await import('../models/Department.js');
           const { default: Designation } = await import('../models/Designation.js');
           const { default: Employee } = await import('../models/Employee.js');
-          const { default: EmailConfig } = await import('../models/EmailConfig.js');
+          const { default: email_config } = await import('../models/email_config.js');
           const { default: pdfService } = await import('./pdfService.js');
           const nodemailer = await import('nodemailer');
           const fs = await import('fs');
@@ -132,13 +132,13 @@ export default function candidates() {
           await CandidateModel.findByIdAndUpdate(docId, { offerLetterUrl: relativeUrl });
 
           // Send email with PDF offer letter attachment
-          const emailConfig = await EmailConfig.findOne();
-          if (emailConfig && emailConfig.enabled) {
+          const email_config = await email_config.findOne();
+          if (email_config && email_config.enabled) {
             const transporter = nodemailer.createTransport({
-              host: emailConfig.host,
-              port: emailConfig.port,
-              secure: emailConfig.port === 465,
-              auth: { user: emailConfig.username, pass: emailConfig.password },
+              host: email_config.host,
+              port: email_config.port,
+              secure: email_config.port === 465,
+              auth: { user: email_config.username, pass: email_config.password },
               tls: { rejectUnauthorized: false }
             });
 
@@ -212,7 +212,7 @@ export default function candidates() {
             const ccEmails = [company.hrEmail, company.payrollEmail].filter(Boolean);
 
             await transporter.sendMail({
-              from: `"${company.companyName} HR" <${emailConfig.fromEmail}>`,
+              from: `"${company.companyName} HR" <${email_config.fromEmail}>`,
               to: candidate.email,
               cc: ccEmails.length > 0 ? ccEmails : undefined,
               subject: emailSubject,

@@ -47,4 +47,4 @@ const DashboardSchemaModel = new mongoose.Schema(
   { timestamps: true }
 );
 
-export default mongoose.model("dashboardschemas", DashboardSchemaModel);
+export default mongoose.model("dashboard_schemas", DashboardSchemaModel);

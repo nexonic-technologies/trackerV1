@@ -2,7 +2,7 @@ import * as payrollEngine from './payrollEngine.js';
 
 const STATE_MACHINE = { Processing: [], Computed: ['Approved'], Approved: ['Paid'] };
 
-export default function payrollruns() {
+export default function payroll_runs() {
   return {
     async beforeCreate(ctx) {
       const { body, role } = ctx;
@@ -22,7 +22,7 @@ export default function payrollruns() {
     async afterCreate(ctx) {
       const { role, userId, docId } = ctx;
       const { default: PayrollRun } = await import('../models/PayrollRun.js');
-      const { default: Employee }   = await import('../models/Employee.js');
+      const { default: Employee } = await import('../models/Employee.js');
       const { default: SalaryStructure } = await import('../models/SalaryStructure.js');
 
       const run = await PayrollRun.findById(docId).lean();
@@ -39,7 +39,7 @@ export default function payrollruns() {
 
       // Filter out employees with no valid salary structure for this month
       const validIds = [];
-      const skipped  = [];
+      const skipped = [];
       for (const eid of employeeIds) {
         const struct = await SalaryStructure.findOne({
           employeeId: eid,
@@ -66,16 +66,16 @@ export default function payrollruns() {
       // Update run with resolved employees and move to Processing
       await PayrollRun.findByIdAndUpdate(docId, {
         $set: {
-          employeeIds:    validIds,
+          employeeIds: validIds,
           totalEmployees: validIds.length,
-          status:         'Processing'
+          status: 'Processing'
         },
         $push: {
           payrollAuditEvents: {
-            event:       'processing_started',
+            event: 'processing_started',
             performedBy: userId,
-            timestamp:   new Date(),
-            note:        skipNote
+            timestamp: new Date(),
+            note: skipNote
           }
         },
         ...(skipNote ? { $set: { notes: skipNote } } : {})

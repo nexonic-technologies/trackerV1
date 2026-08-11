@@ -8,21 +8,21 @@ import {
 
 /* ─── Design tokens — HR Tracker (DESIGN.md v2) ─── */
 const T = {
-  canvas:        "#F7F8FC",
-  surface0:      "#FFFFFF",
-  surface1:      "#F0F2FA",
-  border:        "#E2E5F0",
-  borderSoft:    "#ECEEF7",
-  ink:           "#1A1D2E",
-  inkMuted:      "#4B5068",
-  inkSubtle:     "#8890A8",
-  inkTertiary:   "#B4BACC",
-  hrAccent:      "#7C3AED",
+  canvas: "#F7F8FC",
+  surface0: "#FFFFFF",
+  surface1: "#F0F2FA",
+  border: "#E2E5F0",
+  borderSoft: "#ECEEF7",
+  ink: "#1A1D2E",
+  inkMuted: "#4B5068",
+  inkSubtle: "#8890A8",
+  inkTertiary: "#B4BACC",
+  hrAccent: "#7C3AED",
   hrAccentLight: "#EDE9FE",
-  hrAccentMid:   "#A78BFA",
-  success:       "#10B981",
-  successLight:  "#D1FAE5",
-  cardShadow:    "0 1px 3px rgba(108,61,232,0.06), 0 1px 2px rgba(0,0,0,0.04)",
+  hrAccentMid: "#A78BFA",
+  success: "#10B981",
+  successLight: "#D1FAE5",
+  cardShadow: "0 1px 3px rgba(108,61,232,0.06), 0 1px 2px rgba(0,0,0,0.04)",
 };
 
 /* ─── Helpers ─── */
@@ -191,7 +191,7 @@ const DailyTracker = () => {
     if (!user?.id) return;
     const fetchData = async () => {
       try {
-        const res = await read("dailyactivities", {
+        const res = await read("daily_activities", {
           filter: { employee: user.id },
           populateFields: { employee: "basicInfo.firstName,basicInfo.lastName" },
           sort: { date: -1 },

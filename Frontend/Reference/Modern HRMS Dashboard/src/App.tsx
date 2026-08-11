@@ -5,7 +5,7 @@ import {
   projectStats, projects, sprintData,
   ticketStats, tickets, ticketsByChannel, agentPerf,
   accountStats, monthlyPnL, invoices, expenseBreakdown,
-  assetStats, assetCategories, recentAssets,
+  assetStats, assets_categories, recentAssets,
   crmStats, pipeline_crm, topAccounts, crmMonthly,
   execAlerts,
 } from "./data"
@@ -22,26 +22,26 @@ function Ico({ d, size = 16, sw = 1.7 }: { d: string; size?: number; sw?: number
 
 const I = {
   search: "M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0",
-  bell:   "M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0",
-  cal:    "M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z",
-  down:   "M6 9l6 6 6-6",
-  up:     "M18 15l-6-6-6 6",
-  tUp:    "M23 6l-9.5 9.5-5-5L1 18",
-  tDown:  "M23 18l-9.5-9.5-5 5L1 6",
-  dot3:   "M12 13a1 1 0 100-2 1 1 0 000 2zM19 13a1 1 0 100-2 1 1 0 000 2zM5 13a1 1 0 100-2 1 1 0 000 2z",
-  check:  "M20 6L9 17l-5-5",
-  warn:   "M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01",
-  info:   "M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10zM12 8h.01M11 12h1v4h1",
+  bell: "M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0",
+  cal: "M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z",
+  down: "M6 9l6 6 6-6",
+  up: "M18 15l-6-6-6 6",
+  tUp: "M23 6l-9.5 9.5-5-5L1 18",
+  tDown: "M23 18l-9.5-9.5-5 5L1 6",
+  dot3: "M12 13a1 1 0 100-2 1 1 0 000 2zM19 13a1 1 0 100-2 1 1 0 000 2zM5 13a1 1 0 100-2 1 1 0 000 2z",
+  check: "M20 6L9 17l-5-5",
+  warn: "M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01",
+  info: "M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10zM12 8h.01M11 12h1v4h1",
   filter: "M22 3H2l8 9.46V19l4 2v-8.54L22 3",
-  plus:   "M12 5v14M5 12h14",
+  plus: "M12 5v14M5 12h14",
   export: "M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3",
-  users:  "M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8z",
-  home:   "M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z",
-  grid:   "M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z",
-  chart:  "M18 20V10M12 20V4M6 20v-6",
-  clock:  "M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10zM12 6v6l4 2",
-  tag:    "M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82zM7 7h.01",
-  phone:  "M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 8.81 19.79 19.79 0 0117.53 2a2 2 0 012 2.18v3a2 2 0 01-1.45 1.94l-1.58.37a16 16 0 006.85 6.85l.37-1.58A2 2 0 0122 16.92z",
+  users: "M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8z",
+  home: "M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z",
+  grid: "M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z",
+  chart: "M18 20V10M12 20V4M6 20v-6",
+  clock: "M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10zM12 6v6l4 2",
+  tag: "M20.59 13.41l-7.17 7.17a2 2 0 01-2.83 0L2 12V2h10l8.59 8.59a2 2 0 010 2.82zM7 7h.01",
+  phone: "M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 8.81 19.79 19.79 0 0117.53 2a2 2 0 012 2.18v3a2 2 0 01-1.45 1.94l-1.58.37a16 16 0 006.85 6.85l.37-1.58A2 2 0 0122 16.92z",
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -121,9 +121,9 @@ function HrmsDash() {
   return (
     <>
       <div className="grid-4">
-        <KpiCard label="Total Headcount" value={hrStats.headcount.toString()} delta="+12 MoM" pos accent={acc} spark={[210,218,225,231,238,248]} />
-        <KpiCard label="Attendance Rate" value={`${hrStats.attendance}%`} delta="+0.8%" pos accent={acc} spark={[88,90,89,92,91,91]} />
-        <KpiCard label="Monthly Payroll" value={fmtM(hrStats.payroll)} delta="+2.4%" pos accent={acc} spark={[2.1,2.2,2.3,2.35,2.4,2.47]} />
+        <KpiCard label="Total Headcount" value={hrStats.headcount.toString()} delta="+12 MoM" pos accent={acc} spark={[210, 218, 225, 231, 238, 248]} />
+        <KpiCard label="Attendance Rate" value={`${hrStats.attendance}%`} delta="+0.8%" pos accent={acc} spark={[88, 90, 89, 92, 91, 91]} />
+        <KpiCard label="Monthly Payroll" value={fmtM(hrStats.payroll)} delta="+2.4%" pos accent={acc} spark={[2.1, 2.2, 2.3, 2.35, 2.4, 2.47]} />
         <KpiCard label="Open Positions" value={hrStats.openRoles.toString()} delta="+3 new" pos accent={acc} />
       </div>
 
@@ -213,15 +213,15 @@ function HrmsDash() {
 function ProjectsDash() {
   const acc = "#3b82f6"
   const maxSprint = 50
-  const statusColor: Record<string,string> = { "On Track": "#34d399", "At Risk": "#fbbf24", "Delayed": "#f87171" }
-  const prioColor: Record<string,string> = { Critical: "#f87171", High: "#fbbf24", Medium: "#60a5fa", Low: "#94a3b8" }
+  const statusColor: Record<string, string> = { "On Track": "#34d399", "At Risk": "#fbbf24", "Delayed": "#f87171" }
+  const prioColor: Record<string, string> = { Critical: "#f87171", High: "#fbbf24", Medium: "#60a5fa", Low: "#94a3b8" }
   return (
     <>
       <div className="grid-4">
-        <KpiCard label="Active Projects" value={projectStats.active.toString()} delta="+2 MoM" pos accent={acc} spark={[12,14,15,16,17,18]} />
+        <KpiCard label="Active Projects" value={projectStats.active.toString()} delta="+2 MoM" pos accent={acc} spark={[12, 14, 15, 16, 17, 18]} />
         <KpiCard label="On Track" value={`${projectStats.onTrack}/${projectStats.active}`} delta="72%" pos={true} sub="health" accent={acc} />
-        <KpiCard label="Tasks Open" value={projectStats.tasksOpen.toString()} delta="+12 today" pos={false} accent={acc} spark={[310,295,282,291,287,284]} />
-        <KpiCard label="Sprint Velocity" value={`${projectStats.velocity} pts`} delta="+4 pts" pos accent={acc} spark={[82,85,88,90,88,92]} />
+        <KpiCard label="Tasks Open" value={projectStats.tasksOpen.toString()} delta="+12 today" pos={false} accent={acc} spark={[310, 295, 282, 291, 287, 284]} />
+        <KpiCard label="Sprint Velocity" value={`${projectStats.velocity} pts`} delta="+4 pts" pos accent={acc} spark={[82, 85, 88, 90, 88, 92]} />
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 260px", gap: 12 }}>
@@ -256,9 +256,9 @@ function ProjectsDash() {
           <CardHead title="Project Health" accent={acc} />
           <div className="card-body" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {[
-              { label: "On Track",  val: projectStats.onTrack,  color: "#34d399", bg: "rgba(52,211,153,.1)" },
-              { label: "At Risk",   val: projectStats.atRisk,   color: "#fbbf24", bg: "rgba(251,191,36,.1)" },
-              { label: "Delayed",   val: projectStats.delayed,  color: "#f87171", bg: "rgba(248,113,113,.1)" },
+              { label: "On Track", val: projectStats.onTrack, color: "#34d399", bg: "rgba(52,211,153,.1)" },
+              { label: "At Risk", val: projectStats.atRisk, color: "#fbbf24", bg: "rgba(251,191,36,.1)" },
+              { label: "Delayed", val: projectStats.delayed, color: "#f87171", bg: "rgba(248,113,113,.1)" },
               { label: "Completed", val: projectStats.completed, color: "#60a5fa", bg: "rgba(96,165,250,.1)" },
             ].map(s => (
               <div key={s.label} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 10px", background: s.bg, borderRadius: 7, border: `1px solid ${s.color}20` }}>
@@ -308,17 +308,17 @@ function ProjectsDash() {
 // ── Help Desk Dashboard ────────────────────────────────────────────────────
 function HelpdeskDash() {
   const acc = "#f97316"
-  const slaColor: Record<string,string> = { "Breached": "#f87171", "At Risk": "#fbbf24", "Healthy": "#34d399" }
-  const prioBadge: Record<string,string> = { Critical: "badge-red", High: "badge-orange", Medium: "badge-blue", Low: "badge-gray" }
-  const statusBadge: Record<string,string> = { "Open": "badge-orange", "In Progress": "badge-blue", "Resolved": "badge-green" }
+  const slaColor: Record<string, string> = { "Breached": "#f87171", "At Risk": "#fbbf24", "Healthy": "#34d399" }
+  const prioBadge: Record<string, string> = { Critical: "badge-red", High: "badge-orange", Medium: "badge-blue", Low: "badge-gray" }
+  const statusBadge: Record<string, string> = { "Open": "badge-orange", "In Progress": "badge-blue", "Resolved": "badge-green" }
   const maxCh = Math.max(...ticketsByChannel.map(t => t.count))
   return (
     <>
       <div className="grid-4">
-        <KpiCard label="Open Tickets" value={ticketStats.open.toString()} delta="+14 today" pos={false} accent={acc} spark={[120,135,128,141,138,142]} />
-        <KpiCard label="SLA Compliance" value={`${ticketStats.sla}%`} delta="+1.2%" pos accent={acc} spark={[91,93,92,94,94,94]} />
+        <KpiCard label="Open Tickets" value={ticketStats.open.toString()} delta="+14 today" pos={false} accent={acc} spark={[120, 135, 128, 141, 138, 142]} />
+        <KpiCard label="SLA Compliance" value={`${ticketStats.sla}%`} delta="+1.2%" pos accent={acc} spark={[91, 93, 92, 94, 94, 94]} />
         <KpiCard label="Avg Response" value={ticketStats.avgResp} delta="−8m" pos accent={acc} />
-        <KpiCard label="CSAT Score" value={`${ticketStats.csat}/5`} delta="+0.2" pos accent={acc} spark={[4.2,4.3,4.4,4.5,4.5,4.6]} />
+        <KpiCard label="CSAT Score" value={`${ticketStats.csat}/5`} delta="+0.2" pos accent={acc} spark={[4.2, 4.3, 4.4, 4.5, 4.5, 4.6]} />
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 220px 220px", gap: 12 }}>
@@ -331,7 +331,7 @@ function HelpdeskDash() {
               {agentPerf.map(a => (
                 <tr key={a.name}>
                   <td><div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <Av initials={a.name.split(" ").map(n=>n[0]).join("")} color={acc} size={28} />
+                    <Av initials={a.name.split(" ").map(n => n[0]).join("")} color={acc} size={28} />
                     <span style={{ color: "var(--text)", fontWeight: 500 }}>{a.name}</span>
                   </div></td>
                   <td><span className="font-mono" style={{ color: acc }}>{a.resolved}</span></td>
@@ -376,8 +376,8 @@ function HelpdeskDash() {
           <div className="card-body" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {[
               { label: "Healthy", count: 128, color: "#34d399" },
-              { label: "At Risk",  count: 7,   color: "#fbbf24" },
-              { label: "Breached", count: 7,   color: "#f87171" },
+              { label: "At Risk", count: 7, color: "#fbbf24" },
+              { label: "Breached", count: 7, color: "#f87171" },
             ].map(s => (
               <div key={s.label} style={{ padding: "10px 12px", background: `${s.color}10`, borderRadius: 8, border: `1px solid ${s.color}20`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <span style={{ fontSize: 12.5, color: "var(--text2)" }}>{s.label}</span>
@@ -422,13 +422,13 @@ function HelpdeskDash() {
 function AccountsDash() {
   const acc = "#8b5cf6"
   const maxPnL = 5.5
-  const invBadge: Record<string,string> = { Paid: "badge-green", Overdue: "badge-red", Pending: "badge-amber" }
+  const invBadge: Record<string, string> = { Paid: "badge-green", Overdue: "badge-red", Pending: "badge-amber" }
   return (
     <>
       <div className="grid-4">
-        <KpiCard label="Revenue (Jul)" value={fmtM(accountStats.revenue)} delta="+4.8%" pos accent={acc} spark={[3.9,4.1,4.3,4.5,4.6,4.82]} />
-        <KpiCard label="Expenses (Jul)" value={fmtM(accountStats.expenses)} delta="+1.3%" pos={false} accent={acc} spark={[2.7,2.8,2.9,3.0,3.1,3.14]} />
-        <KpiCard label="Net Profit" value={fmtM(accountStats.profit)} delta="+8.2%" pos accent={acc} spark={[1.2,1.3,1.4,1.5,1.5,1.68]} />
+        <KpiCard label="Revenue (Jul)" value={fmtM(accountStats.revenue)} delta="+4.8%" pos accent={acc} spark={[3.9, 4.1, 4.3, 4.5, 4.6, 4.82]} />
+        <KpiCard label="Expenses (Jul)" value={fmtM(accountStats.expenses)} delta="+1.3%" pos={false} accent={acc} spark={[2.7, 2.8, 2.9, 3.0, 3.1, 3.14]} />
+        <KpiCard label="Net Profit" value={fmtM(accountStats.profit)} delta="+8.2%" pos accent={acc} spark={[1.2, 1.3, 1.4, 1.5, 1.5, 1.68]} />
         <KpiCard label="Outstanding AR" value={`$${accountStats.outstanding}K`} delta="3 invoices" pos={false} accent={acc} />
       </div>
 
@@ -440,7 +440,7 @@ function AccountsDash() {
             <div style={{ display: "flex", alignItems: "flex-end", gap: 12, height: 96, marginBottom: 10 }}>
               {monthlyPnL.map((d, i) => (
                 <div key={d.m} style={{ flex: 1, display: "flex", alignItems: "flex-end", gap: 2, height: "100%" }}>
-                  <div style={{ flex: 1, height: `${(d.rev / maxPnL) * 100}%`, background: i === monthlyPnL.length-1 ? acc : `${acc}60`, borderRadius: "3px 3px 0 0" }} />
+                  <div style={{ flex: 1, height: `${(d.rev / maxPnL) * 100}%`, background: i === monthlyPnL.length - 1 ? acc : `${acc}60`, borderRadius: "3px 3px 0 0" }} />
                   <div style={{ flex: 1, height: `${(d.exp / maxPnL) * 100}%`, background: "#374151", borderRadius: "3px 3px 0 0" }} />
                 </div>
               ))}
@@ -505,7 +505,7 @@ function AccountsDash() {
 // ── Assets Dashboard ───────────────────────────────────────────────────────
 function AssetsDash() {
   const acc = "#06b6d4"
-  const asBadge: Record<string,string> = { Active: "badge-green", Available: "badge-cyan", Maintenance: "badge-amber" }
+  const asBadge: Record<string, string> = { Active: "badge-green", Available: "badge-cyan", Maintenance: "badge-amber" }
   return (
     <>
       <div className="grid-4">
@@ -520,7 +520,7 @@ function AssetsDash() {
         <div className="card">
           <CardHead title="Asset Categories" sub="By assignment rate" accent={acc} />
           <div className="card-body" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {assetCategories.map(a => {
+            {assets_categories.map(a => {
               const pct = Math.round((a.assigned / a.count) * 100)
               return (
                 <div key={a.cat}>
@@ -546,9 +546,9 @@ function AssetsDash() {
           <CardHead title="Asset Summary" accent={acc} />
           <div className="card-body" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {[
-              { label: "Assigned",     val: assetStats.assigned,    color: "#34d399" },
-              { label: "Available",    val: assetStats.available,   color: acc },
-              { label: "Maintenance",  val: assetStats.maintenance, color: "#fbbf24" },
+              { label: "Assigned", val: assetStats.assigned, color: "#34d399" },
+              { label: "Available", val: assetStats.available, color: acc },
+              { label: "Maintenance", val: assetStats.maintenance, color: "#fbbf24" },
             ].map(s => (
               <div key={s.label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 12px", background: `${s.color}10`, borderRadius: 8, border: `1px solid ${s.color}20` }}>
                 <span style={{ fontSize: 12.5, color: "var(--text2)" }}>{s.label}</span>
@@ -591,15 +591,15 @@ function AssetsDash() {
 // ── CRM Dashboard ──────────────────────────────────────────────────────────
 function CrmDash() {
   const acc = "#f43f5e"
-  const healthColor: Record<string,string> = { High: "#34d399", Medium: "#fbbf24", Low: "#f87171" }
+  const healthColor: Record<string, string> = { High: "#34d399", Medium: "#fbbf24", Low: "#f87171" }
   const maxPipe = 384
   const maxCrm = Math.max(...crmMonthly.map(m => m.won + m.lost))
   return (
     <>
       <div className="grid-4">
-        <KpiCard label="Active Leads" value={crmStats.leads.toString()} delta="+28 this week" pos accent={acc} spark={[310,330,348,361,375,384]} />
-        <KpiCard label="Pipeline Value" value={crmStats.pipeline} delta="+12%" pos accent={acc} spark={[3.1,3.3,3.4,3.5,3.7,3.8]} />
-        <KpiCard label="Win Rate" value={`${crmStats.winRate}%`} delta="+4%" pos accent={acc} spark={[28,30,32,33,35,36]} />
+        <KpiCard label="Active Leads" value={crmStats.leads.toString()} delta="+28 this week" pos accent={acc} spark={[310, 330, 348, 361, 375, 384]} />
+        <KpiCard label="Pipeline Value" value={crmStats.pipeline} delta="+12%" pos accent={acc} spark={[3.1, 3.3, 3.4, 3.5, 3.7, 3.8]} />
+        <KpiCard label="Win Rate" value={`${crmStats.winRate}%`} delta="+4%" pos accent={acc} spark={[28, 30, 32, 33, 35, 36]} />
         <KpiCard label="Avg Cycle" value={`${crmStats.avgCycle}d`} delta="−3d" pos accent={acc} />
       </div>
 
@@ -633,7 +633,7 @@ function CrmDash() {
             <div style={{ display: "flex", alignItems: "flex-end", gap: 8, height: 80, marginBottom: 10 }}>
               {crmMonthly.map((d, i) => (
                 <div key={d.m} style={{ flex: 1, display: "flex", alignItems: "flex-end", gap: 2, height: "100%" }}>
-                  <div style={{ flex: 1, height: `${(d.won / maxCrm) * 100}%`, background: i === crmMonthly.length-1 ? "#34d399" : "#34d39960", borderRadius: "2px 2px 0 0" }} />
+                  <div style={{ flex: 1, height: `${(d.won / maxCrm) * 100}%`, background: i === crmMonthly.length - 1 ? "#34d399" : "#34d39960", borderRadius: "2px 2px 0 0" }} />
                   <div style={{ flex: 1, height: `${(d.lost / maxCrm) * 100}%`, background: "#f8718160", borderRadius: "2px 2px 0 0" }} />
                 </div>
               ))}
@@ -689,29 +689,29 @@ function CrmDash() {
 
 // ── CEO / Executive Dashboard ──────────────────────────────────────────────
 function ExecDash() {
-  const severityIcon: Record<string,string> = { critical: I.warn, warning: I.warn, info: I.info }
-  const severityColor: Record<string,string> = { critical: "#f87171", warning: "#fbbf24", info: "#60a5fa" }
+  const severityIcon: Record<string, string> = { critical: I.warn, warning: I.warn, info: I.info }
+  const severityColor: Record<string, string> = { critical: "#f87171", warning: "#fbbf24", info: "#60a5fa" }
   return (
     <>
       {/* Cross-module KPIs */}
       <div className="grid-4" style={{ gridTemplateColumns: "repeat(6, 1fr)" }}>
-        <KpiCard label="Headcount" value="248" delta="+12" pos accent="#10b981" spark={[220,228,233,239,244,248]} />
-        <KpiCard label="Active Projects" value="18" delta="+2" pos accent="#3b82f6" spark={[12,14,15,16,17,18]} />
-        <KpiCard label="Open Tickets" value="142" delta="+14" pos={false} accent="#f97316" spark={[120,135,128,141,138,142]} />
-        <KpiCard label="Revenue (Jul)" value="$4.82M" delta="+4.8%" pos accent="#8b5cf6" spark={[3.9,4.1,4.3,4.5,4.6,4.82]} />
+        <KpiCard label="Headcount" value="248" delta="+12" pos accent="#10b981" spark={[220, 228, 233, 239, 244, 248]} />
+        <KpiCard label="Active Projects" value="18" delta="+2" pos accent="#3b82f6" spark={[12, 14, 15, 16, 17, 18]} />
+        <KpiCard label="Open Tickets" value="142" delta="+14" pos={false} accent="#f97316" spark={[120, 135, 128, 141, 138, 142]} />
+        <KpiCard label="Revenue (Jul)" value="$4.82M" delta="+4.8%" pos accent="#8b5cf6" spark={[3.9, 4.1, 4.3, 4.5, 4.6, 4.82]} />
         <KpiCard label="Asset Value" value="$6.4M" delta="+$120K" pos accent="#06b6d4" />
-        <KpiCard label="Pipeline" value="$3.8M" delta="+12%" pos accent="#f43f5e" spark={[3.1,3.3,3.4,3.5,3.7,3.8]} />
+        <KpiCard label="Pipeline" value="$3.8M" delta="+12%" pos accent="#f43f5e" spark={[3.1, 3.3, 3.4, 3.5, 3.7, 3.8]} />
       </div>
 
       {/* Module health grid */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12 }}>
         {[
-          { id:"hrms",     label:"HRMS",        kpi:"248 employees", sub:"91.4% attendance · 14 open roles",   health:95, color:"#10b981" },
-          { id:"projects", label:"Projects",     kpi:"18 active",     sub:"13 on track · 3 at risk · 2 delayed", health:72, color:"#3b82f6" },
-          { id:"helpdesk", label:"Help Desk",    kpi:"142 open",      sub:"94.2% SLA · CSAT 4.6/5",              health:88, color:"#f97316" },
-          { id:"accounts", label:"Accounts",     kpi:"$4.82M rev",    sub:"$1.68M profit · $847K outstanding",   health:91, color:"#8b5cf6" },
-          { id:"assets",   label:"Assets",       kpi:"1,842 items",   sub:"81% utilization · $6.4M value",        health:82, color:"#06b6d4" },
-          { id:"crm",      label:"CRM",          kpi:"384 leads",     sub:"36% win rate · $3.8M pipeline",       health:78, color:"#f43f5e" },
+          { id: "hrms", label: "HRMS", kpi: "248 employees", sub: "91.4% attendance · 14 open roles", health: 95, color: "#10b981" },
+          { id: "projects", label: "Projects", kpi: "18 active", sub: "13 on track · 3 at risk · 2 delayed", health: 72, color: "#3b82f6" },
+          { id: "helpdesk", label: "Help Desk", kpi: "142 open", sub: "94.2% SLA · CSAT 4.6/5", health: 88, color: "#f97316" },
+          { id: "accounts", label: "Accounts", kpi: "$4.82M rev", sub: "$1.68M profit · $847K outstanding", health: 91, color: "#8b5cf6" },
+          { id: "assets", label: "Assets", kpi: "1,842 items", sub: "81% utilization · $6.4M value", health: 82, color: "#06b6d4" },
+          { id: "crm", label: "CRM", kpi: "384 leads", sub: "36% win rate · $3.8M pipeline", health: 78, color: "#f43f5e" },
         ].map(m => (
           <div key={m.id} className="card" style={{ borderLeft: `2px solid ${m.color}` }}>
             <div className="card-body">
@@ -764,7 +764,7 @@ function ExecDash() {
           <div className="card">
             <CardHead title="Payroll vs Revenue" accent="#8b5cf6" />
             <div className="card-body">
-              {[["Revenue", 4.82, "#8b5cf6", 100], ["Payroll", 2.47, "#10b981", (2.47/4.82)*100], ["Profit", 1.68, "#34d399", (1.68/4.82)*100]].map(([l, v, c, p]) => (
+              {[["Revenue", 4.82, "#8b5cf6", 100], ["Payroll", 2.47, "#10b981", (2.47 / 4.82) * 100], ["Profit", 1.68, "#34d399", (1.68 / 4.82) * 100]].map(([l, v, c, p]) => (
                 <div key={l as string} style={{ marginBottom: 10 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3 }}>
                     <span style={{ fontSize: 11.5, color: "var(--text2)" }}>{l}</span>
@@ -779,7 +779,7 @@ function ExecDash() {
           <div className="card">
             <CardHead title="Recruitment Funnel" accent="#10b981" />
             <div className="card-body" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {[["Applied","84","#4b5a72"], ["Screening","41","#60a5fa"], ["Interview","18","#a78bfa"], ["Offer","7","#fbbf24"], ["Hired","4","#34d399"]].map(([stage, cnt, color]) => (
+              {[["Applied", "84", "#4b5a72"], ["Screening", "41", "#60a5fa"], ["Interview", "18", "#a78bfa"], ["Offer", "7", "#fbbf24"], ["Hired", "4", "#34d399"]].map(([stage, cnt, color]) => (
                 <div key={stage} style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <span style={{ fontSize: 11.5, color: "var(--text2)", width: 72 }}>{stage}</span>
                   <div style={{ flex: 1 }}><Prog pct={(parseInt(cnt) / 84) * 100} color={color} height={3} /></div>
@@ -866,7 +866,7 @@ export default function App() {
         {/* Avatar */}
         <div style={{ width: 34, height: 34, borderRadius: "50%", background: role.color, display: "flex", alignItems: "center", justifyContent: "center", marginTop: 12 }}>
           <span className="font-display" style={{ fontWeight: 700, fontSize: 13, color: "#fff" }}>
-            {role.label.split(" ").map(w => w[0]).slice(0,2).join("")}
+            {role.label.split(" ").map(w => w[0]).slice(0, 2).join("")}
           </span>
         </div>
       </aside>

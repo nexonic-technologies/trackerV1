@@ -32,7 +32,7 @@ export function useAssets(initialOptions = {}) {
     setLoading(true);
     setError(null);
     try {
-      const data = await MasterDataService.getItems('assetvendors', options);
+      const data = await MasterDataService.getItems('assets_vendors', options);
       setVendors(data?.data || data || []);
     } catch (err) {
       console.error('useAssets fetchVendors error:', err);
@@ -47,7 +47,7 @@ export function useAssets(initialOptions = {}) {
     setLoading(true);
     setError(null);
     try {
-      const data = await MasterDataService.getItems('assetrepairs', options);
+      const data = await MasterDataService.getItems('assets_repairs', options);
       setRepairs(data?.data || data || []);
     } catch (err) {
       console.error('useAssets fetchRepairs error:', err);

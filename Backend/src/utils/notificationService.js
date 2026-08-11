@@ -1,8 +1,10 @@
 import { io, activeConnections } from "../index.js";
-import notification from "../models/notification.js";
-import session from "../models/Session.js";
+import models from "../models/Collection.js";
+
+const notification = models.notifications;
+const session = models.sessions;
+const NotificationReceptionist = models.notificationreceptionists;
 import { sendPush } from "../utils/pushSender.js";
-import NotificationReceptionist from "../models/NotificationReceptionist.js";
 
 // Optimized notification service with memory management
 export const sendNotification = async ({
@@ -20,8 +22,9 @@ export const sendNotification = async ({
   try {
     // ─── Centralized Dynamic Notification Bypass Check ───────────────────────
     try {
-      const { default: models } = await import('../models/Collection.js');
-      const settings = await models.generalsettings.findOne().lean();
+      const { getTenantModel } = await import('../tenant/tenantContext.js');
+      const GeneralSettings = getTenantModel('GeneralSettings');
+      const settings = GeneralSettings ? await GeneralSettings.findOne().lean() : null;
       if (settings?.notification?.useDynamicNotifications) {
         return; // Bypassed: dynamic rules evaluator is active
       }
@@ -43,10 +46,10 @@ export const sendNotification = async ({
       'task_mention': 'mention',
       'leave_request': 'leave',
       'leave_response': 'leave',
-      'assetallocations_request': 'asset',
-      'assetallocations_status': 'asset',
-      'assetincidents_request': 'asset',
-      'assetincidents_status': 'asset',
+      'assets_allocations_request': 'asset',
+      'assets_allocations_status': 'asset',
+      'assets_incidents_request': 'asset',
+      'assets_incidents_status': 'asset',
     };
 
     let resolvedType = TYPE_MAPPING[type] || type;
@@ -77,7 +80,7 @@ export const sendNotification = async ({
     // 3️⃣ Optimized Socket.io delivery
     const receiverStr = finalReceiver.toString();
     const socketsInRoom = await io.in(receiverStr).fetchSockets();
-    
+
     if (socketsInRoom.length > 0) {
       // Send to specific room with minimal payload
       io.to(receiverStr).emit("notification", {
@@ -99,7 +102,7 @@ export const sendNotification = async ({
       }).select('fcmToken').lean();
 
       // Batch push notifications
-      const pushPromises = userSessions.map(sessionItem => 
+      const pushPromises = userSessions.map(sessionItem =>
         sendPush({
           pushToken: sessionItem.fcmToken,
           title: title || "New Notification",
@@ -111,7 +114,7 @@ export const sendNotification = async ({
           },
         })
       );
-      
+
       // Send all push notifications concurrently
       await Promise.allSettled(pushPromises);
     }

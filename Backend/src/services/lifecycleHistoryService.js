@@ -1,4 +1,7 @@
-import EmployeeLifecycleHistory from '../models/EmployeeLifecycleHistory.js';
+import models from '../models/Collection.js';
+
+const EmployeeLifecycleHistory = models.employee_life_cycle_histories;
+
 
 class LifecycleHistoryService {
   /**

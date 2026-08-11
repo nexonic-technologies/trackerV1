@@ -1,10 +1,10 @@
-// src/models/GeneralSettings.js
+// src/models/general_settings.js
 import mongoose from 'mongoose';
 
-const GeneralSettingsSchema = new mongoose.Schema({
+const general_settingsSchema = new mongoose.Schema({
   version: { type: Number, default: 1 },
   updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'employees' },
-  
+
   organization: {
     companyName: { type: String, default: "Work Hub ERP" },
     branding: {
@@ -12,13 +12,13 @@ const GeneralSettingsSchema = new mongoose.Schema({
       primaryColor: { type: String, default: "#6366F1" }
     }
   },
-  
+
   localization: {
     timezone: { type: String, default: "Asia/Kolkata" },
     timezoneOffset: { type: Number, default: 330 }, // Offset in minutes
     currency: { type: String, default: "INR" }
   },
-  
+
   release: {
     web: {
       currentVersion: { type: String, default: "1.0.0" },
@@ -54,28 +54,28 @@ const GeneralSettingsSchema = new mongoose.Schema({
       maintenanceRequired: { type: Boolean, default: false }
     }
   },
-  
+
   maintenance: {
-    globalEnabled:  { type: Boolean, default: false },
-    webEnabled:     { type: Boolean, default: false },
-    mobileEnabled:  { type: Boolean, default: false },
-    message:        { type: String, default: 'System is currently undergoing scheduled maintenance.' },
+    globalEnabled: { type: Boolean, default: false },
+    webEnabled: { type: Boolean, default: false },
+    mobileEnabled: { type: Boolean, default: false },
+    message: { type: String, default: 'System is currently undergoing scheduled maintenance.' },
     // Per-platform role bypass — matched against req.user.role (string, no DB lookup)
     bypassRoles: {
-      web:    [{ type: String }],   // e.g. ["Super Admin", "Manager"]
+      web: [{ type: String }],   // e.g. ["Super Admin", "Manager"]
       mobile: [{ type: String }]    // e.g. ["Super Admin"]
     },
     scheduledStart: { type: Date }, // display-only for MVP
-    scheduledEnd:   { type: Date }  // used for frontend countdown
+    scheduledEnd: { type: Date }  // used for frontend countdown
   },
 
   // ETA auto-calculation config
   taskETA: {
-    enabled:    { type: Boolean, default: true },
-    multiplier: { type: Number,  default: 3 }
+    enabled: { type: Boolean, default: true },
+    multiplier: { type: Number, default: 3 }
     // deliveryHours = queueAheadHours + (taskEstimatedHours × multiplier)
   },
-  
+
   notification: {
     enabled: { type: Boolean, default: true },
     useDynamicNotifications: { type: Boolean, default: false },
@@ -93,7 +93,7 @@ const GeneralSettingsSchema = new mongoose.Schema({
       serviceAccountKeyEncrypted: { type: String } // AES-256 encrypted string
     }
   },
-  
+
   payroll: {
     pfCeiling: { type: Number, default: 15000 },
     pfPercent: { type: Number, default: 12 },
@@ -114,25 +114,25 @@ const GeneralSettingsSchema = new mongoose.Schema({
 
     expenseDailyLimit: { type: Number, default: 10000 },   // Max ₹ per day per employee
     expenseLimitByCategory: {
-      travel:        { type: Number, default: 5000 },
+      travel: { type: Number, default: 5000 },
       accommodation: { type: Number, default: 3000 },
-      food:          { type: Number, default: 1000 },
+      food: { type: Number, default: 1000 },
       miscellaneous: { type: Number, default: 2000 }
     },
 
     salaryRevisionAlertThreshold: { type: Number, default: 30 }, // % CTC change triggers alert
     payrollVarianceAlertThreshold: { type: Number, default: 20 } // % gross change month-on-month
   },
-  
+
   attendance: {
     workingHours: { type: Number, default: 8 },
     lateGraceMinutes: { type: Number, default: 15 }
   },
-  
+
   storage: {
     activeProvider: { type: String, enum: ['local', 's3', 'r2', 'azure', 'gcs', 'minio'], default: 'local' }
   },
-  
+
   cron: [{
     jobName: { type: String, required: true }, // e.g., "AttendanceCron"
     enabled: { type: Boolean, default: true },
@@ -141,4 +141,4 @@ const GeneralSettingsSchema = new mongoose.Schema({
   }]
 }, { timestamps: true });
 
-export default mongoose.model('generalsettings', GeneralSettingsSchema);
+export default mongoose.model('general_settings', general_settingsSchema);

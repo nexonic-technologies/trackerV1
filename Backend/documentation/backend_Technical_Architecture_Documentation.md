@@ -26,7 +26,7 @@ Each modification risks regression across the entire model surface area.
 
 This backend operates on a fundamentally different principle: **the database IS the configuration layer**. Instead of encoding business logic in controllers, the system:
 
-- Stores access policies as database documents (`AccessPolicies` model)
+- Stores access policies as database documents (`access_policies` model)
 - Resolves CRUD operations dynamically via `populateHelper`
 - Applies lifecycle hooks through auto-discovered services
 - Enforces field-level permissions through the policy engine
@@ -102,7 +102,7 @@ src/
 │   └── requestTracer.js       # Request ID injection
 ├── models/
 │   ├── Collection.js          # Model registry (29+ models)
-│   ├── AccessPolicies.js      # Policy schema
+│   ├── access_policies.js      # Policy schema
 │   ├── Employee.js            # User entity
 │   ├── Session.js             # Session management
 │   ├── AuditLog.js            # Audit trail
@@ -141,24 +141,24 @@ The `Collection.js` file exports all 29 Mongoose models:
 
 ```javascript
 const models = {
-  accesspolicies,    // Policy definitions
+  access_policies,    // Policy definitions
   employees,         // User/Employee entity
   departments,       // Organizational units
   designations,      // Job titles
   roles,             // Role definitions
-  leavetypes,        // Leave type master
+  leave_types,        // Leave type master
   leavepolicy,       // Leave policy rules
   leaves,            // Leave requests
   attendances,       // Attendance records
   regularizations,   // Attendance corrections
   shifts,            // Work shift definitions
   tasks,             // Task management
-  tasktypes,         // Task categorization
+  task_types,         // Task categorization
   tickets,           // Support tickets
   clients,           // Client entities
-  dailyactivities,   // Time tracking
-  projecttypes,      // Project categorization
-  commentsthreads,   // Discussion threads
+  daily_activities,   // Time tracking
+  project_types,      // Project categorization
+  comments_threads,   // Discussion threads
   notifications,     // Push notifications
   todos,             // Personal tasks
   expenses,          // Expense tracking
@@ -169,11 +169,11 @@ const models = {
   session,           // Active sessions
   auditlog,          // Audit trail
   errorlog,          // Error tracking
-  apihitlogs,        // API usage tracking
+  api_hit_logs,        // API usage tracking
   sidebars,          // Menu configuration
-  emailconfigs,      // Email settings
-  referencetypes,    // Reference data
-  leadtypes          // Lead categorization
+  email_configs,      // Email settings
+  reference_types,    // Reference data
+  lead_types          // Lead categorization
 };
 ```
 
@@ -438,7 +438,7 @@ const canApprove = policy.conditions?.update?.some(
 ```
 
 Changing approval logic requires:
-1. Update AccessPolicies document
+1. Update access_policies document
 2. Cache refresh (automatic or triggered)
 
 ### Why Frontend Should Never Require Backend Redeploys
@@ -464,7 +464,7 @@ The backend:
 
 Adding a new field to leaves:
 1. Update Mongoose schema
-2. Update AccessPolicies to allow field
+2. Update access_policies to allow field
 3. Frontend can immediately use field
 
 No controller changes. No route changes. No service modifications for basic CRUD.
@@ -690,7 +690,7 @@ validateFieldUpdateRules({ body, modelName, role, userId });
 **Scenario**: AccessPolicy created with wrong role ObjectID
 - **Impact**: Role has no access to any models
 - **Detection**: Users report "No policy defined" errors
-- **Recovery**: Correct role reference in AccessPolicies
+- **Recovery**: Correct role reference in access_policies
 
 **Scenario**: `allowAccess.read` missing required fields
 - **Impact**: Frontend receives empty objects
@@ -762,7 +762,7 @@ validateFieldUpdateRules({ body, modelName, role, userId });
 **Scenario**: Model schema updated, policy not updated
 - **Impact**: New fields inaccessible
 - **Detection**: "Field not allowed" errors
-- **Recovery**: Update AccessPolicies for new fields
+- **Recovery**: Update access_policies for new fields
 
 ### Audit Gaps
 
@@ -840,7 +840,7 @@ if (!policy) {
   throw new Error(`⛔ CRITICAL SECURITY: No policy defined...`);
 }
 
-// AccessPolicies.js - Default deny
+// access_policies.js - Default deny
 permissions: {
   read: { type: Boolean, default: false },
   create: { type: Boolean, default: false },
@@ -898,7 +898,7 @@ permissions: {
 The architecture supports multi-tenant deployment through:
 
 1. **Policy Isolation**
-   - `AccessPolicies` documents can include `organizationId`
+   - `access_policies` documents can include `organizationId`
    - Cache partitioned by organization
    - Filter injection includes organization context
 
@@ -953,7 +953,7 @@ This architecture supports:
 
 1. **White-Label Deployment**: Configuration-only customization
 2. **Feature Flags**: Policy-driven feature access
-3. **Usage Metering**: apiHitLogs enable billing
+3. **Usage Metering**: api_hit_logs enable billing
 4. **Tenant Onboarding**: Policy template application
 
 ---

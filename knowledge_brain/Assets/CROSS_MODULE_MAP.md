@@ -5,14 +5,14 @@
 |---|---|---|---|
 | **employees** | `assets` | `createdBy` | Audit of creator |
 | **employees** | `assets` | `currentAllocatedTo` | Holder reference for query projection |
-| **employees** | `assetallocations` | `employeeId` | Target assignee |
-| **employees** | `assetallocations` | `managerId` | Manager responsible for approval |
-| **employees** | `assetincidents` | `employeeId` | Person responsible for damage/loss |
-| **employees** | `assetrepairs` | `createdBy` | Authorizer of repair order |
-| **departments** | `assetallocations` | `departmentId` | Department visibility scope |
-| **departments** | `assetincidents` | `departmentId` | Department responsibility scope |
-| **approvalworkflows** | `assetallocations` | `workflowId` | Workflow instance status |
-| **approvalworkflows** | `assetincidents` | `workflowId` | Workflow instance status |
-| **payrolls** | `assetincidents` | `recoveryPayrollId` | Triggers salary deduction |
-| **assetcategories** | `assets` | `categoryId` | Equipment category classification |
-| **assetpurchases** | `assets` | `purchaseId` | Procurement order reference |
+| **employees** | `assets_allocations` | `employeeId` | Target assignee |
+| **employees** | `assets_allocations` | `managerId` | Manager responsible for approval |
+| **employees** | `assets_incidents` | `employeeId` | Person responsible for damage/loss |
+| **employees** | `assets_repairs` | `createdBy` | Authorizer of repair order |
+| **departments** | `assets_allocations` | `departmentId` | Department visibility scope |
+| **departments** | `assets_incidents` | `departmentId` | Department responsibility scope |
+| **approvalworkflows** | `assets_allocations` | `workflowId` | Workflow instance status |
+| **approvalworkflows** | `assets_incidents` | `workflowId` | Workflow instance status |
+| **payrolls** | `assets_incidents` | `recoveryPayrollId` | Triggers salary deduction |
+| **assets_categories** | `assets` | `categoryId` | Equipment category classification |
+| **assets_purchases** | `assets` | `purchaseId` | Procurement order reference |

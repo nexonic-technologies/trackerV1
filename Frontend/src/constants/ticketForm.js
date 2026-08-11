@@ -70,7 +70,7 @@ export const ticketFormFields = [
     rows: 4,
     gridClass: "col-span-2",
   },
-  { name: "type", label: "Type", type: "AutoComplete", source: "/populate/read/tasktypes", placeholder: "Ticket type" },
+  { name: "type", label: "Type", type: "AutoComplete", source: "/populate/read/task_types", placeholder: "Ticket type" },
   {
     name: "priority",
     label: "Priority",

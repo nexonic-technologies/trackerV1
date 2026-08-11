@@ -3,7 +3,7 @@
  *
  * Single entry point for all ETA updates.
  * Upgraded to use the leaves/attendance-aware Availability Resolver Stack,
- * log persisted OperationalEvents, calculate confidence metrics, and prevent notification spam.
+ * log persisted operational_events, calculate confidence metrics, and prevent notification spam.
  */
 
 /**
@@ -13,19 +13,26 @@
 export async function scheduleETARecalculation(employeeId) {
   setImmediate(async () => {
     try {
-      const { default: models } = await import('../models/Collection.js');
+      const { getTenantModel } = await import('../tenant/tenantContext.js');
+      const models = new Proxy({}, {
+        get(_, prop) {
+          const M = getTenantModel(String(prop));
+          if (!M) throw new Error(`[ScheduleETARecalculation] Model "${String(prop)}" not found on active tenant context`);
+          return M;
+        }
+      });
       const { resolveEmployeeAvailabilityRange } = await import('./availability/availabilityResolver.js');
       const { computeDeliveryTime } = await import('./productionTimeCalculator.js');
 
       // 1. Load configuration defaults from Settings
-      const settings   = await models.generalsettings.findOne().lean();
+      const settings = await models.general_settings.findOne().lean();
       const multiplier = settings?.taskETA?.multiplier ?? 3;
-      const etaEnabled = settings?.taskETA?.enabled    ?? true;
+      const etaEnabled = settings?.taskETA?.enabled ?? true;
       const projectionDays = settings?.taskETA?.projectionDays ?? 90; // Configurable projection window
       if (!etaEnabled) return;
 
       // 2. Load employee queue (ordered)
-      const queueDoc = await models.employeetaskqueues
+      const queueDoc = await models.employee_task_queues
         .findOne({ employeeId })
         .lean();
 
@@ -35,7 +42,7 @@ export async function scheduleETARecalculation(employeeId) {
 
       // 3. Resolve Availability Range (90 days projection)
       const startDate = new Date();
-      const endDate   = new Date();
+      const endDate = new Date();
       endDate.setDate(startDate.getDate() + projectionDays);
       const availability = await resolveEmployeeAvailabilityRange(employeeId, startDate, endDate);
 
@@ -52,8 +59,8 @@ export async function scheduleETARecalculation(employeeId) {
         const dDate = new Date(d.date);
         const now = new Date();
         return dDate.getFullYear() === now.getFullYear() &&
-               dDate.getMonth() === now.getMonth() &&
-               dDate.getDate() === now.getDate();
+          dDate.getMonth() === now.getMonth() &&
+          dDate.getDate() === now.getDate();
       });
 
       if (todayStatus && !todayStatus.isWorkingDay) {
@@ -96,7 +103,7 @@ export async function scheduleETARecalculation(employeeId) {
             // Determine Prediction Confidence
             const walkDays = availability.slice(0, result.workingDaysUsed || 1);
             const absentDays = walkDays.filter(d => !d.isWorkingDay && d.reason !== 'WEEKLY_OFF');
-            const halfDays   = walkDays.filter(d => d.reason.includes('HALF_DAY'));
+            const halfDays = walkDays.filter(d => d.reason.includes('HALF_DAY'));
 
             if (absentDays.length > 0) {
               confidenceLevel = 'LOW';
@@ -156,15 +163,15 @@ export async function scheduleETARecalculation(employeeId) {
       const bulkOps = ticketUpdates.map(u => ({
         updateOne: {
           filter: { _id: u.ticketId },
-          update: { 
-            $set: { 
-              etaEstimatedDelivery: u.etaEstimatedDelivery, 
+          update: {
+            $set: {
+              etaEstimatedDelivery: u.etaEstimatedDelivery,
               etaComputedAt: now,
               delayReason: u.delayReason,
               rootCause: u.rootCause,
               confidenceLevel: u.confidenceLevel,
               confidenceScore: u.confidenceScore
-            } 
+            }
           }
         }
       }));
@@ -180,9 +187,9 @@ export async function scheduleETARecalculation(employeeId) {
 
         if (employee) {
           const empName = `${employee.basicInfo?.firstName || ''} ${employee.basicInfo?.lastName || ''}`.trim();
-          
+
           // Log consolidated OperationalEvent
-          const event = await models.operationalevents.create({
+          const event = await models.operational_events.create({
             type: 'SLA_DELAY',
             employeeId,
             severity: worstSeverity,
@@ -197,12 +204,12 @@ export async function scheduleETARecalculation(employeeId) {
 
           // Notify Manager and Team Lead
           const managerId = employee.professionalInfo?.reportingManager;
-          const leadId    = employee.professionalInfo?.teamLead;
-          const targets   = [managerId, leadId].filter(Boolean);
+          const leadId = employee.professionalInfo?.teamLead;
+          const targets = [managerId, leadId].filter(Boolean);
 
           if (targets.length) {
             const message = `${empName} is absent/on leave today. ${delayCount} assigned task(s) are delayed. Highest impact ETA: ${new Date(latestETA).toLocaleDateString()}.`;
-            
+
             // Create notification record
             for (const targetId of targets) {
               const notif = await models.notifications.create({
@@ -210,7 +217,7 @@ export async function scheduleETARecalculation(employeeId) {
                 title: `SLA Alert: ${worstSeverity} Delivery Delay`,
                 message,
                 meta: {
-                  model: 'operationalevents',
+                  model: 'operational_events',
                   modelId: event._id,
                   senderDetails: { name: 'System' }
                 }

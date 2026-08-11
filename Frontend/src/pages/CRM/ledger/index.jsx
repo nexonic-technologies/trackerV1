@@ -25,12 +25,12 @@ const CRMClientLedger = () => {
   const fetchLedger = async (clientId) => {
     if (!clientId) return;
     try {
-      const res = await axiosInstance.post("/populate/read/clientledgers", {
+      const res = await axiosInstance.post("/populate/read/clients_ledgers", {
         limit: 1000,
         filter: { clientId },
         sort: { date: 1, createdAt: 1 }
       });
-      
+
       const entries = res.data?.data || [];
       setLedgerEntries(entries);
 
@@ -70,7 +70,7 @@ const CRMClientLedger = () => {
     _id: entry._id,
     date: new Date(entry.date).toLocaleDateString(),
     type: entry.type,
-    reference: entry.referenceModel === "orderacknowledgements" ? "Order Acknowledgement" : "Payment Journal",
+    reference: entry.referenceModel === "order_acknowledgements" ? "Order Acknowledgement" : "Payment Journal",
     description: entry.description || "N/A",
     narration: entry.narration || "N/A",
     amount: `$${(entry.amount || 0).toLocaleString()}`,
@@ -84,7 +84,7 @@ const CRMClientLedger = () => {
           <h3 className="text-3xl font-bold text-gray-800">Client Outstanding Ledger</h3>
           <p className="text-sm text-gray-500 mt-1">Select a client account to generate statement of accounts</p>
         </div>
-        
+
         <div className="w-full md:w-72">
           <select
             value={selectedClientId}
@@ -108,12 +108,12 @@ const CRMClientLedger = () => {
               <h4 className="text-sm font-semibold text-gray-500 uppercase">Total Billed (Credit)</h4>
               <p className="text-3xl font-bold text-gray-900 mt-1">${summary.totalBilled.toLocaleString()}</p>
             </div>
-            
+
             <div className="bg-white p-6 rounded-lg shadow border-l-4 border-green-500">
               <h4 className="text-sm font-semibold text-gray-500 uppercase">Total Paid (Debit)</h4>
               <p className="text-3xl font-bold text-gray-900 mt-1">${summary.totalPaid.toLocaleString()}</p>
             </div>
-            
+
             <div className={`bg-white p-6 rounded-lg shadow border-l-4 ${summary.outstanding > 0 ? 'border-red-500' : 'border-gray-500'}`}>
               <h4 className="text-sm font-semibold text-gray-500 uppercase">Outstanding Balance</h4>
               <p className={`text-3xl font-bold mt-1 ${summary.outstanding > 0 ? 'text-red-600' : 'text-gray-900'}`}>
@@ -130,11 +130,10 @@ const CRMClientLedger = () => {
                 hiddenColumns={["_id"]}
                 customRender={{
                   type: (row) => (
-                    <span className={`px-2 py-1 text-xs rounded-full font-semibold ${
-                      row.type === "Credit"
-                        ? "bg-red-50 text-red-700 border border-red-200"
-                        : "bg-green-50 text-green-700 border border-green-200"
-                    }`}>
+                    <span className={`px-2 py-1 text-xs rounded-full font-semibold ${row.type === "Credit"
+                      ? "bg-red-50 text-red-700 border border-red-200"
+                      : "bg-green-50 text-green-700 border border-green-200"
+                      }`}>
                       {row.type === "Credit" ? "Credit (Billed)" : "Debit (Paid)"}
                     </span>
                   )

@@ -8,7 +8,7 @@ import mongoose from 'mongoose';
  * Examples: Development, Testing, Meetings, Support, Management, Training
  * 
  * Part of the Activity-Centric Work Model:
- *   JobCategory (master) → JobType (master) → TimeTrackerSession (records)
+ *   JobCategory (master) → JobType (master) → time_tracker_session (records)
  */
 const JobCategorySchema = new mongoose.Schema({
   name: {
@@ -29,4 +29,4 @@ const JobCategorySchema = new mongoose.Schema({
 // Indexes
 JobCategorySchema.index({ isActive: 1, order: 1 });
 
-export default mongoose.model('jobcategories', JobCategorySchema);
+export default mongoose.model('job_categories', JobCategorySchema);

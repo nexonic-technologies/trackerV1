@@ -1,17 +1,17 @@
 import mongoose from 'mongoose';
 
-const hrPolicySchema = new mongoose.Schema({
+const hr_policiesSchema = new mongoose.Schema({
   title: { type: String, required: true, maxlength: 200 },
-  category: { 
-    type: String, 
-    enum: ['Leave Policy', 'Code of Conduct', 'Attendance', 'Compensation', 'Benefits', 'Performance', 'General'], 
-    required: true 
+  category: {
+    type: String,
+    enum: ['Leave Policy', 'Code of Conduct', 'Attendance', 'Compensation', 'Benefits', 'Performance', 'General'],
+    required: true
   },
   content: { type: String, required: true },
   version: { type: String, required: true, default: '1.0' },
-  status: { 
-    type: String, 
-    default: 'Draft' 
+  status: {
+    type: String,
+    default: 'Draft'
   },
   metaStatus: {
     type: String,
@@ -47,11 +47,11 @@ const hrPolicySchema = new mongoose.Schema({
 });
 
 // Indexes
-hrPolicySchema.index({ category: 1, status: 1 });
-hrPolicySchema.index({ effectiveDate: -1 });
-hrPolicySchema.index({ status: 1, createdAt: -1 });
-hrPolicySchema.index({ 'acknowledgments.employeeId': 1 });
-hrPolicySchema.index({ tags: 1 });
-hrPolicySchema.index({ title: 'text', content: 'text' });
+hr_policiesSchema.index({ category: 1, status: 1 });
+hr_policiesSchema.index({ effectiveDate: -1 });
+hr_policiesSchema.index({ status: 1, createdAt: -1 });
+hr_policiesSchema.index({ 'acknowledgments.employeeId': 1 });
+hr_policiesSchema.index({ tags: 1 });
+hr_policiesSchema.index({ title: 'text', content: 'text' });
 
-export default mongoose.model('HRPolicy', hrPolicySchema);
+export default mongoose.model('hr_policies', hr_policiesSchema);

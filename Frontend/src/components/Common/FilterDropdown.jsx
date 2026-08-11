@@ -25,7 +25,7 @@ import axiosInstance from '../../api/axiosInstance';
  *   accentColor  — CSS var string for active state, e.g. "var(--module-ticket)"
  *
  * Dynamic populate API props:
- *   model          — DB collection/model to query (e.g. 'employees', 'tasktypes')
+ *   model          — DB collection/model to query (e.g. 'employees', 'task_types')
  *   fetchFields    — fields list to fetch (string or array)
  *   fetchFilter    — query filter object
  *   fetchPopulate  — relation fields to populate (string or object)
@@ -37,18 +37,18 @@ import axiosInstance from '../../api/axiosInstance';
 
 // Default status colour map — used as fallback when option.color is not provided
 const STATUS_COLORS = {
-  'Open':        'var(--tracker-info)',
+  'Open': 'var(--tracker-info)',
   'In Progress': 'var(--tracker-warning)',
-  'Review':      'var(--module-hr)',
-  'Testing':     'var(--brand-teal)',
-  'Completed':   'var(--tracker-success)',
-  'Closed':      'var(--ink-subtle)',
-  'Pending':     'var(--tracker-warning)',
-  'Rejected':    'var(--tracker-danger)',
-  'Critical':    'var(--tracker-danger)',
-  'High':        'var(--tracker-warning)',
-  'Medium':      'var(--tracker-warning)',
-  'Low':         'var(--tracker-success)',
+  'Review': 'var(--module-hr)',
+  'Testing': 'var(--brand-teal)',
+  'Completed': 'var(--tracker-success)',
+  'Closed': 'var(--ink-subtle)',
+  'Pending': 'var(--tracker-warning)',
+  'Rejected': 'var(--tracker-danger)',
+  'Critical': 'var(--tracker-danger)',
+  'High': 'var(--tracker-warning)',
+  'Medium': 'var(--tracker-warning)',
+  'Low': 'var(--tracker-success)',
 };
 
 export default function FilterDropdown({
@@ -67,12 +67,12 @@ export default function FilterDropdown({
   fetchPopulate,
   fetchTransform,
 }) {
-  const [open, setOpen]     = useState(false);
-  const [query, setQuery]   = useState('');
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
   const [dynamicOptions, setDynamicOptions] = useState([]);
   const [loadingOptions, setLoadingOptions] = useState(false);
-  const containerRef        = useRef(null);
-  const searchRef           = useRef(null);
+  const containerRef = useRef(null);
+  const searchRef = useRef(null);
 
   // Fetch dynamic options
   useEffect(() => {
@@ -207,7 +207,7 @@ export default function FilterDropdown({
   const OptionAdornment = ({ opt }) => {
     if (type === 'status') return <StatusDot opt={opt} />;
     if (type === 'member') return <MemberAvatar opt={opt} />;
-    
+
     // Dynamic Lucide icon lookup
     if (typeof opt.icon === 'string') {
       const LucideIcon = Icons[opt.icon] || Icons.HelpCircle;

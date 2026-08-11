@@ -25,15 +25,15 @@ sequenceDiagram
 
 | Model | File | Description | Key Fields | Relationships |
 | :--- | :--- | :--- | :--- | :--- |
-| **Asset** | `Asset.js` | Main asset register tracking lifecycle and condition. | `assetId`, `status`, `condition`, `currentAllocatedTo` | Ref: `assetcategories`, `assetpurchases`, `employees` |
+| **Asset** | `Asset.js` | Main asset register tracking lifecycle and condition. | `assetId`, `status`, `condition`, `currentAllocatedTo` | Ref: `assets_categories`, `assets_purchases`, `employees` |
 | **AssetAllocation** | `AssetAllocation.js` | Allocation, return, and transfer request logs. | `allocationType`, `status`, `approvals`, `transferFromEmployee` | Ref: `assets`, `employees`, `departments`, `approvalworkflows` |
-| **AssetIncident** | `AssetIncident.js` | Loss, theft, or damage tracking; payroll recovery hook. | `incidentType`, `recoveryAmount`, `recoveryApproved`, `status` | Ref: `assets`, `employees`, `departments`, `assetallocations`, `payrolls` |
-| **AssetRepair** | `AssetRepair.js` | External repair monitoring with vendor. | `sentDate`, `repairCost`, `repairCondition`, `status` | Ref: `assets`, `assetincidents`, `employees` |
+| **AssetIncident** | `AssetIncident.js` | Loss, theft, or damage tracking; payroll recovery hook. | `incidentType`, `recoveryAmount`, `recoveryApproved`, `status` | Ref: `assets`, `employees`, `departments`, `assets_allocations`, `payrolls` |
+| **AssetRepair** | `AssetRepair.js` | External repair monitoring with vendor. | `sentDate`, `repairCost`, `repairCondition`, `status` | Ref: `assets`, `assets_incidents`, `employees` |
 | **AssetCategory** | `AssetCategory.js` | Master index of categories (laptops, phones, etc.). | `name`, `code`, `warrantyMonths`, `isActive` | Ref: `employees` |
 | **AssetVendor** | `AssetVendor.js` | Vendors lookup directory. | `name`, `code`, `contactEmail`, `isActive` | |
-| **AssetPurchase** | `AssetPurchase.js` | Purchase order tracking (PoNumber, invoice references). | `poNumber`, `totalAmount`, `status` | Ref: `assetvendors`, `employees` |
-| **AssetInvoice** | `AssetInvoice.js` | Financial invoices associated with assets. | `invoiceNo`, `amount`, `paymentStatus` | Ref: `assetpurchases` |
-| **AssetPayment** | `AssetPayment.js` | Payment transaction records to vendors. | `paymentRef`, `amount`, `paymentMode` | Ref: `assetinvoices` |
+| **AssetPurchase** | `AssetPurchase.js` | Purchase order tracking (PoNumber, invoice references). | `poNumber`, `totalAmount`, `status` | Ref: `assets_vendors`, `employees` |
+| **AssetInvoice** | `AssetInvoice.js` | Financial invoices associated with assets. | `invoiceNo`, `amount`, `paymentStatus` | Ref: `assets_purchases` |
+| **AssetPayment** | `AssetPayment.js` | Payment transaction records to vendors. | `paymentRef`, `amount`, `paymentMode` | Ref: `assets_invoices` |
 | **AssetStockLedger** | `AssetStockLedger.js` | Master inventory audit ledger of state changes. | `transactionType`, `triggerType`, `previousState`, `newState` | Ref: `assets`, `employees` |
 
 ### Key Lifecycle Status Transitions (`status` vs `condition`)
@@ -45,7 +45,7 @@ sequenceDiagram
 
 ## ⚙️ Backend Services (Business Logic Hooks)
 
-### 1. `assetallocations.js`
+### 1. `assets_allocations.js`
 - **beforeCreate**:
   - Validates target employee exists and is `Active`.
   - Validates asset status is `Available`.
@@ -67,7 +67,7 @@ sequenceDiagram
 - `writeLedgerEntry`: Logs atomic inventory transactions.
 - `handleGRNReceipt`: Fired when `AssetPurchase` becomes `Received`. Generates unique asset records sequentially (AST-xxxxxx) and writes `IN` (Purchase_Receipt) ledger items.
 
-### 3. `assetrepairs.js`
+### 3. `assets_repairs.js`
 - **beforeCreate**: Validates asset and updates status to `Under Repair` on the asset master.
 - **afterUpdate**: If status transitions to `Repaired`, returns asset status to `Available` and reassesses physical condition. If status transitions to `Beyond Repair`, updates asset status to `Disposed`.
 
@@ -91,8 +91,8 @@ Requests are routed dynamically via [populateHelper.js](file:///E:/Loigmax/Track
 
 | Action | HTTP Method | Route URL | Target Model | Payload Example |
 | :--- | :--- | :--- | :--- | :--- |
-| **Request Allocation** | POST | `/populate/create/assetallocations` | `assetallocations` | `{ assetId, employeeId, allocationType }` |
-| **Verify Allocation** | GET | `/populate/read/assetallocations/:id` | `assetallocations` | |
-| **Return Asset** | PUT | `/populate/update/assetallocations/:id` | `assetallocations` | `{ status: "Returned", returnedCondition, returnNotes }` |
-| **Report Incident** | POST | `/populate/create/assetincidents` | `assetincidents` | `{ assetId, employeeId, incidentType, description }` |
-| **Request Repair** | POST | `/populate/create/assetrepairs` | `assetrepairs` | `{ assetId, vendorName, repairDescription }` |
+| **Request Allocation** | POST | `/populate/create/assets_allocations` | `assets_allocations` | `{ assetId, employeeId, allocationType }` |
+| **Verify Allocation** | GET | `/populate/read/assets_allocations/:id` | `assets_allocations` | |
+| **Return Asset** | PUT | `/populate/update/assets_allocations/:id` | `assets_allocations` | `{ status: "Returned", returnedCondition, returnNotes }` |
+| **Report Incident** | POST | `/populate/create/assets_incidents` | `assets_incidents` | `{ assetId, employeeId, incidentType, description }` |
+| **Request Repair** | POST | `/populate/create/assets_repairs` | `assets_repairs` | `{ assetId, vendorName, repairDescription }` |

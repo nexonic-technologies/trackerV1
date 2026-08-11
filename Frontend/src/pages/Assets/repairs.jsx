@@ -10,7 +10,7 @@ import SearchableDropdown from "@components/Common/SearchableDropdown";
 const Repairs = () => {
   const [repairs, setRepairs] = useState([]);
   const [loading, setLoading] = useState(true);
-  
+
   // Transition Form Dialog state
   const [completeModalOpen, setCompleteModalOpen] = useState(false);
   const [selectedRepairId, setSelectedRepairId] = useState(null);
@@ -25,7 +25,7 @@ const Repairs = () => {
   const fetchRepairs = async () => {
     try {
       setLoading(true);
-      const res = await axiosInstance.post("/populate/read/assetrepairs", {
+      const res = await axiosInstance.post("/populate/read/assets_repairs", {
         limit: 1000,
         populateFields: {
           assetId: "name,assetId,serialNumber,make,model",
@@ -45,7 +45,7 @@ const Repairs = () => {
 
   const handleUpdateStatus = async (id, targetStatus) => {
     try {
-      await axiosInstance.put(`/populate/update/assetrepairs/${id}`, {
+      await axiosInstance.put(`/populate/update/assets_repairs/${id}`, {
         status: targetStatus
       });
       toast.success(`Repair status advanced to "${targetStatus}"`);
@@ -74,7 +74,7 @@ const Repairs = () => {
     };
 
     try {
-      await axiosInstance.put(`/populate/update/assetrepairs/${selectedRepairId}`, payload);
+      await axiosInstance.put(`/populate/update/assets_repairs/${selectedRepairId}`, payload);
       toast.success("Asset repaired successfully! Restored to Available stock.");
       setCompleteModalOpen(false);
       fetchRepairs();
@@ -89,7 +89,7 @@ const Repairs = () => {
   const handleBeyondRepair = async (id) => {
     if (!window.confirm("Marking this asset as Beyond Repair will write it off and set its status to 'Disposed'. Continue?")) return;
     try {
-      await axiosInstance.put(`/populate/update/assetrepairs/${id}`, {
+      await axiosInstance.put(`/populate/update/assets_repairs/${id}`, {
         status: "Beyond Repair"
       });
       toast.success("Asset marked as Beyond Repair and Disposed from stock.");
@@ -105,7 +105,7 @@ const Repairs = () => {
     const asset = r.assetId || {};
     const creator = r.createdBy || {};
     const creatorName = creator.basicInfo ? `${creator.basicInfo.firstName} ${creator.basicInfo.lastName}` : "—";
-    
+
     return {
       _id: r._id,
       assetName: asset.name || "—",

@@ -11,7 +11,7 @@ import ChangePasswordModal from "../components/Common/ChangePasswordModal.jsx";
 
 const TopNavBar = ({ onToggleSidebar, sidebarOpen }) => {
   const { user, logout } = useAuth();
-  const { profileImage, roleName } = useUserProfile();
+  const { profileImage, roleName, userName } = useUserProfile();
   const { theme, toggleTheme } = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -23,7 +23,8 @@ const TopNavBar = ({ onToggleSidebar, sidebarOpen }) => {
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     if (query.trim()) {
-      navigate(`/Search?q=${encodeURIComponent(query.trim())}`);
+      const tenantSlug = localStorage.getItem("x-tenant-slug") || "admin";
+      navigate(`/${tenantSlug}/search?q=${encodeURIComponent(query.trim())}`);
     }
   };
 
@@ -100,15 +101,15 @@ const TopNavBar = ({ onToggleSidebar, sidebarOpen }) => {
           >
             <div className="text-right hidden md:block">
               <p className="text-sm font-medium leading-none text-ink group-hover:text-[var(--module-accent)] transition-colors">
-                {user?.name || "Guest"}
+                {userName || user?.name || "Guest"}
               </p>
               <p className="text-[11px] text-ink-subtle mt-0.5 capitalize">{roleName || "Employee"}</p>
             </div>
             <div className="h-9 w-9 rounded-full overflow-hidden ring-2 ring-hairline group-hover:ring-accent transition-all">
               <ProfileImage
                 profileImage={profileImage}
-                firstName={user?.name?.split(" ")[0]}
-                lastName={user?.name?.split(" ")[1]}
+                firstName={(userName || user?.name || "")?.split(" ")[0]}
+                lastName={(userName || user?.name || "")?.split(" ").slice(1).join(" ")}
                 size="sm"
                 className="w-full h-full"
               />

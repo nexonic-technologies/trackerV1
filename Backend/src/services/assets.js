@@ -3,6 +3,7 @@
 // Loaded automatically by servicesCache.js — filename must match collection key in Collection.js.
 
 import models from '../models/Collection.js';
+
 import { writeLedgerEntry } from './assetHooksService.js';
 
 // ── Status transition rules ────────────────────────────────────────────────────
@@ -13,12 +14,12 @@ import { writeLedgerEntry } from './assetHooksService.js';
 //                     Allocated → Under Repair / Lost  (AssetIncident hook)
 //
 const ALLOWED_TRANSITIONS = {
-  'Available':    ['Under Repair', 'Reserved', 'Disposed', 'Lost'],
-  'Reserved':     ['Available', 'Allocated', 'Disposed'],
+  'Available': ['Under Repair', 'Reserved', 'Disposed', 'Lost'],
+  'Reserved': ['Available', 'Allocated', 'Disposed'],
   'Under Repair': ['Available', 'Disposed'],
-  'Allocated':    ['Available', 'Under Repair', 'Lost'],      // Managed by Return/Incident hooks
-  'Lost':         ['Disposed'],
-  'Disposed':     [],      // Terminal — no transitions out
+  'Allocated': ['Available', 'Under Repair', 'Lost'],      // Managed by Return/Incident hooks
+  'Lost': ['Disposed'],
+  'Disposed': [],      // Terminal — no transitions out
 };
 
 // ── Auto-generate AST-ID ───────────────────────────────────────────────────────
@@ -52,7 +53,7 @@ export default function () {
       if (!data.categoryId) {
         throw new Error('categoryId is required.');
       }
-      const category = await models.assetcategories.findOne({
+      const category = await models.assets_categories.findOne({
         _id: data.categoryId,
         isActive: true
       }).lean();

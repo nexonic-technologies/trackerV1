@@ -1,7 +1,8 @@
-// services/compoffrequests.js
-import Employee from "../models/Employee.js";
+import models from "../models/Collection.js";
 
-export default function compoffrequests() {
+const Employee = models.employees;
+
+export default function comp_off_requests() {
   return {
     beforeCreate: async (ctx) => {
       const { body } = ctx;
@@ -12,7 +13,7 @@ export default function compoffrequests() {
       if (!body.hoursWorked || body.hoursWorked <= 0) {
         throw new Error("Hours worked must be greater than 0.");
       }
-      
+
       // Default expiry to 90 days if not set
       if (!body.expiryDate) {
         const expiry = new Date(worked);
@@ -38,7 +39,7 @@ export default function compoffrequests() {
       if (!doc) return;
 
       const approvalEngine = (await import('../utils/approval/approvalEngine.js')).default;
-      await approvalEngine.initializeWorkflow('compoffrequests', doc);
+      await approvalEngine.initializeWorkflow('comp_off_requests', doc);
     },
 
     beforeUpdate: async (ctx) => {
@@ -55,26 +56,26 @@ export default function compoffrequests() {
 
       const { default: CompOffRequest } = await import('../models/CompOffRequest.js');
       const doc = await CompOffRequest.findById(docId);
-      
+
       const prevStatus = body._oldStatus;
       const newStatus = doc.status;
 
       if (prevStatus === 'Pending' && (newStatus === 'Approved' || newStatus === 'Rejected')) {
         const approvalEngine = (await import('../utils/approval/approvalEngine.js')).default;
         const result = await approvalEngine.advanceWorkflow(
-          doc, 
-          userId, 
-          newStatus, 
+          doc,
+          userId,
+          newStatus,
           body.approverComment || body.managerComments || ''
         );
 
         if (result.finalized && result.status === 'Approved') {
           // Find "Comp Off" Leave Type
           const { default: models } = await import('../models/Collection.js');
-          const compOffType = await models.leavetypes.findOne({ name: { $regex: /comp.*off/i } }).lean();
-          
+          const compOffType = await models.leave_types.findOne({ name: { $regex: /comp.*off/i } }).lean();
+
           if (!compOffType) {
-             throw new Error("Comp Off leave type is not configured in the system.");
+            throw new Error("Comp Off leave type is not configured in the system.");
           }
 
           const employee = await Employee.findById(doc.employeeId);
@@ -109,7 +110,7 @@ export default function compoffrequests() {
             leaveTypeId: compOffType._id,
             type: 'COMPOFF_CREDIT',
             sourceId: doc._id,
-            sourceModel: 'compoffrequests',
+            sourceModel: 'comp_off_requests',
             quantity: earnedDays,
             description: `Comp-off earned for working on ${new Date(doc.workedDate).toDateString()}`,
             expiryDate: doc.expiryDate

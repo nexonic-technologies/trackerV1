@@ -28,7 +28,7 @@ export const serviceProvidersConfig = buildSimpleModule({
       label: "Offered Modules / Project Types",
       type: "AutoComplete",
       isMulti: true,
-      source: "/populate/read/projecttypes"
+      source: "/populate/read/project_types"
     }
   ],
   submitButton: { label: "Save Provider" }

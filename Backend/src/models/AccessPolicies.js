@@ -1,4 +1,4 @@
-// models/AccessPolicies.js
+// models/access_policies.js
 import mongoose from "mongoose";
 
 const AccessPolicySchema = new mongoose.Schema({
@@ -35,4 +35,4 @@ AccessPolicySchema.index({ role: 1, modelName: 1 }, { unique: true });
 AccessPolicySchema.index({ modelName: 1 }); // Fast model lookup
 AccessPolicySchema.index({ role: 1 }); // Fast role lookup
 
-export default mongoose.model("accesspolicies", AccessPolicySchema);
+export default mongoose.model("access_policies", AccessPolicySchema);

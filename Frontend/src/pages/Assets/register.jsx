@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import axiosInstance from "@api/axiosInstance";
 import toast from "react-hot-toast";
 import SearchableDropdown from "@components/Common/SearchableDropdown";
+import { ArrowDownCircle, ArrowUpCircle, X, BarChart2 } from "lucide-react";
 
 
 const Register = () => {
@@ -57,6 +58,12 @@ const Register = () => {
   const [estimatedRepairCost, setEstimatedRepairCost] = useState("");
   const [submittingRepair, setSubmittingRepair] = useState(false);
 
+  // Stock Ledger Drawer State
+  const [ledgerOpen, setLedgerOpen] = useState(false);
+  const [ledgerAsset, setLedgerAsset] = useState(null);
+  const [ledgerEntries, setLedgerEntries] = useState([]);
+  const [loadingLedger, setLoadingLedger] = useState(false);
+
   useEffect(() => {
     fetchInitialData();
   }, []);
@@ -64,7 +71,7 @@ const Register = () => {
   const fetchInitialData = async () => {
     try {
       setLoading(true);
-      
+
       // Fetch Assets
       const assetsRes = await axiosInstance.post("/populate/read/assets", {
         limit: 1000,
@@ -76,7 +83,7 @@ const Register = () => {
       setAssets(assetsRes.data?.data || []);
 
       // Fetch Categories
-      const catsRes = await axiosInstance.post("/populate/read/assetcategories", {
+      const catsRes = await axiosInstance.post("/populate/read/assets_categories", {
         filter: { isActive: true },
         limit: 1000
       });
@@ -96,6 +103,27 @@ const Register = () => {
       setLoading(false);
     }
   };
+
+  const fetchAssetLedger = async (asset) => {
+    setLedgerAsset(asset);
+    setLedgerEntries([]);
+    setLedgerOpen(true);
+    setLoadingLedger(true);
+    try {
+      const res = await axiosInstance.post("/populate/read/asset_stock_ledgers", {
+        filter: { assetId: asset._id },
+        sort: { transactionDate: -1 },
+        limit: 200,
+        populateFields: { performedBy: "basicInfo.firstName,basicInfo.lastName" },
+      });
+      setLedgerEntries(res.data?.data || []);
+    } catch {
+      toast.error("Failed to load stock movements.");
+    } finally {
+      setLoadingLedger(false);
+    }
+  };
+
 
   const handleOpenAddAsset = () => {
     setName("");
@@ -165,7 +193,7 @@ const Register = () => {
 
     setSubmittingAlloc(true);
     try {
-      await axiosInstance.post("/populate/create/assetallocations", {
+      await axiosInstance.post("/populate/create/assets_allocations", {
         assetId: selectedAsset._id,
         employeeId: targetEmployeeId,
         allocationType,
@@ -201,7 +229,7 @@ const Register = () => {
 
     setSubmittingIncident(true);
     try {
-      await axiosInstance.post("/populate/create/assetincidents", {
+      await axiosInstance.post("/populate/create/assets_incidents", {
         assetId: selectedAsset._id,
         incidentType,
         incidentDate,
@@ -233,7 +261,7 @@ const Register = () => {
     e.preventDefault();
     setSubmittingRepair(true);
     try {
-      await axiosInstance.post("/populate/create/assetrepairs", {
+      await axiosInstance.post("/populate/create/assets_repairs", {
         assetId: selectedAsset._id,
         vendorName,
         vendorContact,
@@ -457,6 +485,15 @@ const Register = () => {
                     Register Repair Log
                   </button>
                 )}
+                {/* Stock Movements button — always available */}
+                <button
+                  onClick={() => fetchAssetLedger(asset)}
+                  className="px-2.5 py-1.5 bg-white dark:bg-white/[0.04] text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-white/[0.08] hover:border-indigo-200 hover:text-indigo-600 dark:hover:border-indigo-800/30 text-[11px] font-bold rounded-md transition-colors flex items-center gap-1"
+                  title="View stock movement history"
+                >
+                  <BarChart2 size={11} />
+                  History
+                </button>
               </div>
             </div>
           ))}
@@ -808,6 +845,135 @@ const Register = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* ── Asset Stock Ledger Slide-Over ──────────────────────── */}
+      {ledgerOpen && (
+        <div className="fixed inset-0 z-50 flex">
+          <div
+            className="flex-1 bg-black/40 backdrop-blur-sm"
+            onClick={() => setLedgerOpen(false)}
+          />
+          <div className="w-full max-w-lg bg-surface h-full shadow-2xl overflow-y-auto flex flex-col">
+            {/* Header */}
+            <div className="flex items-center justify-between p-5 border-b border-gray-100 dark:border-white/[0.06] sticky top-0 bg-surface z-10">
+              <div className="flex items-center gap-3">
+                <BarChart2 size={18} className="text-indigo-500" />
+                <div>
+                  <h3 className="font-bold text-gray-900 dark:text-white text-sm">
+                    Stock Movement History
+                  </h3>
+                  {ledgerAsset && (
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                      {ledgerAsset.name} · {ledgerAsset.assetId}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <button
+                onClick={() => setLedgerOpen(false)}
+                className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-white/[0.04] text-gray-400 transition"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Body */}
+            <div className="flex-1 p-5 space-y-3">
+              {loadingLedger ? (
+                <div className="py-12 flex justify-center">
+                  <div className="h-8 w-8 rounded-full border-2 border-indigo-400 border-t-transparent animate-spin" />
+                </div>
+              ) : ledgerEntries.length === 0 ? (
+                <div className="py-12 flex flex-col items-center gap-3 text-gray-400">
+                  <BarChart2 size={36} strokeWidth={1.2} />
+                  <p className="text-sm">No stock movements recorded yet.</p>
+                  <p className="text-xs text-center">Movements are recorded automatically when assets are allocated, repaired, or returned.</p>
+                </div>
+              ) : (
+                ledgerEntries.map((entry) => {
+                  const isIn = entry.transactionType === "IN";
+                  const TRIGGER_LABELS = {
+                    Purchase_Receipt:    "Purchase Receipt",
+                    Employee_Return:     "Employee Return",
+                    Repair_Return:       "Returned from Repair",
+                    Employee_Allocation: "Allocated to Employee",
+                    Send_To_Repair:      "Sent for Repair",
+                    Write_Off_Disposal:  "Written Off / Disposed",
+                  };
+                  return (
+                    <div
+                      key={entry._id}
+                      className={`rounded-xl border p-4 ${
+                        isIn
+                          ? "border-emerald-200 dark:border-emerald-800/40 bg-emerald-50/60 dark:bg-emerald-950/20"
+                          : "border-rose-200 dark:border-rose-800/40 bg-rose-50/60 dark:bg-rose-950/20"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-2.5">
+                          {isIn ? (
+                            <ArrowUpCircle size={18} className="text-emerald-500 flex-shrink-0" />
+                          ) : (
+                            <ArrowDownCircle size={18} className="text-rose-500 flex-shrink-0" />
+                          )}
+                          <div>
+                            <p className="text-sm font-semibold text-gray-900 dark:text-white">
+                              {TRIGGER_LABELS[entry.triggerType] || entry.triggerType}
+                            </p>
+                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                              {new Date(entry.transactionDate || entry.createdAt).toLocaleDateString("en-IN", {
+                                day: "2-digit", month: "short", year: "numeric"
+                              })}
+                              {entry.performedBy?.basicInfo?.firstName && (
+                                <> · by {entry.performedBy.basicInfo.firstName} {entry.performedBy.basicInfo.lastName || ""}</>
+                              )}
+                            </p>
+                          </div>
+                        </div>
+                        <span className={`text-xs font-bold px-2 py-1 rounded-full flex-shrink-0 ${
+                          isIn
+                            ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300"
+                            : "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300"
+                        }`}>
+                          {isIn ? "IN" : "OUT"} ×{entry.quantity}
+                        </span>
+                      </div>
+
+                      {(entry.previousState || entry.newState) && (
+                        <div className="mt-2.5 pt-2.5 border-t border-black/[0.06] dark:border-white/[0.06]">
+                          <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                            {entry.previousState && (
+                              <span className="px-2 py-0.5 rounded bg-gray-100 dark:bg-white/[0.06] text-gray-600 dark:text-gray-300">
+                                {entry.previousState}
+                              </span>
+                            )}
+                            {entry.previousState && entry.newState && (
+                              <span className="text-gray-400">→</span>
+                            )}
+                            {entry.newState && (
+                              <span className={`px-2 py-0.5 rounded font-medium ${
+                                entry.newState === "Available"
+                                  ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"
+                                  : entry.newState === "Allocated"
+                                    ? "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300"
+                                    : entry.newState === "Under Repair"
+                                      ? "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300"
+                                      : "bg-gray-100 text-gray-700"
+                              }`}>
+                                {entry.newState}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
           </div>
         </div>
       )}

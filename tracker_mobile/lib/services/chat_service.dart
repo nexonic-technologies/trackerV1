@@ -40,7 +40,11 @@ class ChatMessageModel {
         : recipientObj?.toString();
 
     return ChatMessageModel(
-      id: (json['_id'] ?? json['id'] ?? DateTime.now().millisecondsSinceEpoch.toString()).toString(),
+      id:
+          (json['_id'] ??
+                  json['id'] ??
+                  DateTime.now().millisecondsSinceEpoch.toString())
+              .toString(),
       conversationId: json['conversationId'] ?? '',
       senderId: sId ?? '',
       recipientId: rId ?? '',
@@ -51,9 +55,11 @@ class ChatMessageModel {
       sentAt: json['createdAt'] != null
           ? DateTime.parse(json['createdAt']).toLocal()
           : (json['sentAt'] != null
-              ? DateTime.parse(json['sentAt']).toLocal()
-              : DateTime.now()),
-      readAt: json['readAt'] != null ? DateTime.parse(json['readAt']).toLocal() : null,
+                ? DateTime.parse(json['sentAt']).toLocal()
+                : DateTime.now()),
+      readAt: json['readAt'] != null
+          ? DateTime.parse(json['readAt']).toLocal()
+          : null,
     );
   }
 
@@ -90,14 +96,16 @@ class ChatService {
   Future<List<ChatMessageModel>> fetchHistory(String conversationId) async {
     try {
       final res = await _api.readModel(
-        'teammessages',
+        'team_messages',
         query: {
           'filter': {'conversationId': conversationId},
           'sort': {'createdAt': 1},
           'limit': 200,
           'populateFields': {
-            'sender': 'basicInfo.firstName,basicInfo.lastName,basicInfo.profileImage',
-            'recipient': 'basicInfo.firstName,basicInfo.lastName,basicInfo.profileImage',
+            'sender':
+                'basicInfo.firstName,basicInfo.lastName,basicInfo.profileImage',
+            'recipient':
+                'basicInfo.firstName,basicInfo.lastName,basicInfo.profileImage',
           },
         },
       );
@@ -123,7 +131,7 @@ class ChatService {
     final conversationId = getConversationId(senderId, recipientId);
 
     try {
-      final res = await _api.createModel('teammessages', {
+      final res = await _api.createModel('team_messages', {
         'conversationId': conversationId,
         'sender': senderId,
         'recipient': recipientId,
@@ -147,23 +155,29 @@ class ChatService {
   }
 
   // Mark unread messages as read
-  Future<void> markMessagesAsRead(String conversationId, String currentUserId) async {
+  Future<void> markMessagesAsRead(
+    String conversationId,
+    String currentUserId,
+  ) async {
     try {
-      final unreadRes = await _api.readModel('teammessages', query: {
-        'filter': {
-          'conversationId': conversationId,
-          'recipient': currentUserId,
-          'status': {'\$ne': 'read'}
+      final unreadRes = await _api.readModel(
+        'team_messages',
+        query: {
+          'filter': {
+            'conversationId': conversationId,
+            'recipient': currentUserId,
+            'status': {'\$ne': 'read'},
+          },
+          'limit': 100,
         },
-        'limit': 100,
-      });
+      );
 
       if (unreadRes.statusCode == 200 && unreadRes.data != null) {
         final List<dynamic> unreadMsgs = unreadRes.data['data'] ?? [];
         for (var msg in unreadMsgs) {
           final msgId = msg['_id'] ?? msg['id'];
           if (msgId != null) {
-            await _api.updateModel('teammessages', msgId.toString(), {
+            await _api.updateModel('team_messages', msgId.toString(), {
               'status': 'read',
               'readAt': DateTime.now().toIso8601String(),
             });

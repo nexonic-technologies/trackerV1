@@ -1,15 +1,16 @@
 import cron from "node-cron";
 import models from "../models/Collection.js";
+
 import escalationEngine from "../utils/workflow/escalationEngine.js";
 
 // Non-terminal/active statuses map for different modules
 const ACTIVE_STATUS_FILTERS = {
   leaves: { status: "Pending" },
   regularizations: { status: "Pending" },
-  wfhrequests: { status: "Pending" },
-  compoffrequests: { status: "Pending" },
-  assetallocations: { status: "Pending" },
-  assetincidents: { status: "Pending" },
+  wfh_requests: { status: "Pending" },
+  comp_off_requests: { status: "Pending" },
+  assets_allocations: { status: "Pending" },
+  assets_incidents: { status: "Pending" },
   tasks: { status: { $nin: ["Completed", "Done"] } },
   tickets: { status: { $nin: ["Resolved", "Closed"] } }
 };
@@ -37,7 +38,7 @@ export const jobs = [
 
           // Build base query
           const baseStatusFilter = ACTIVE_STATUS_FILTERS[modelName] || { status: { $nin: ["Approved", "Rejected", "Completed", "Closed", "Done", "Resolved"] } };
-          
+
           const query = {
             ...baseStatusFilter,
             metaStatus: "active"
@@ -47,7 +48,7 @@ export const jobs = [
           if (config.conditions?.departmentId) {
             query.departmentId = config.conditions.departmentId;
           }
-          
+
           if (config.conditions?.priorityLevel) {
             // Handle priority field variations across schemas
             query.$or = [

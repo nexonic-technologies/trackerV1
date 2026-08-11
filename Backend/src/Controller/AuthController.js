@@ -1,11 +1,15 @@
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
 import { OAuth2Client } from "google-auth-library";
-import Employee from "../models/Employee.js";
-import Agent from "../models/Agent.js";
-import session from "../models/Session.js";
+import models from "../models/Collection.js";
+
+const Employee = models.employees;
+const Agent = models.agents;
+const session = models.sessions;
+
 import { generateSecret, generateJti } from "../utils/tokenGenrator.js";
 import { getDeviceInfo } from "../utils/deviceInfo.js";
+import { getGlobalModels } from "../models/global/index.js";
 
 /* -------------------------------- LOGIN -------------------------------- */
 
@@ -23,52 +27,105 @@ export const login = async (req, res, next) => {
       return res.status(400).json({ message: "Device UUID header is required" });
     }
 
-    // 1. Validate user (Try Employee first, then Agent)
-    let user = await Employee.findOne({
-      "authInfo.workEmail": emailToUse,
-    });
+    let tenantId = 'admin';
+    let dbName = process.env.DEFAULT_TENANT_DB || 'tracker_tenant_admin';
+    let user = null;
     let userType = "employee";
 
-    if (!user) {
-      user = await Agent.findOne({ email: emailToUse, isActive: true }).populate("client");
-      if (user) {
-        userType = "agent";
+    // 1. Try Global UserLogin central auth first
+    try {
+      const { UserLogin, Tenant } = getGlobalModels();
+      const globalUser = await UserLogin.findOne({ email: emailToUse.toLowerCase() });
+
+      if (globalUser) {
+        const isValidGlobal = await globalUser.comparePassword(password);
+        if (!isValidGlobal) {
+          return res.status(401).json({ message: "Invalid credentials" });
+        }
+        tenantId = globalUser.tenantId;
+        dbName = globalUser.dbName;
+        let tenantSlug = tenantId;
+        try {
+          const tenantRec = await Tenant.findOne({ tenantId: globalUser.tenantId }).lean();
+          if (tenantRec?.slug) tenantSlug = tenantRec.slug;
+        } catch (_) { }
+
+        let resolvedName = globalUser.name;
+        if (!resolvedName && globalUser.employeeId && dbName) {
+          try {
+            const { conn } = await TenantConnectionManager.getTenantConnection(dbName);
+            const EmpModel = conn.models.employees || conn.model('employees', Employee.schema);
+            const empDoc = await EmpModel.findById(globalUser.employeeId).select('basicInfo').lean();
+            if (empDoc?.basicInfo) {
+              resolvedName = [empDoc.basicInfo.firstName, empDoc.basicInfo.lastName].filter(Boolean).join(' ');
+            }
+          } catch (_) { }
+        }
+
+        user = {
+          _id: globalUser.employeeId || globalUser._id,
+          name: resolvedName || emailToUse.split('@')[0],
+          role: globalUser.role,
+          userType: globalUser.userType,
+          tenantSlug,
+        };
+        userType = globalUser.userType || "employee";
       }
+    } catch (_) {
+      // Fallback if Global DB model initialization is pending
     }
 
+    // 2. Fallback: Validate against legacy local models if not authenticated via Global UserLogin
     if (!user) {
-      return res.status(401).json({ message: "Invalid credentials" });
-    }
+      user = await Employee.findOne({
+        "authInfo.workEmail": emailToUse,
+      });
 
-    let isValid = false;
-    if (userType === "employee") {
-      isValid = await bcrypt.compare(password, user.authInfo.password);
-    } else {
-      // Agent password check (hashed or plaintext fallback)
-      if (user.password.startsWith('$2b$') || user.password.startsWith('$2a$')) {
-        isValid = await user.comparePassword(password);
+      if (!user) {
+        user = await Agent.findOne({ email: emailToUse, isActive: true }).populate("client");
+        if (user) {
+          userType = "agent";
+        }
+      }
+
+      if (!user) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      let isValid = false;
+      if (userType === "employee") {
+        isValid = await bcrypt.compare(password, user.authInfo.password);
       } else {
-        isValid = password === user.password;
+        if (user.password.startsWith('$2b$') || user.password.startsWith('$2a$')) {
+          isValid = await user.comparePassword(password);
+        } else {
+          isValid = password === user.password;
+        }
+      }
+
+      if (!isValid) {
+        return res.status(401).json({ message: "Invalid credentials" });
       }
     }
 
-    if (!isValid) {
-      return res.status(401).json({ message: "Invalid credentials" });
-    }
-
-    // 2. Build payload
+    // 3. Build payload with multi-tenant context claims
     let payload = {
       id: user._id,
       platform,
       userType,
+      tenantId,
+      tenantSlug: user.tenantSlug || (tenantId === 'default' || tenantId === 'admin' ? 'admin' : tenantId),
+      dbName,
+      isGlobalAdmin: userType === 'global_admin' || (tenantId === 'admin' && (user.role === 'Super Admin' || user.role?.name === 'Super Admin')),
     };
 
     if (userType === "employee") {
-      payload.role = user.professionalInfo.role;
-      payload.department = user.professionalInfo.department;
-      payload.designation = user.professionalInfo.designation;
-      payload.name = user.basicInfo.firstName;
-      payload.managerId = user.professionalInfo.reportingManager;
+      payload.role = user.professionalInfo?.role || user.role || 'Employee';
+      payload.department = user.professionalInfo?.department;
+      payload.designation = user.professionalInfo?.designation;
+      const empName = [user.basicInfo?.firstName, user.basicInfo?.lastName].filter(Boolean).join(' ');
+      payload.name = empName || user.name || 'User';
+      payload.managerId = user.professionalInfo?.reportingManager;
     } else {
       payload.role = user.role || 'agent';
       payload.name = user.name;
@@ -277,11 +334,11 @@ export const authMiddleware = async (req, res, next) => {
     }
 
     const isPublicCareers =
-      req.path?.includes('/read/jobopenings') ||
+      req.path?.includes('/read/job_openings') ||
       req.path?.includes('/create/candidates') ||
       req.path?.includes('/read/candidates') ||
       req.path?.includes('/update/candidates') ||
-      req.originalUrl?.includes('/api/populate/read/jobopenings') ||
+      req.originalUrl?.includes('/api/populate/read/job_openings') ||
       req.originalUrl?.includes('/api/populate/create/candidates') ||
       req.originalUrl?.includes('/api/populate/read/candidates') ||
       req.originalUrl?.includes('/api/populate/update/candidates');
@@ -651,12 +708,11 @@ export const changePassword = async (req, res, next) => {
       return res.status(400).json({ message: "Current password and new password are required" });
     }
 
-    const { default: models } = await import("../models/Collection.js");
     let user;
     if (userType === "employee") {
-      user = await models.employees.findById(id);
+      user = await Employee.findById(id);
     } else if (userType === "agent") {
-      user = await models.agents.findById(id);
+      user = await Agent.findById(id);
     }
 
     if (!user) {
@@ -717,8 +773,8 @@ export const sendManualTestNotification = async (req, res) => {
     }
 
     const { default: fcmService } = await import('../services/fcmService.js');
-    const { default: NotificationReceptionist } = await import('../models/NotificationReceptionist.js');
-    const { default: NotificationContent } = await import('../models/notification.js');
+    const NotificationReceptionist = getTenantModel('NotificationReceptionist');
+    const NotificationContent = getTenantModel('NotificationContent');
 
     // 1. Create a dummy content record so sendMulticast has something to reference
     const contentDoc = await NotificationContent.create({
@@ -798,7 +854,7 @@ export const getMe = async (req, res, next) => {
  *   - cache version for invalidation detection
  *
  * This is the ONLY endpoint the frontend needs to call to set up its
- * permission-aware UI. AccessPolicies is the sole source of truth.
+ * permission-aware UI. access_policies is the sole source of truth.
  */
 export const getContext = async (req, res, next) => {
   try {

@@ -1,6 +1,6 @@
 // models/Capability.js
 // Defines UI capability vocabulary for frontend visibility decisions
-// This does NOT replace AccessPolicies - it only controls UI display
+// This does NOT replace access_policies - it only controls UI display
 
 import mongoose from "mongoose";
 

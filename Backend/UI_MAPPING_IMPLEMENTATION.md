@@ -159,14 +159,14 @@ This creates:
 - Capability definitions for all sidebar routes
 - Grants for super admin roles (all capabilities)
 
-### 2. Migrate AccessPolicies to CBAC (Optional)
+### 2. Migrate access_policies to CBAC (Optional)
 
 ```bash
-node src/scripts/migrateAccessPoliciesToCBAC.js
+node src/scripts/migrateaccess_policiesToCBAC.js
 ```
 
 This creates:
-- Grants based on existing AccessPolicies
+- Grants based on existing access_policies
 - Role-based capability assignments
 
 ### 3. Update Frontend AuthContext
@@ -305,7 +305,7 @@ await Grant.create({
 ### Not Modified:
 - All existing authorization middleware
 - All existing CRUD operations
-- AccessPolicies system (unchanged)
+- access_policies system (unchanged)
 
 ## Next Steps
 

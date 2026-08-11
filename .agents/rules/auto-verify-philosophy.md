@@ -33,8 +33,8 @@ integrity over the speed of any single feature.
 1. **Platform Extension vs. Business Module:** Core capability (query caching, auth
    guard, notification type) or domain feature (asset incident field)?
 2. **Redundancy Check:** Does this logic already exist in another service/utility/config map?
-3. **Solve via Configuration:** Can this be a config change (`StatusMapping`,
-   `StatusConfig`, `AccessPolicies`, `ApprovalWorkflow`) instead of new code?
+3. **Solve via Configuration:** Can this be a config change (`status_mapping`,
+   `status_configs`, `access_policies`, `ApprovalWorkflow`) instead of new code?
 4. **Engine Evolution:** If it forces a change to `buildReadQuery.js` etc. or needs
    a hacky override, recommend improving the engine instead of bypassing it.
 5. **Principle Preservation:** Does this violate *"controllers are generic; domain
@@ -68,7 +68,7 @@ Security & ABAC · Business Rule Placement · Regression · Data Integrity/Trans
 ## 3. Business Rule Audit (🔴/🟠)
 * **Logic Location (🔴):** All business rules live in `/src/services/` lifecycle hooks only.
 * **Idempotency (🔴):** Safe to run twice? (webhook/cron/queue retries)
-* **Valid Status Transitions (🔴):** Validated against `StatusConfig.js`.
+* **Valid Status Transitions (🔴):** Validated against `status_configs.js`.
 * **Deterministic Calculations (🔴):** Payroll/overtime math must be deterministic.
 * **Transaction Boundaries (🔴):** Side effects (notifications, linked updates) fire
   only after a successful commit.
@@ -151,7 +151,7 @@ query compilation and hooks still function.
 
 **Resolution:** a model name resolves to:
 `/src/models/<Model>.js`, `/src/services/<model>.service.js`,
-`/src/policies/<model>.policy.js`, plus its entries in `StatusConfig.js`,
+`/src/policies/<model>.policy.js`, plus its entries in `status_configs.js`,
 `databaseIndexer.js`, `ApprovalWorkflow`. Missing file → 🟠 Warning, not silent skip.
 
 **Runs:** §0, 2, 3, 4, 7 in full; §8 only if the model touches engine-level files.
@@ -185,7 +185,7 @@ automation gap (🟠), don't substitute a manual read as equivalent.
 |---|---|---|
 | Raw Handlers | `check-raw-routes.js` | Routes outside `populateHelper` |
 | Rule Location | `check-service-hooks.js` | Domain logic found outside `/src/services` |
-| Status Transitions | `check-status-transitions.js` | Diff vs `StatusConfig.js` |
+| Status Transitions | `check-status-transitions.js` | Diff vs `status_configs.js` |
 | Index Usage | `check-indexes.js` | Filters vs `databaseIndexer.js` |
 | Transaction Boundaries | `check-tx-boundaries.js` | Side effects not post-commit |
 | Engine Contract Diff | `check-engine-diff.js` | Diff of 4 core engine files vs last verified baseline |

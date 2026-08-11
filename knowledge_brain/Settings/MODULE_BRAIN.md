@@ -9,7 +9,7 @@ This module manages sidebar/menu configuration, role-permissions (RBAC/ABAC), an
 | SideBar | SideBar.js | 52 | departments, designations, sidebars, resources |
 | Capability | Capability.js | 28 | — (standalone key/module/label) |
 | Role | Role.js | 30 | capabilities[] (ObjectId refs to Capability) |
-| AccessPolicies | AccessPolicies.js | 39 | roles |
+| access_policies | access_policies.js | 39 | roles |
 | Resource | Resource.js | 45 | — (key, modelName, displayName) |
 
 ## Backend Services
@@ -52,7 +52,7 @@ Role updated → roles.service afterUpdate → $inc permissionVersion → invali
 - **All sidebar items** have `visibility: "protected"` — CBAC controls who sees what
 - **Menu form** removed deprecated fields; capabilities are managed via the Capabilities tab
 - **`hasCapability(key)`** checks `uiCapabilities` array (CBAC) — use for in-page button visibility
-- **`can(action, model)`** checks `AccessPolicies` (ABAC) — use for data-level CRUD permissions
+- **`can(action, model)`** checks `access_policies` (ABAC) — use for data-level CRUD permissions
 
 ## Dynamic API Usage
 | File | Method | URL | Target Model |
@@ -67,5 +67,5 @@ Role updated → roles.service afterUpdate → $inc permissionVersion → invali
 | Menu/form.jsx | POST | /populate/create/capabilities | capabilities |
 | Menu/form.jsx | DELETE | /populate/delete/capabilities/${id} | capabilities |
 | role-permissions.jsx | POST | /populate/read/roles | roles |
-| role-permissions.jsx | GET | /populate/read/accesspolicies | accesspolicies |
-| role-permissions.jsx | POST | /populate/bulk-upsert/accesspolicies | accesspolicies |
+| role-permissions.jsx | GET | /populate/read/access_policies | access_policies |
+| role-permissions.jsx | POST | /populate/bulk-upsert/access_policies | access_policies |

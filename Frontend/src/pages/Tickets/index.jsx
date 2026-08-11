@@ -17,18 +17,18 @@ import * as Icons from "lucide-react";
 
 const PRIORITY_CLS = {
   Critical: "bg-[var(--tracker-danger-light)]  text-[var(--tracker-danger)]",
-  High:     "bg-[var(--tracker-warning-light)] text-[var(--tracker-warning)]",
-  Medium:   "bg-[var(--tracker-warning-light)] text-[var(--tracker-warning)]",
-  Low:      "bg-[var(--tracker-success-light)] text-[var(--tracker-success)]",
+  High: "bg-[var(--tracker-warning-light)] text-[var(--tracker-warning)]",
+  Medium: "bg-[var(--tracker-warning-light)] text-[var(--tracker-warning)]",
+  Low: "bg-[var(--tracker-success-light)] text-[var(--tracker-success)]",
 };
 
 const STATUS_CLS = {
-  "Open":        "bg-[var(--tracker-info-light)]    text-[var(--tracker-info)]",
+  "Open": "bg-[var(--tracker-info-light)]    text-[var(--tracker-info)]",
   "In Progress": "bg-[var(--tracker-warning-light)] text-[var(--tracker-warning)]",
-  "Review":      "bg-[var(--module-hr-light)]       text-[var(--module-hr)]",
-  "Testing":     "bg-[var(--brand-teal-light)]      text-[var(--brand-teal)]",
-  "Completed":   "bg-[var(--tracker-success-light)] text-[var(--tracker-success)]",
-  "Closed":      "bg-surface-2 text-ink-muted",
+  "Review": "bg-[var(--module-hr-light)]       text-[var(--module-hr)]",
+  "Testing": "bg-[var(--brand-teal-light)]      text-[var(--brand-teal)]",
+  "Completed": "bg-[var(--tracker-success-light)] text-[var(--tracker-success)]",
+  "Closed": "bg-surface-2 text-ink-muted",
 };
 
 const PriorityChip = ({ value }) => (
@@ -49,12 +49,12 @@ const TypeChip = ({ value }) => {
   const color = value?.color || "var(--module-ticket)";
   const icon = value?.icon;
 
-  const bg = color.startsWith("var(") 
-    ? color.replace(")", "-light)") 
+  const bg = color.startsWith("var(")
+    ? color.replace(")", "-light)")
     : "rgba(99, 102, 241, 0.08)";
 
   return (
-    <span 
+    <span
       className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold"
       style={{ color: color, backgroundColor: bg }}
     >
@@ -78,23 +78,23 @@ const StatPill = ({ label, value, cls }) => (
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
-const STATUSES   = ["Open", "In Progress", "Review", "Testing", "Completed", "Closed"];
+const STATUSES = ["Open", "In Progress", "Review", "Testing", "Completed", "Closed"];
 const PRIORITIES = ["Critical", "High", "Medium", "Low"];
 
 const TicketsPage = () => {
-  const { user }  = useAuth();
-  const navigate  = useNavigate();
-  const [tickets, setTickets]     = useState([]);
-  const [loading, setLoading]     = useState(true);
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [tickets, setTickets] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [showFilters, setShowFilters] = useState(false);
   const [currentTab, setCurrentTab] = useState("all");
 
-  const [fStatus,    setFStatus]    = useState(null);
-  const [fPriority,  setFPriority]  = useState(null);
-  const [fType,      setFType]      = useState(null);
-  const [fAssignee,  setFAssignee]  = useState(null);
-  const [fDateFrom,  setFDateFrom]  = useState("");
-  const [fDateTo,    setFDateTo]    = useState("");
+  const [fStatus, setFStatus] = useState(null);
+  const [fPriority, setFPriority] = useState(null);
+  const [fType, setFType] = useState(null);
+  const [fAssignee, setFAssignee] = useState(null);
+  const [fDateFrom, setFDateFrom] = useState("");
+  const [fDateTo, setFDateTo] = useState("");
 
   useEffect(() => { fetchAll(); }, []);
 
@@ -104,11 +104,11 @@ const TicketsPage = () => {
       const tRes = await axiosInstance.post("/populate/read/tickets", {
         fields: "title,type,priority,status,dueDate,createdAt,updatedAt,isConvertedToTask,userStory,description,ticketId,assignedTo,accountManager,createdBy,linkedTaskId,unreadCommentsCount",
         populateFields: {
-          assignedTo:     "basicInfo.firstName,basicInfo.lastName,basicInfo.profileImage",
+          assignedTo: "basicInfo.firstName,basicInfo.lastName,basicInfo.profileImage",
           accountManager: "basicInfo.firstName,basicInfo.lastName",
-          createdBy:      "basicInfo.firstName,basicInfo.lastName",
-          type:           "name,icon,color",
-          linkedTaskId:   "title,status",
+          createdBy: "basicInfo.firstName,basicInfo.lastName",
+          type: "name,icon,color",
+          linkedTaskId: "title,status",
         },
         limit: 500,
       });
@@ -142,12 +142,12 @@ const TicketsPage = () => {
       d = d.filter(t => t.status === "Completed" && new Date(t.updatedAt).toDateString() === new Date().toDateString());
     }
 
-    if (fStatus)   d = d.filter(t => t.status === fStatus);
+    if (fStatus) d = d.filter(t => t.status === fStatus);
     if (fPriority) d = d.filter(t => t.priority === fPriority);
-    if (fType)     d = d.filter(t => (t.type?.name || t.type) === fType);
+    if (fType) d = d.filter(t => (t.type?.name || t.type) === fType);
     if (fAssignee) d = d.filter(t => t.assignedTo?.some(a => String(a._id || a) === fAssignee));
     if (fDateFrom) d = d.filter(t => t.createdAt && new Date(t.createdAt) >= new Date(fDateFrom));
-    if (fDateTo)   d = d.filter(t => t.createdAt && new Date(t.createdAt) <= new Date(fDateTo + "T23:59:59"));
+    if (fDateTo) d = d.filter(t => t.createdAt && new Date(t.createdAt) <= new Date(fDateTo + "T23:59:59"));
 
     // Sort by updatedAt descending
     return [...d].sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
@@ -162,15 +162,15 @@ const TicketsPage = () => {
 
   // ── Derived stat counts for tabs & pills ───────────────────────────────────────
 
-  const weekAgo       = new Date(Date.now() - 7 * 86400000);
-  const openCount     = tickets.filter(t => t.status === "Open").length;
-  const inProgCount   = tickets.filter(t => t.status === "In Progress").length;
+  const weekAgo = new Date(Date.now() - 7 * 86400000);
+  const openCount = tickets.filter(t => t.status === "Open").length;
+  const inProgCount = tickets.filter(t => t.status === "In Progress").length;
   const criticalCount = tickets.filter(t => t.priority === "Critical").length;
   const resolvedCount = tickets.filter(t => t.status === "Completed" && new Date(t.updatedAt) > weekAgo).length;
 
-  const myCount            = tickets.filter(t => t.assignedTo?.some(a => String(a._id || a) === user.id)).length;
-  const unassignedCount    = tickets.filter(t => !t.assignedTo || t.assignedTo.length === 0).length;
-  const overdueCount       = tickets.filter(t => t.dueDate && new Date(t.dueDate) < new Date() && t.status !== "Completed" && t.status !== "Closed").length;
+  const myCount = tickets.filter(t => t.assignedTo?.some(a => String(a._id || a) === user.id)).length;
+  const unassignedCount = tickets.filter(t => !t.assignedTo || t.assignedTo.length === 0).length;
+  const overdueCount = tickets.filter(t => t.dueDate && new Date(t.dueDate) < new Date() && t.status !== "Completed" && t.status !== "Closed").length;
   const resolvedTodayCount = tickets.filter(t => t.status === "Completed" && new Date(t.updatedAt).toDateString() === new Date().toDateString()).length;
 
   const statusOptions = STATUSES.map(s => ({
@@ -186,9 +186,9 @@ const TicketsPage = () => {
   // ── Custom renders ───────────────────────────────────────────────────────────
 
   const customRender = {
-    priority:    t => <PriorityChip value={t.priority} />,
-    status:      t => <StatusChip value={t.status} />,
-    type:        t => <TypeChip value={t.type} />,
+    priority: t => <PriorityChip value={t.priority} />,
+    status: t => <StatusChip value={t.status} />,
+    type: t => <TypeChip value={t.type} />,
 
     unread: t => {
       const count = t.unreadCommentsCount || 0;
@@ -203,14 +203,14 @@ const TicketsPage = () => {
     pendingAction: t => {
       let actionLabel = "No Action";
       let badgeCls = "bg-surface-2 text-ink-muted";
-      
+
       if (!t.assignedTo || t.assignedTo.length === 0) {
         actionLabel = "Needs Assignment";
         badgeCls = "bg-[var(--tracker-danger-light)] text-[var(--tracker-danger)]";
       } else if (t.status === "Resolved" || t.status === "Completed") {
         actionLabel = "Archived";
       }
-      
+
       return (
         <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold ${badgeCls}`}>
           {actionLabel}
@@ -221,18 +221,18 @@ const TicketsPage = () => {
     lastResponse: t => {
       const date = t.updatedAt || t.createdAt;
       if (!date) return <span className="text-ink-subtle">—</span>;
-      
+
       const diffMs = Date.now() - new Date(date).getTime();
       const diffMins = Math.floor(diffMs / 60000);
       const diffHours = Math.floor(diffMins / 60);
       const diffDays = Math.floor(diffHours / 24);
-      
+
       let relativeStr = "";
       if (diffMins < 1) relativeStr = "Just now";
       else if (diffMins < 60) relativeStr = `${diffMins}m ago`;
       else if (diffHours < 24) relativeStr = `${diffHours}h ago`;
       else relativeStr = `${diffDays}d ago`;
-      
+
       return (
         <span className="text-[12px] text-ink-muted" title={new Date(date).toLocaleString()}>
           {relativeStr}
@@ -301,11 +301,10 @@ const TicketsPage = () => {
           <button
             onClick={() => !converted && handlePushToTask(ticket)}
             disabled={converted}
-            className={`inline-flex items-center justify-center w-7 h-7 rounded-tracker-md transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
-              converted
+            className={`inline-flex items-center justify-center w-7 h-7 rounded-tracker-md transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${converted
                 ? "bg-surface-2 text-ink-muted"
                 : "bg-[var(--tracker-info-light)] text-[var(--tracker-info)] hover:bg-[var(--tracker-info)] hover:text-white"
-            }`}
+              }`}
             title={converted ? "Already converted" : "Push to Task"}>
             <ArrowRightCircle size={12} />
           </button>
@@ -341,13 +340,13 @@ const TicketsPage = () => {
           </div>
           {/* Vertical divider on larger screens */}
           <div className="hidden md:block w-px h-5 bg-hairline-soft self-center mt-2" />
-          
+
           {/* Stat pills */}
           <div className="flex flex-wrap items-center gap-1.5 mt-1 md:mt-2">
-            <StatPill label="Open"        value={openCount}     cls="bg-[var(--tracker-info-light)]    text-[var(--tracker-info)]" />
-            <StatPill label="In Progress" value={inProgCount}   cls="bg-[var(--tracker-warning-light)] text-[var(--tracker-warning)]" />
-            <StatPill label="Critical"    value={criticalCount} cls="bg-[var(--tracker-danger-light)]  text-[var(--tracker-danger)]" />
-            <StatPill label="Resolved ↗"  value={resolvedCount} cls="bg-[var(--tracker-success-light)] text-[var(--tracker-success)]" />
+            <StatPill label="Open" value={openCount} cls="bg-[var(--tracker-info-light)]    text-[var(--tracker-info)]" />
+            <StatPill label="In Progress" value={inProgCount} cls="bg-[var(--tracker-warning-light)] text-[var(--tracker-warning)]" />
+            <StatPill label="Critical" value={criticalCount} cls="bg-[var(--tracker-danger-light)]  text-[var(--tracker-danger)]" />
+            <StatPill label="Resolved ↗" value={resolvedCount} cls="bg-[var(--tracker-success-light)] text-[var(--tracker-success)]" />
             <span className="text-[11px] text-ink-subtle pl-1 self-center">{tickets.length} total</span>
             {activeFilters > 0 && (
               <span className="text-[11px] text-[var(--module-ticket)] font-semibold pl-2">
@@ -356,16 +355,15 @@ const TicketsPage = () => {
             )}
           </div>
         </div>
-        
+
         <div className="flex items-center gap-2 self-start lg:self-center shrink-0 lg:mt-3">
           {/* Toggle advanced filters */}
           <button
             onClick={() => setShowFilters(v => !v)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-tracker-md text-[12px] font-semibold border transition-all duration-150 cursor-pointer ${
-              showFilters || activeFilters > 0
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-tracker-md text-[12px] font-semibold border transition-all duration-150 cursor-pointer ${showFilters || activeFilters > 0
                 ? "border-[var(--module-ticket)] bg-[var(--module-ticket-light)] text-[var(--module-ticket)]"
                 : "border-hairline bg-surface text-ink-muted hover:text-ink hover:border-ink-subtle"
-            }`}
+              }`}
           >
             <SlidersHorizontal size={13} />
             Filters {activeFilters > 0 && <span className="ml-0.5 bg-[var(--module-ticket)] text-white rounded-full w-4 h-4 text-[10px] flex items-center justify-center font-bold">{activeFilters}</span>}
@@ -430,7 +428,7 @@ const TicketsPage = () => {
             <FilterDropdown
               label="All Types" value={fType} onChange={setFType}
               type="default"
-              model="tasktypes"
+              model="task_types"
               fetchFields="name,icon,color"
               fetchTransform={item => ({
                 value: item.name,
@@ -453,7 +451,7 @@ const TicketsPage = () => {
               <label className="text-[11px] text-ink-muted font-semibold">To</label>
               <input type="date" value={fDateTo} onChange={e => setFDateTo(e.target.value)} className="lmx-input py-1.5 text-[12px] w-[130px]" />
             </div>
-            
+
             {activeFilters > 0 && (
               <button
                 onClick={clearFilters}

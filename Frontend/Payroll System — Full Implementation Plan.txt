@@ -130,11 +130,11 @@ payrolls: {
   'processedBy': 'basicInfo.firstName,basicInfo.lastName',
   'approvedBy': 'basicInfo.firstName,basicInfo.lastName'
 },
-salarystructures: {
+salary_structures: {
   'employeeId': 'basicInfo.firstName,basicInfo.lastName,professionalInfo.empId',
   'createdBy': 'basicInfo.firstName,basicInfo.lastName'
 },
-payrollruns: {
+payroll_runs: {
   'initiatedBy': 'basicInfo.firstName,basicInfo.lastName',
   'approvedBy': 'basicInfo.firstName,basicInfo.lastName'
 }
@@ -145,9 +145,9 @@ Payroll.js model — add missing fields to align with engine output:
 
 lopDays: Number
 
-salaryStructureId: ref: salarystructures
+salaryStructureId: ref: salary_structures
 
-payrollRunId: ref: payrollruns
+payrollRunId: ref: payroll_runs
 
 approvedBy: ref: employees
 
@@ -158,11 +158,11 @@ Collection.js — register SalaryStructure and PayrollRun models.
 Backend — Routes
 No new route file needed. Everything flows through the existing /populate/:action/:model/:id generic API:
 
-POST /populate/create/salarystructures
+POST /populate/create/salary_structures
 
 POST /populate/read/payrolls
 
-POST /populate/create/payrollruns
+POST /populate/create/payroll_runs
 
 etc.
 
@@ -199,12 +199,12 @@ Role	read	create	update	delete	Key restrictions
 Super Admin / HR Admin	✅ all	✅	✅ all fields	✅	none
 Manager	✅ team only	❌	❌	❌	isTeamMember condition; forbid salaryDetails, deductions, netSalary on read
 Employee	✅ self only	❌	❌	❌	isSelf condition on employeeId; forbid nothing (they can see their own slip)
-salarystructures model
+salary_structures model
 Role	read	create	update	delete	Key restrictions
 Super Admin / HR Admin	✅	✅	✅	✅	none
 Manager	❌	❌	❌	❌	completely hidden
 Employee	❌	❌	❌	❌	completely hidden (salary structure is confidential)
-payrollruns model
+payroll_runs model
 Role	read	create	update	delete
 Super Admin / HR Admin	✅	✅	✅ (approve/pay fields)	❌
 Manager	❌	❌	❌	❌
@@ -231,7 +231,7 @@ HR triggers bulk run (month/year)
   → queues N jobs in Bull (payroll-compute)
     → for each employee:
        computeAttendanceSummary() → reads attendances + leaves
-       computeSalary()           → reads salarystructures
+       computeSalary()           → reads salary_structures
        upsert Payroll record     → status: Processed
   → PayrollRun status: Completed
 
@@ -252,7 +252,7 @@ Copy
 Brain Update Required
 After implementation, create knowledge_brain/Payroll/MODULE_BRAIN.md with:
 
-Models: payrolls, salarystructures, payrollruns
+Models: payrolls, salary_structures, payroll_runs
 
 Services: payrollEngine.js, computationService (payroll-compute job)
 

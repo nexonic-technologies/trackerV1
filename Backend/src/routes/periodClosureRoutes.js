@@ -1,10 +1,10 @@
 // src/routes/periodClosureRoutes.js
 import express from 'express';
 import { authMiddleware } from '../Controller/AuthController.js';
-import periodClosuresService from '../services/periodclosures.js';
+import period_closuresService from '../services/period_closures.js';
 
 const router = express.Router();
-const service = periodClosuresService();
+const service = period_closuresService();
 
 /**
  * Middleware to check finance/admin access
@@ -12,7 +12,7 @@ const service = periodClosuresService();
 const requireFinanceAccess = (req, res, next) => {
   const role = req.user?.role;
   const allowedRoles = ['Super Admin', 'Admin', 'Finance Manager', 'HR Manager'];
-  
+
   if (!allowedRoles.includes(role)) {
     return res.status(403).json({
       success: false,
@@ -36,7 +36,7 @@ router.get('/', authMiddleware, requireFinanceAccess, async (req, res) => {
     };
 
     const closures = await service.list(filters);
-    
+
     res.json({
       success: true,
       data: closures,
@@ -58,14 +58,14 @@ router.get('/', authMiddleware, requireFinanceAccess, async (req, res) => {
 router.get('/:id', authMiddleware, requireFinanceAccess, async (req, res) => {
   try {
     const closure = await service.getById(req.params.id);
-    
+
     if (!closure) {
       return res.status(404).json({
         success: false,
         message: 'Period closure not found'
       });
     }
-    
+
     res.json({
       success: true,
       data: closure
@@ -93,7 +93,7 @@ router.post('/', authMiddleware, requireFinanceAccess, async (req, res) => {
     await service.beforeCreate(ctx);
 
     const { default: models } = await import('../models/Collection.js');
-    const closure = await models.periodclosures.create(ctx.body);
+    const closure = await models.period_closures.create(ctx.body);
 
     const populatedClosure = await service.getById(closure._id);
 
@@ -118,8 +118,8 @@ router.post('/', authMiddleware, requireFinanceAccess, async (req, res) => {
 router.put('/:id', authMiddleware, requireFinanceAccess, async (req, res) => {
   try {
     const { default: models } = await import('../models/Collection.js');
-    const existingDoc = await models.periodclosures.findById(req.params.id);
-    
+    const existingDoc = await models.period_closures.findById(req.params.id);
+
     if (!existingDoc) {
       return res.status(404).json({
         success: false,
@@ -135,7 +135,7 @@ router.put('/:id', authMiddleware, requireFinanceAccess, async (req, res) => {
 
     await service.beforeUpdate(ctx);
 
-    const updatedClosure = await models.periodclosures.findByIdAndUpdate(
+    const updatedClosure = await models.period_closures.findByIdAndUpdate(
       req.params.id,
       ctx.body,
       { new: true }
@@ -164,8 +164,8 @@ router.put('/:id', authMiddleware, requireFinanceAccess, async (req, res) => {
 router.delete('/:id', authMiddleware, requireFinanceAccess, async (req, res) => {
   try {
     const { default: models } = await import('../models/Collection.js');
-    const closure = await models.periodclosures.findById(req.params.id);
-    
+    const closure = await models.period_closures.findById(req.params.id);
+
     if (!closure) {
       return res.status(404).json({
         success: false,
@@ -180,7 +180,7 @@ router.delete('/:id', authMiddleware, requireFinanceAccess, async (req, res) => 
       });
     }
 
-    await models.periodclosures.findByIdAndDelete(req.params.id);
+    await models.period_closures.findByIdAndDelete(req.params.id);
 
     res.json({
       success: true,
@@ -204,7 +204,7 @@ router.get('/check/:date/:module', async (req, res) => {
   try {
     const { date, module } = req.params;
     const validModules = ['payroll', 'attendance', 'expenses', 'timeTracking', 'quotations'];
-    
+
     if (!validModules.includes(module)) {
       return res.status(400).json({
         success: false,
@@ -213,7 +213,7 @@ router.get('/check/:date/:module', async (req, res) => {
     }
 
     const isClosed = await service.isPeriodClosed(date, module);
-    
+
     res.json({
       success: true,
       data: {
@@ -238,7 +238,7 @@ router.get('/check/:date/:module', async (req, res) => {
 router.get('/active/:date', authMiddleware, requireFinanceAccess, async (req, res) => {
   try {
     const closure = await service.getActiveClosure(req.params.date);
-    
+
     res.json({
       success: true,
       data: closure
@@ -260,7 +260,7 @@ router.post('/:id/close-module/:moduleName', authMiddleware, requireFinanceAcces
   try {
     const { id, moduleName } = req.params;
     const validModules = ['payroll', 'attendance', 'expenses', 'timeTracking', 'quotations'];
-    
+
     if (!validModules.includes(moduleName)) {
       return res.status(400).json({
         success: false,
@@ -269,8 +269,8 @@ router.post('/:id/close-module/:moduleName', authMiddleware, requireFinanceAcces
     }
 
     const { default: models } = await import('../models/Collection.js');
-    const existingDoc = await models.periodclosures.findById(id);
-    
+    const existingDoc = await models.period_closures.findById(id);
+
     if (!existingDoc) {
       return res.status(404).json({
         success: false,
@@ -296,7 +296,7 @@ router.post('/:id/close-module/:moduleName', authMiddleware, requireFinanceAcces
 
     await service.beforeUpdate(ctx);
 
-    const updatedClosure = await models.periodclosures.findByIdAndUpdate(
+    const updatedClosure = await models.period_closures.findByIdAndUpdate(
       id,
       ctx.body,
       { new: true }

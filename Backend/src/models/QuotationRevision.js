@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-const QuotationRevisionSchema = new mongoose.Schema({
+const quotation_revisionsSchema = new mongoose.Schema({
   quotationId: { type: mongoose.Schema.Types.ObjectId, ref: 'quotations', required: true, index: true },
   revisionNumber: { type: Number, required: true },
   snapshot: { type: mongoose.Schema.Types.Mixed, required: true },
@@ -8,6 +8,6 @@ const QuotationRevisionSchema = new mongoose.Schema({
   changeReason: { type: String, trim: true }
 }, { timestamps: true });
 
-QuotationRevisionSchema.index({ quotationId: 1, revisionNumber: 1 });
+quotation_revisionsSchema.index({ quotationId: 1, revisionNumber: 1 });
 
-export default mongoose.model('quotationrevisions', QuotationRevisionSchema);
+export default mongoose.model('quotation_revisions', quotation_revisionsSchema);

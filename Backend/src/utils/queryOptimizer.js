@@ -19,7 +19,7 @@ class QueryOptimizer {
 
     try {
       const skip = (page - 1) * limit;
-      
+
       if (useAggregation && populateFields && populateFields.length > 0) {
         // Use aggregation pipeline for complex queries with population
         return await this.aggregatedPaginatedQuery(Model, {
@@ -53,7 +53,7 @@ class QueryOptimizer {
 
     // Build the query
     let query = Model.find(filter);
-    
+
     // Apply field selection
     if (fields) {
       query = query.select(fields);
@@ -200,8 +200,8 @@ class QueryOptimizer {
       'assignedTo': 'employees',
       'createdBy': 'employees',
       'clientId': 'clients',
-      'projectTypeId': 'projecttypes',
-      'taskTypeId': 'tasktypes',
+      'projectTypeId': 'project_types',
+      'taskTypeId': 'task_types',
       'employeeId': 'employees',
       'employee': 'employees',
       'managerId': 'employees',
@@ -290,11 +290,11 @@ class QueryOptimizer {
       const result = await operation();
       const endTime = Date.now();
       const duration = endTime - startTime;
-      
+
       if (duration > 1000) {
         console.warn(`Slow query detected: ${operationName} took ${duration}ms`);
       }
-      
+
       return result;
     } catch (error) {
       const endTime = Date.now();

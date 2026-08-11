@@ -18,7 +18,7 @@ export default function SessionHistory({ taskId }) {
     const fetchSessions = async () => {
       setLoading(true);
       try {
-        const res = await axiosInstance.post('/populate/list/timetrackersessions', {
+        const res = await axiosInstance.post('/populate/list/time_tracker_sessions', {
           filter: { taskId, status: 'completed' },
           sort: { startTime: -1 },
           limit: 50,

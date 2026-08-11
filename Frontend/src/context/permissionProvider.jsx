@@ -49,7 +49,7 @@ const PermissionContext = createContext({
   canAll: () => false,
   hasCapability: () => false,
   canRenderMenu: () => false,
-  refresh: () => {}
+  refresh: () => { }
 });
 
 export const PermissionProvider = ({ children }) => {
@@ -253,24 +253,24 @@ export const PermissionProvider = ({ children }) => {
     [state.permissions, state.isSuperAdmin]
   );
 
-const normalizeCap = (cap) => {
-  if (!cap) return '';
-  let key = (typeof cap === 'string' ? cap : (cap.key || cap.name || '')).toLowerCase().trim();
-  if (key.includes(':')) {
-    const parts = key.split(':');
-    let module = parts[0];
-    if (module.endsWith('s') && module !== 'hrms' && module !== 'crm' && module !== 'status') {
-      module = module.slice(0, -1);
+  const normalizeCap = (cap) => {
+    if (!cap) return '';
+    let key = (typeof cap === 'string' ? cap : (cap.key || cap.name || '')).toLowerCase().trim();
+    if (key.includes(':')) {
+      const parts = key.split(':');
+      let module = parts[0];
+      if (module.endsWith('s') && module !== 'hrms' && module !== 'crm' && module !== 'status') {
+        module = module.slice(0, -1);
+      }
+      return `${module}:${parts[1]}`;
     }
-    return `${module}:${parts[1]}`;
-  }
-  return key;
-};
+    return key;
+  };
 
   /**
    * Check if the current user has a specific UI capability (CBAC).
    * Use this for in-page button/feature visibility controlled by the
-   * Designation Permissions page (not AccessPolicies).
+   * Designation Permissions page (not access_policies).
    *
    * @param {string} capabilityKey - e.g. "Sidebar:create", "Feed:view"
    * @returns {boolean}

@@ -16,4 +16,4 @@ const CRMActivitySchema = new mongoose.Schema({
 
 CRMActivitySchema.index({ clientId: 1, timestamp: -1 });
 
-export default mongoose.model('crmactivities', CRMActivitySchema);
+export default mongoose.model('crm_activities', CRMActivitySchema);

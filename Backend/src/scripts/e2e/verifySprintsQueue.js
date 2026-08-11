@@ -11,7 +11,7 @@ dns.setServers(["8.8.8.8", "1.1.1.1", "8.8.4.4"]);
 dotenv.config();
 
 import "../models/Collection.js";
-import { syncTaskQueueAssignment } from "../services/employeetaskqueues.js";
+import { syncTaskQueueAssignment } from "../services/employee_task_queues.js";
 import approvalEngine from "../utils/approval/approvalEngine.js";
 
 const MONGO_URI = process.env.MONGODB_URI || process.env.MONGO_URI;
@@ -39,26 +39,26 @@ async function runTest() {
     client = await models.clients.create({
       name: "Test Client",
       Status: "Active",
-      projectTypes: []
+      project_types: []
     });
   }
 
   // 3. Create a test projectType & link to client
-  let projectType = await models.projecttypes.findOne();
+  let projectType = await models.project_types.findOne();
   if (!projectType) {
-    projectType = await models.projecttypes.create({ name: "Software Development" });
+    projectType = await models.project_types.create({ name: "Software Development" });
   }
-  if (!client.projectTypes.map(id => id.toString()).includes(projectType._id.toString())) {
+  if (!client.project_types.map(id => id.toString()).includes(projectType._id.toString())) {
     await models.clients.updateOne(
       { _id: client._id },
-      { $addToSet: { projectTypes: projectType._id } }
+      { $addToSet: { project_types: projectType._id } }
     );
   }
 
   // 4. Fetch or create a taskType
-  let taskType = await models.tasktypes.findOne();
+  let taskType = await models.task_types.findOne();
   if (!taskType) {
-    taskType = await models.tasktypes.create({ name: "Coding" });
+    taskType = await models.task_types.create({ name: "Coding" });
   }
 
   // 5. Create test tasks
@@ -92,7 +92,7 @@ async function runTest() {
   await syncTaskQueueAssignment(taskB._id, [employee._id], []);
 
   // 7. Verify EmployeeTaskQueue updated with denormalized fields
-  const queueDoc = await models.employeetaskqueues.findOne({ employeeId: employee._id });
+  const queueDoc = await models.employee_task_queues.findOne({ employeeId: employee._id });
   if (!queueDoc || queueDoc.queue.length < 2) {
     throw new Error("❌ Verification Failed: Tasks were not synchronized into employee's task queue.");
   }
@@ -126,7 +126,7 @@ async function runTest() {
     }
   ];
 
-  const reqDoc = await models.employeetaskqueuerequests.create({
+  const reqDoc = await models.employee_task_queue_requests.create({
     employeeId: employee._id,
     departmentId: employee.professionalInfo?.department || null,
     requestedQueue: requestBody,
@@ -134,7 +134,7 @@ async function runTest() {
   });
 
   // Initialize approval flow manually for verification
-  await approvalEngine.initializeWorkflow("employeetaskqueuerequests", reqDoc);
+  await approvalEngine.initializeWorkflow("employee_task_queue_requests", reqDoc);
   console.log(`  Approval request initialized (ID: ${reqDoc._id}) with status "${reqDoc.status}"`);
 
   // 9. Advance and approve request
@@ -149,10 +149,10 @@ async function runTest() {
 
   if (result.finalized && result.status === "Approved") {
     // Commit the queue changes manually like in the service hook
-    const session = await models.employeetaskqueues.startSession();
+    const session = await models.employee_task_queues.startSession();
     try {
       await session.withTransaction(async () => {
-        await models.employeetaskqueues.findOneAndUpdate(
+        await models.employee_task_queues.findOneAndUpdate(
           { employeeId: reqDoc.employeeId },
           {
             $set: {
@@ -175,7 +175,7 @@ async function runTest() {
   }
 
   // 10. Verify final queue order
-  const finalQueue = await models.employeetaskqueues.findOne({ employeeId: employee._id });
+  const finalQueue = await models.employee_task_queues.findOne({ employeeId: employee._id });
   if (finalQueue.queue[0].taskId.toString() !== taskB._id.toString()) {
     throw new Error("❌ Verification Failed: Queue swap was not committed after approval.");
   }
@@ -189,8 +189,8 @@ async function runTest() {
   console.log("  🧹 Cleaning up test documents...");
   await models.tasks.deleteOne({ _id: taskA._id });
   await models.tasks.deleteOne({ _id: taskB._id });
-  await models.employeetaskqueues.deleteOne({ employeeId: employee._id });
-  await models.employeetaskqueuerequests.deleteOne({ _id: reqDoc._id });
+  await models.employee_task_queues.deleteOne({ employeeId: employee._id });
+  await models.employee_task_queue_requests.deleteOne({ _id: reqDoc._id });
 
   await mongoose.disconnect();
   console.log("🏁 Backend verification checks PASSED successfully!");

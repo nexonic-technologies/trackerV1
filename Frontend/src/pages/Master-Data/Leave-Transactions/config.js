@@ -3,9 +3,9 @@ import { buildSimpleModule } from "../buildSimpleModule";
 // We define a dummy field list since it's read-only, we won't use the form.
 const dummyFields = [];
 
-export const leaveTransactionsConfig = buildSimpleModule({
+export const leave_transactionsConfig = buildSimpleModule({
   folder: "Leave-Transactions",
-  model: "leavetransactions",
+  model: "leave_transactions",
   title: "Leave Transactions",
   singularName: "Leave Transaction",
   fields: dummyFields,

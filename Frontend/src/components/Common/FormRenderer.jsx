@@ -79,8 +79,15 @@ const SearchableSelect = ({ options = [], value, onChange, multiple, labelField,
   };
 
   const getLabel = (opt) => {
-    if (typeof opt === 'string') return opt;
-    return opt?.[labelField] || opt?.[fieldName] || opt?.name || "";
+    if (!opt) return "";
+    if (typeof opt === 'object') {
+      return opt?.[labelField] || opt?.[fieldName] || opt?.name || opt?.title || opt?.label || opt?._id || "";
+    }
+    const match = options.find(o => (o?._id || o?.id || o?.value) === opt);
+    if (match) {
+      return match[labelField] || match[fieldName] || match.name || match.title || match.label || opt;
+    }
+    return opt;
   };
 
   const filtered = options.filter((opt) =>
@@ -144,6 +151,7 @@ const SearchableSelect = ({ options = [], value, onChange, multiple, labelField,
               <div className="flex items-center gap-2 px-2.5 h-9 bg-surface-1 border border-hairline rounded-tracker-sm">
                 <Search className="h-3.5 w-3.5 text-ink-subtle flex-shrink-0" />
                 <input type="text" value={search} onChange={(e) => setSearch(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
                   placeholder="Search..." autoFocus
                   className="flex-1 bg-transparent text-[13px] text-ink placeholder:text-ink-subtle focus:outline-none" />
                 {search && <X className="h-3 w-3 text-ink-subtle cursor-pointer hover:text-ink" onClick={() => setSearch("")} />}
@@ -552,14 +560,6 @@ const FormRenderer = ({
       : fields;
 
   useEffect(() => {
-    if (recordId && data) {
-      baselineRef.current = structuredClone(data);
-      setFormData(structuredClone(data));
-      setChangedFields({});
-    }
-  }, [recordId, data]);
-
-  useEffect(() => {
     const defaults = {};
     fields.forEach((field) => {
       if (field.default !== undefined) defaults[field.name] = field.default;
@@ -571,7 +571,25 @@ const FormRenderer = ({
         defaults[field.name] = [newItem];
       }
     });
-    setFormData((prev) => ({ ...defaults, ...data, ...prev }));
+
+    if (data && (data._id || data.id || Object.keys(data).length > 0)) {
+      const merged = { ...defaults, ...data };
+      baselineRef.current = structuredClone(merged);
+      setFormData(merged);
+      setChangedFields({});
+    } else {
+      setFormData((prev) => ({ ...defaults, ...prev }));
+    }
+
+    // Auto-fetch options for AutoComplete fields with pre-filled values on load
+    fields.forEach(f => {
+      if (f.type === "AutoComplete" && f.source) {
+        const val = getNestedValue(data, f.name);
+        if (val) {
+          handlePopulate(f);
+        }
+      }
+    });
   }, [fields, data]);
 
   const update = (name, value) => {
@@ -985,19 +1003,14 @@ const FormRenderer = ({
     const changedKeys = Object.keys(changedFields);
 
     let payload = cleanData;
-    if (isEdit) {
-      if (changedKeys.length === 0) {
-        toast("No changes to save");
-        return;
-      }
-      payload = buildDirtyPatch(
+    if (isEdit && changedKeys.length > 0) {
+      const patch = buildDirtyPatch(
         baselineRef.current || data,
         formData,
         changedKeys
       );
-      if (Object.keys(payload).length === 0) {
-        toast("No changes to save");
-        return;
+      if (Object.keys(patch).length > 0) {
+        payload = patch;
       }
     }
 

@@ -5,6 +5,7 @@
  */
 import models from "../../models/Collection.js";
 
+
 export async function resolveHolidaysForRange(startDate, endDate) {
   try {
     const list = await models.holidays.find({

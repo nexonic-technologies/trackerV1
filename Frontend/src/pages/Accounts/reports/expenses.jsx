@@ -25,7 +25,7 @@ function formatCurrency(amount) {
 export default function ExpenseReportsPage() {
   const [loading, setLoading] = useState(true);
   const [expenses, setExpenses] = useState([]);
-  const [periodClosures, setPeriodClosures] = useState([]);
+  const [period_closures, setperiod_closures] = useState([]);
   const [filterPeriod, setFilterPeriod] = useState("");
   const [filterStatus, setFilterStatus] = useState("");
 
@@ -33,11 +33,11 @@ export default function ExpenseReportsPage() {
     try {
       setLoading(true);
       const [closuresRes, expensesRes] = await Promise.all([
-        axiosInstance.post("/populate/read/periodclosures", { limit: 1000, sort: { createdAt: -1 } }),
+        axiosInstance.post("/populate/read/period_closures", { limit: 1000, sort: { createdAt: -1 } }),
         axiosInstance.post("/populate/read/expenses", { limit: 1000, sort: { createdAt: -1 } })
       ]);
 
-      setPeriodClosures(closuresRes.data?.data || []);
+      setperiod_closures(closuresRes.data?.data || []);
       setExpenses(expensesRes.data?.data || []);
     } catch (error) {
       toast.error("Failed to load expense reports data");
@@ -55,7 +55,7 @@ export default function ExpenseReportsPage() {
     if (!date) return { locked: false, closure: null };
 
     const targetDate = new Date(date);
-    const closure = periodClosures.find((c) => {
+    const closure = period_closures.find((c) => {
       const start = new Date(c.startDate);
       const end = new Date(c.endDate);
       return (
@@ -74,7 +74,7 @@ export default function ExpenseReportsPage() {
     return true;
   });
 
-  const periodOptions = [...new Set(periodClosures.map((c) => c.periodLabel))].filter(Boolean);
+  const periodOptions = [...new Set(period_closures.map((c) => c.periodLabel))].filter(Boolean);
 
   if (loading) {
     return (

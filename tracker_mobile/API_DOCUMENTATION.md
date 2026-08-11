@@ -12,7 +12,7 @@ Instead of having hundreds of static routes, the backend uses a generic **Access
 
 ### Dynamic Variables
 *   `action`: Can be `read`, `create`, `update`, `delete`, `bulk-upsert`, or `statistics`.
-*   `model`: The name of the database collection in lowercase plural (e.g., `tickets`, `tasks`, `dailyactivities`, `employees`, `clients`, `tasktypes`).
+*   `model`: The name of the database collection in lowercase plural (e.g., `tickets`, `tasks`, `daily_activities`, `employees`, `clients`, `task_types`).
 
 ---
 
@@ -147,7 +147,7 @@ All populate endpoints return a unified JSON response payload:
 ### D. Daily Activity (Daily Tracker)
 *   **Read Daily Logged Activities**
     *   **Method:** `POST`
-    *   **URL:** `/api/populate/read/dailyactivities`
+    *   **URL:** `/api/populate/read/daily_activities`
     *   **Payload:**
         ```json
         {
@@ -168,7 +168,7 @@ All populate endpoints return a unified JSON response payload:
 
 *   **Log Activity**
     *   **Method:** `POST`
-    *   **URL:** `/api/populate/create/dailyactivities`
+    *   **URL:** `/api/populate/create/daily_activities`
     *   **Payload:**
         ```json
         {
@@ -187,9 +187,9 @@ All populate endpoints return a unified JSON response payload:
 *   **Read Clients & Sub Project Types**
     *   **Method:** `GET`
     *   **URL:** `/api/populate/read/clients`
-    *   **Query Params:** `populateFields={"projectTypes":"name"}` (Returns all clients with their child project lists).
+    *   **Query Params:** `populateFields={"project_types":"name"}` (Returns all clients with their child project lists).
 
 *   **Read Task Types**
     *   **Method:** `GET`
-    *   **URL:** `/api/populate/read/tasktypes`
+    *   **URL:** `/api/populate/read/task_types`
     *   *(Populates basic task category IDs and display names)*

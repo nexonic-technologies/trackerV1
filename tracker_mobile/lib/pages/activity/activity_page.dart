@@ -41,8 +41,8 @@ class _ActivityPageState extends State<ActivityPage> {
 
   // Dropdown list data
   List<Map<String, dynamic>> _clients = [];
-  List<Map<String, dynamic>> _projectTypesForSelectedClient = [];
-  List<Map<String, dynamic>> _taskTypes = [];
+  List<Map<String, dynamic>> _project_typesForSelectedClient = [];
+  List<Map<String, dynamic>> _task_types = [];
 
   // Form selections
   Map<String, dynamic>? _selectedClient;
@@ -76,18 +76,18 @@ class _ActivityPageState extends State<ActivityPage> {
   Future<void> _loadFormData() async {
     setState(() => _loadingData = true);
     try {
-      // 1. Fetch active clients with populated projectTypes
+      // 1. Fetch active clients with populated project_types
       final clientRes = await _api.readModel(
         'clients',
         query: {
           'filter': {'Status': 'Active'},
-          'populateFields': {'projectTypes': 'name'},
+          'populateFields': {'project_types': 'name'},
         },
       );
 
       // 2. Fetch active task types
       final taskTypeRes = await _api.readModel(
-        'tasktypes',
+        'task_types',
         query: {
           'filter': {'isActive': true},
         },
@@ -101,12 +101,12 @@ class _ActivityPageState extends State<ActivityPage> {
         clientList = rawClients['data'] as List;
       }
 
-      final rawTaskTypes = taskTypeRes.data;
+      final rawtask_types = taskTypeRes.data;
       List taskTypeList = [];
-      if (rawTaskTypes is List) {
-        taskTypeList = rawTaskTypes;
-      } else if (rawTaskTypes is Map && rawTaskTypes['data'] is List) {
-        taskTypeList = rawTaskTypes['data'] as List;
+      if (rawtask_types is List) {
+        taskTypeList = rawtask_types;
+      } else if (rawtask_types is Map && rawtask_types['data'] is List) {
+        taskTypeList = rawtask_types['data'] as List;
       }
 
       if (mounted) {
@@ -114,7 +114,7 @@ class _ActivityPageState extends State<ActivityPage> {
           _clients = clientList
               .map((e) => Map<String, dynamic>.from(e))
               .toList();
-          _taskTypes = taskTypeList
+          _task_types = taskTypeList
               .map((e) => Map<String, dynamic>.from(e))
               .toList();
         });
@@ -136,7 +136,7 @@ class _ActivityPageState extends State<ActivityPage> {
 
     try {
       final res = await _api.readModel(
-        'dailyactivities',
+        'daily_activities',
         query: {
           'filter': {
             'user': user.id,
@@ -195,7 +195,7 @@ class _ActivityPageState extends State<ActivityPage> {
     setState(() => _submitting = true);
     try {
       // The backend buildCreateQuery handles single object or array
-      await _api.createModel('dailyactivities', {
+      await _api.createModel('daily_activities', {
         'client': _selectedClient!['_id'] ?? _selectedClient!['id'],
         'projectType':
             _selectedProjectType!['_id'] ?? _selectedProjectType!['id'],
@@ -210,7 +210,7 @@ class _ActivityPageState extends State<ActivityPage> {
         _selectedClient = null;
         _selectedProjectType = null;
         _selectedTaskType = null;
-        _projectTypesForSelectedClient = [];
+        _project_typesForSelectedClient = [];
       });
 
       await _fetchLogs();
@@ -423,13 +423,13 @@ class _ActivityPageState extends State<ActivityPage> {
                             _selectedClient = client;
                             _selectedProjectType = null;
                             if (client != null &&
-                                client['projectTypes'] is List) {
-                              final pTypes = client['projectTypes'] as List;
-                              _projectTypesForSelectedClient = pTypes
+                                client['project_types'] is List) {
+                              final pTypes = client['project_types'] as List;
+                              _project_typesForSelectedClient = pTypes
                                   .map((e) => Map<String, dynamic>.from(e))
                                   .toList();
                             } else {
-                              _projectTypesForSelectedClient = [];
+                              _project_typesForSelectedClient = [];
                             }
                           });
                         },
@@ -461,7 +461,7 @@ class _ActivityPageState extends State<ActivityPage> {
                             borderRadius: BorderRadius.circular(AppRadius.md),
                           ),
                         ),
-                        items: _projectTypesForSelectedClient.map((pt) {
+                        items: _project_typesForSelectedClient.map((pt) {
                           return DropdownMenuItem<Map<String, dynamic>>(
                             value: pt,
                             child: Text(pt['name'] ?? ''),
@@ -498,7 +498,7 @@ class _ActivityPageState extends State<ActivityPage> {
                             borderRadius: BorderRadius.circular(AppRadius.md),
                           ),
                         ),
-                        items: _taskTypes.map((tt) {
+                        items: _task_types.map((tt) {
                           return DropdownMenuItem<Map<String, dynamic>>(
                             value: tt,
                             child: Text(tt['name'] ?? ''),

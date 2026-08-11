@@ -1,7 +1,7 @@
 // src/utils/financialYear.js
 //
 // Single utility for deriving financial year information from any date.
-// Reads the FY start month from GeneralSettings.finance.financialYearStart.
+// Reads the FY start month from general_settings.finance.financialYearStart.
 //
 // RULE: Never store FY labels ('FY2025-26') on individual documents.
 //       Always derive at query time using these helpers.
@@ -26,9 +26,9 @@
 export function getFYLabel(date, fyStart = 4) {
   const d = new Date(date);
   const month = d.getMonth() + 1; // 1-indexed
-  const year  = d.getFullYear();
+  const year = d.getFullYear();
   const fyStartYear = month >= fyStart ? year : year - 1;
-  const fyEndYear   = fyStartYear + 1;
+  const fyEndYear = fyStartYear + 1;
   return `FY${fyStartYear}-${String(fyEndYear).slice(-2)}`;
 }
 
@@ -39,11 +39,11 @@ export function getFYLabel(date, fyStart = 4) {
  * @returns {{ start: Date, end: Date, label: string }}
  */
 export function getActiveFYRange(fyStart = 4) {
-  const now   = new Date();
+  const now = new Date();
   const month = now.getMonth() + 1;
-  const year  = now.getFullYear();
+  const year = now.getFullYear();
   const fyStartYear = month >= fyStart ? year : year - 1;
-  const fyEndYear   = fyStartYear + 1;
+  const fyEndYear = fyStartYear + 1;
 
   // Start: first day of FY start month
   const start = new Date(fyStartYear, fyStart - 1, 1);
@@ -72,7 +72,7 @@ export function getFYRangeByLabel(fyLabel, fyStart = 4) {
   const match = fyLabel.match(/^FY(\d{4})-\d{2}$/);
   if (!match) throw new Error(`Invalid FY label format: "${fyLabel}". Expected 'FY2025-26'.`);
   const fyStartYear = parseInt(match[1], 10);
-  const fyEndYear   = fyStartYear + 1;
+  const fyEndYear = fyStartYear + 1;
 
   const start = new Date(fyStartYear, fyStart - 1, 1);
   start.setHours(0, 0, 0, 0);
@@ -84,15 +84,15 @@ export function getFYRangeByLabel(fyLabel, fyStart = 4) {
 }
 
 /**
- * Convenience: read fyStart from live GeneralSettings document.
+ * Convenience: read fyStart from live general_settings document.
  * Falls back to 4 (April) if settings not found.
  *
  * @returns {Promise<number>}
  */
 export async function getFYStartFromSettings() {
   try {
-    const { default: GeneralSettings } = await import('../models/GeneralSettings.js');
-    const settings = await GeneralSettings.findOne().select('finance.financialYearStart').lean();
+    const { default: general_settings } = await import('../models/general_settings.js');
+    const settings = await general_settings.findOne().select('finance.financialYearStart').lean();
     return settings?.finance?.financialYearStart ?? 4;
   } catch {
     return 4; // safe fallback

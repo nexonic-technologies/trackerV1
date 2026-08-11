@@ -16,6 +16,7 @@ import {
     SparklesIcon
 } from '@heroicons/react/24/solid';
 import { usePermission } from '../../context/permissionProvider';
+import { useTenant } from '../../context/TenantContext';
 
 // Helper to clean ObjectId strings
 const getCleanId = (id) => {
@@ -28,6 +29,7 @@ const getCleanId = (id) => {
 
 export default function DesignationPermissions() {
     const { refresh: refreshPermissions } = usePermission();
+    const { enabledModules } = useTenant();
     
     // UI state
     const [granteeType, setGranteeType] = useState('role');
@@ -73,12 +75,24 @@ export default function DesignationPermissions() {
                 setDesignations(designationsData);
                 setCapabilities(capsData);
                 
-                // Process sidebars into parent-child tree
-                const rawSidebars = (sidebarRes.data?.data || []).map(item => ({
-                    ...item,
-                    _id: getCleanId(item._id),
-                    parentId: item.parentId ? getCleanId(item.parentId) : null
-                }));
+                // Process sidebars into parent-child tree filtered by provisioned enabledModules
+                const rawSidebars = (sidebarRes.data?.data || [])
+                    .filter(item => {
+                        if (!enabledModules || !Array.isArray(enabledModules) || enabledModules.includes('*')) return true;
+                        const key = (item.moduleKey || item.moduleId?.moduleId || item.moduleId || '').toString().toLowerCase();
+                        const title = (item.title || '').toString().toLowerCase();
+                        const route = (item.mainRoute || '').toString().toLowerCase();
+                        if (!key || key === 'core' || key === 'dashboard' || key === 'profile' || key === 'settings') return true;
+                        return enabledModules.some(m => {
+                            const modKey = m.toString().toLowerCase();
+                            return key.includes(modKey) || modKey.includes(key) || title.includes(modKey) || route.includes(modKey);
+                        });
+                    })
+                    .map(item => ({
+                        ...item,
+                        _id: getCleanId(item._id),
+                        parentId: item.parentId ? getCleanId(item.parentId) : null
+                    }));
 
                 const parents = rawSidebars.filter(s => s.isParent || !s.parentId).sort((a, b) => (a.order || 0) - (b.order || 0));
                 const children = rawSidebars.filter(s => s.parentId);

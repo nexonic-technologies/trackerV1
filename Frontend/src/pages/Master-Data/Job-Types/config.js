@@ -17,7 +17,7 @@ export const jobTypeFormFields = [
     name: "categoryId",
     label: "Job Category",
     type: "AutoComplete",
-    source: "/populate/read/jobcategories",
+    source: "/populate/read/job_categories",
     labelField: "name",
     fieldName: "name",
     valueField: "_id",
@@ -66,15 +66,15 @@ export const jobTypeFormFields = [
   statusField,
 ];
 
-export const jobTypeSubmit = { text: "Save Job Type", color: "blue" };
+export const job_typesubmit = { text: "Save Job Type", color: "blue" };
 
-export const jobTypesConfig = buildSimpleModule({
+export const job_typesConfig = buildSimpleModule({
   folder: "Job-Types",
-  model: "jobtypes",
+  model: "job_types",
   title: "Job Types",
   singularName: "Job Type",
   fields: jobTypeFormFields,
-  submitButton: jobTypeSubmit,
+  submitButton: job_typesubmit,
   list: {
     hiddenColumns: ["metaStatus", "allowedDesignations", "requiredSkillLevel"],
   },

@@ -13,10 +13,10 @@ const ExternalTicketView = () => {
         try {
             const [ticketRes, configRes] = await Promise.all([
                 axiosInstance.get(`/populate/read/tickets/${ticketId}`),
-                axiosInstance.post(`/populate/read/statusconfigs`, { filter: { modelName: 'tickets' } })
+                axiosInstance.post(`/populate/read/status_configss`, { filter: { modelName: 'tickets' } })
             ]);
             setTicket(ticketRes.data.data);
-            
+
             if (configRes.data.data && configRes.data.data.length > 0) {
                 const config = configRes.data.data[0];
                 const colorsMap = {};
@@ -43,7 +43,7 @@ const ExternalTicketView = () => {
                 className: 'bg-gray-50 border'
             };
         }
-        
+
         const colors = {
             'Open': 'bg-blue-50 text-blue-700 border-blue-200',
             'In Progress': 'bg-orange-50 text-orange-700 border-orange-200',
@@ -80,7 +80,7 @@ const ExternalTicketView = () => {
                     {(() => {
                         const styleInfo = getStatusStyle(ticket.status);
                         return (
-                            <span 
+                            <span
                                 className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium border ${styleInfo.className}`}
                                 style={styleInfo.style}
                             >

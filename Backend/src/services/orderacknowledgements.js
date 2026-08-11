@@ -1,11 +1,11 @@
-export default function orderacknowledgements() {
+export default function order_acknowledgements() {
   return {
     async beforeCreate(ctx) {
       const { body, userId } = ctx;
       const { default: models } = await import('../models/Collection.js');
 
       // Auto-generate orderNumber
-      const count = await models.orderacknowledgements.countDocuments();
+      const count = await models.order_acknowledgements.countDocuments();
       body.orderNumber = `ORD-${String(count + 1).padStart(6, '0')}`;
       body.salesPerson = userId;
 
@@ -15,7 +15,7 @@ export default function orderacknowledgements() {
         if (!quotation) {
           throw new Error('Linked quotation not found');
         }
-        
+
         // Populate modules if not already provided
         if (!body.modules || body.modules.length === 0) {
           body.modules = quotation.lineItems
@@ -37,7 +37,7 @@ export default function orderacknowledgements() {
     async beforeUpdate(ctx) {
       const { body, docId, userId } = ctx;
       const { default: models } = await import('../models/Collection.js');
-      const order = await models.orderacknowledgements.findById(docId);
+      const order = await models.order_acknowledgements.findById(docId);
       if (!order) return;
 
       // Block structural updates if client approved or cancelled
@@ -51,8 +51,8 @@ export default function orderacknowledgements() {
       }
 
       // Check transition to Client Approved or Active
-      const isApprovedTransition = (body.status === 'Client Approved' || body.status === 'Active') && 
-                                   (order.status !== 'Client Approved' && order.status !== 'Active');
+      const isApprovedTransition = (body.status === 'Client Approved' || body.status === 'Active') &&
+        (order.status !== 'Client Approved' && order.status !== 'Active');
 
       if (isApprovedTransition) {
         // Stamp who completed/approved
@@ -64,7 +64,7 @@ export default function orderacknowledgements() {
     async afterUpdate(ctx) {
       const { docId, body, userId } = ctx;
       const { default: models } = await import('../models/Collection.js');
-      const order = await models.orderacknowledgements.findById(docId);
+      const order = await models.order_acknowledgements.findById(docId);
       if (!order) return;
 
       // Check if status is transitioning to Client Approved or Active
@@ -76,11 +76,11 @@ export default function orderacknowledgements() {
         if (client) {
           client.Status = 'Active';
 
-          // 2. Push approved projectTypes/modules to client
-          const currentProjectTypes = client.projectTypes.map(id => id.toString());
+          // 2. Push approved project_types/modules to client
+          const currentproject_types = client.project_types.map(id => id.toString());
           order.modules.forEach(mod => {
-            if (mod.projectTypeId && !currentProjectTypes.includes(mod.projectTypeId.toString())) {
-              client.projectTypes.push(mod.projectTypeId);
+            if (mod.projectTypeId && !currentproject_types.includes(mod.projectTypeId.toString())) {
+              client.project_types.push(mod.projectTypeId);
             }
           });
 
@@ -88,18 +88,18 @@ export default function orderacknowledgements() {
         }
 
         // 3. Check and create Client Ledger entry (Credit = amount owed by client)
-        const existingLedger = await models.clientledgers.findOne({
-          referenceModel: 'orderacknowledgements',
+        const existingLedger = await models.clients_ledgers.findOne({
+          referenceModel: 'order_acknowledgements',
           referenceId: order._id
         });
 
         if (!existingLedger) {
           // Trigger runningBalance and record creation via helper or direct create
-          await models.clientledgers.create({
+          await models.clients_ledgers.create({
             clientId: order.clientId,
             type: 'Credit',
             amount: order.totalOrderValue,
-            referenceModel: 'orderacknowledgements',
+            referenceModel: 'order_acknowledgements',
             referenceId: order._id,
             description: `Order approved: ${order.orderNumber}`,
             narration: `Line modules: ${order.modules.map(m => m.description || 'Module').join(', ')}`,

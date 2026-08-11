@@ -11,4 +11,4 @@ const NotificationDeliverySchema = new mongoose.Schema({
   error: { type: String }
 }, { timestamps: true });
 
-export default mongoose.model('notificationdeliveries', NotificationDeliverySchema);
+export default mongoose.model('notification_deliveries', NotificationDeliverySchema);

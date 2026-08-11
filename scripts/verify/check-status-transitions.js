@@ -18,14 +18,14 @@ const MONGO_URI = process.env.MONGO_URI || 'mongodb://localhost:27017/tracker';
 
 function extractStatusLiterals(content) {
   const statuses = new Set();
-  
+
   // Match assignments like status: 'Pending' or status = 'Pending'
   const assignRegex = /\bstatus\s*[:=]\s*['"]([^'"]+)['"]/g;
   let match;
   while ((match = assignRegex.exec(content)) !== null) {
     statuses.add(match[1]);
   }
-  
+
   // Match comparisons like status === 'Approved'
   const compareRegex = /\bstatus\s*(===|!==|==|!=)\s*['"]([^'"]+)['"]/g;
   while ((match = compareRegex.exec(content)) !== null) {
@@ -63,14 +63,14 @@ function getModelNameFromFilename(filename) {
   const map = {
     'attendances': 'attendances',
     'attendanceservice': 'attendances',
-    'timetrackersessions': 'timetrackersessions',
+    'time_tracker_sessions': 'time_tracker_sessions',
     'leaves': 'leaves',
     'tasks': 'tasks',
     'tickets': 'tickets',
     'sprints': 'sprints',
-    'compoffrequests': 'compoffrequests',
-    'wfhrequests': 'wfhrequests',
-    'payrollruns': 'payrollruns',
+    'comp_off_requests': 'comp_off_requests',
+    'wfh_requests': 'wfh_requests',
+    'payroll_runs': 'payroll_runs',
     'payrolls': 'payrolls'
   };
   return map[base] || base;
@@ -78,17 +78,17 @@ function getModelNameFromFilename(filename) {
 
 async function checkStatusTransitions() {
   console.log('=== Starting Status Transitions Validation ===');
-  
+
   let dbConnected = false;
-  let statusConfigs = [];
+  let status_configss = [];
 
   try {
     await mongoose.connect(MONGO_URI);
     dbConnected = true;
     console.log('✓ Connected to MongoDB to load status configs.');
-    
+
     // Fetch all status configs
-    statusConfigs = await mongoose.connection.db.collection('statusconfigs').find({}).toArray();
+    status_configss = await mongoose.connection.db.collection('status_configss').find({}).toArray();
   } catch (err) {
     console.warn('🟠 Warning: Could not connect to MongoDB. Transition check will be skipped or mock validated.', err.message);
   }
@@ -104,7 +104,7 @@ async function checkStatusTransitions() {
 
   // Build a lookup map of modelName -> Set of valid status keys
   const configMap = new Map();
-  statusConfigs.forEach(config => {
+  status_configss.forEach(config => {
     const keys = new Set();
     if (Array.isArray(config.metaStatuses)) {
       config.metaStatuses.forEach(s => keys.add(s.key));
@@ -125,7 +125,7 @@ async function checkStatusTransitions() {
         const validStatuses = configMap.get(modelName);
 
         if (dbConnected && !validStatuses) {
-          console.log(`🟠 Warning: No StatusConfig defined in database for modelName "${modelName}" (file: ${file})`);
+          console.log(`🟠 Warning: No status_configs defined in database for modelName "${modelName}" (file: ${file})`);
           warnings++;
           continue;
         }

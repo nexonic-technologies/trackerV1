@@ -1,4 +1,4 @@
 import { createListPage } from "../_simpleModuleFactory";
-import { leaveTypesConfig } from "./config";
+import { leave_typesConfig } from "./config";
 
-export default createListPage(leaveTypesConfig);
+export default createListPage(leave_typesConfig);

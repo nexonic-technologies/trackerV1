@@ -60,10 +60,10 @@ export default function TicketView({ ticket, onEdit, onBack }: any) {
   }, [ticket]);
 
   useEffect(() => {
-    const fetchStatusConfigs = async () => {
+    const fetchstatus_configss = async () => {
       try {
         const token = localStorage.getItem('agentToken') || '';
-        const res = await fetch('/api/statusconfigs', {
+        const res = await fetch('/api/status_configss', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -91,7 +91,7 @@ export default function TicketView({ ticket, onEdit, onBack }: any) {
       }
     };
 
-    fetchStatusConfigs();
+    fetchstatus_configss();
   }, []);
 
   const getStatusStyle = (status: string) => {

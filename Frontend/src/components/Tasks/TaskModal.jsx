@@ -79,7 +79,7 @@ const TaskModal = ({ task, onClose, onUpdate }) => {
 
   const fetchEmployees = async () => {
     try {
-      const response = await axiosInstance.post('/populate/read/employees', {fields: "basicInfo.firstName,basicInfo.lastName"});
+      const response = await axiosInstance.post('/populate/read/employees', { fields: "basicInfo.firstName,basicInfo.lastName" });
       setEmployees(response.data.data || []);
     } catch (error) {
       console.error('Error fetching employees:', error);
@@ -95,7 +95,7 @@ const TaskModal = ({ task, onClose, onUpdate }) => {
       const populateFields = {
         "comments.commentedBy": "basicInfo.firstName,basicInfo.lastName"
       };
-      const url = `/populate/read/commentsthreads/${threadId}`;
+      const url = `/populate/read/comments_threads/${threadId}`;
       const response = await axiosInstance.post(url, { populateFields });
 
       const commentsWithUsers = await Promise.all(
@@ -215,7 +215,7 @@ const TaskModal = ({ task, onClose, onUpdate }) => {
       }
 
       const finalThreadId = typeof task.commentsThread === 'object' ? task.commentsThread._id : task.commentsThread;
-      await axiosInstance.put(`/populate/update/commentsthreads/${finalThreadId}`, {
+      await axiosInstance.put(`/populate/update/comments_threads/${finalThreadId}`, {
         $push: {
           comments: {
             commentedBy: user.id,
@@ -538,7 +538,7 @@ const TaskModal = ({ task, onClose, onUpdate }) => {
                   <p className="text-xs text-gray-500 mb-1">Created By</p>
                   <p title="Created By" className="font-medium">{formData.createdBy?.basicInfo?.firstName} {formData.createdBy?.basicInfo?.lastName}</p>
                 </div>
-                
+
                 <div>
                   <p className="text-xs text-gray-500 mb-1">Client</p>
                   <p title="Client Name" className="font-medium">{formData.clientId?.name || 'N/A'}</p>

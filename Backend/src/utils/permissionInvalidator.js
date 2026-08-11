@@ -1,10 +1,10 @@
 // src/utils/permissionInvalidator.js
 //
 // Invalidates the in-memory permission cache and notifies connected clients
-// via Socket.io when AccessPolicies or Roles change.
+// via Socket.io when access_policies or Roles change.
 //
 // Call invalidatePermissions() from service hooks (afterUpdate, afterCreate, afterDelete)
-// on AccessPolicies and Roles.
+// on access_policies and Roles.
 
 import { setCache, getCacheVersion } from "./cache.js";
 
@@ -34,8 +34,17 @@ export async function invalidatePermissions(roleId = null) {
     const rolesToInvalidate = Array.from(pendingRoleIds);
     pendingRoleIds.clear();
 
-    // 1. Refresh in-memory cache (re-reads AccessPolicies + Roles from DB once)
+    // 1. Refresh in-memory cache (re-reads access_policies + Roles from DB once)
     await setCache();
+
+    try {
+      const { clearNavigationCache } = await import("./contextBuilder.js");
+      if (rolesToInvalidate.includes("all")) {
+        clearNavigationCache(null);
+      } else {
+        rolesToInvalidate.forEach((rId) => clearNavigationCache(rId));
+      }
+    } catch (_) { }
 
     const version = getCacheVersion();
 

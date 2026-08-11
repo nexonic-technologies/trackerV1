@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const emailConfigSchema = new mongoose.Schema({
+const email_configSchema = new mongoose.Schema({
   enabled: {
     type: Boolean,
     default: true,
@@ -49,15 +49,15 @@ const emailConfigSchema = new mongoose.Schema({
   }
 }, {
   timestamps: true,
-  collection: 'emailconfigs'
+  collection: 'email_configs'
 });
 
 // Ensure only one email config exists
-emailConfigSchema.pre('save', async function(next) {
+email_configSchema.pre('save', async function (next) {
   if (this.isNew) {
     await this.constructor.deleteMany({});
   }
   next();
 });
 
-export default mongoose.model("EmailConfig", emailConfigSchema);
+export default mongoose.model("email_config", email_configSchema);

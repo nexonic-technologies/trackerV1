@@ -136,7 +136,9 @@ class _CrmTabState extends State<CrmTab> {
                       hintText: 'Search leads, contacts, orders...',
                       hintStyle: TextStyle(
                         fontSize: 14,
-                        color: isDark ? AppColors.darkInkSubtle : AppColors.inkSubtle,
+                        color: isDark
+                            ? AppColors.darkInkSubtle
+                            : AppColors.inkSubtle,
                       ),
                       border: InputBorder.none,
                     ),
@@ -150,7 +152,9 @@ class _CrmTabState extends State<CrmTab> {
                     },
                     child: Icon(
                       Icons.cancel_rounded,
-                      color: isDark ? AppColors.darkInkSubtle : AppColors.inkSubtle,
+                      color: isDark
+                          ? AppColors.darkInkSubtle
+                          : AppColors.inkSubtle,
                       size: 20,
                     ),
                   ),
@@ -169,7 +173,9 @@ class _CrmTabState extends State<CrmTab> {
                     Icon(
                       Icons.work_off_outlined,
                       size: 48,
-                      color: isDark ? AppColors.darkInkSubtle : AppColors.inkSubtle,
+                      color: isDark
+                          ? AppColors.darkInkSubtle
+                          : AppColors.inkSubtle,
                     ),
                     const SizedBox(height: 12),
                     Text(
@@ -177,7 +183,9 @@ class _CrmTabState extends State<CrmTab> {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
-                        color: isDark ? AppColors.darkInkSubtle : AppColors.inkMuted,
+                        color: isDark
+                            ? AppColors.darkInkSubtle
+                            : AppColors.inkMuted,
                       ),
                     ),
                   ],
@@ -192,7 +200,9 @@ class _CrmTabState extends State<CrmTab> {
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.8,
-                  color: isDark ? AppColors.darkInkSubtle : AppColors.inkTertiary,
+                  color: isDark
+                      ? AppColors.darkInkSubtle
+                      : AppColors.inkTertiary,
                 ),
               ),
               const SizedBox(height: 10),
@@ -200,7 +210,7 @@ class _CrmTabState extends State<CrmTab> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: entry.value.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (context, idx) {
                   final item = entry.value[idx];
                   return InkWell(
@@ -208,11 +218,17 @@ class _CrmTabState extends State<CrmTab> {
                       if (item['title'] == 'Customer Contacts') {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const CrmContactsPage()),
+                          MaterialPageRoute(
+                            builder: (_) => const CrmContactsPage(),
+                          ),
                         );
                       } else {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('${item['title']} feature opening...')),
+                          SnackBar(
+                            content: Text(
+                              '${item['title']} feature opening...',
+                            ),
+                          ),
                         );
                       }
                     },
@@ -223,7 +239,9 @@ class _CrmTabState extends State<CrmTab> {
                         color: isDark ? AppColors.darkSurface0 : Colors.white,
                         borderRadius: BorderRadius.circular(16.0),
                         border: Border.all(
-                          color: isDark ? AppColors.darkBorder : const Color(0xFFF1F5F9),
+                          color: isDark
+                              ? AppColors.darkBorder
+                              : const Color(0xFFF1F5F9),
                         ),
                       ),
                       child: Row(
@@ -233,7 +251,9 @@ class _CrmTabState extends State<CrmTab> {
                             height: 44,
                             decoration: BoxDecoration(
                               color: isDark
-                                  ? (item['color'] as Color).withValues(alpha: 0.18)
+                                  ? (item['color'] as Color).withValues(
+                                      alpha: 0.18,
+                                    )
                                   : (item['bgColor'] as Color),
                               borderRadius: BorderRadius.circular(12.0),
                             ),
@@ -255,7 +275,9 @@ class _CrmTabState extends State<CrmTab> {
                                   style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
-                                    color: isDark ? Colors.white : const Color(0xFF0F172A),
+                                    color: isDark
+                                        ? Colors.white
+                                        : const Color(0xFF0F172A),
                                   ),
                                 ),
                                 const SizedBox(height: 2),
@@ -263,7 +285,9 @@ class _CrmTabState extends State<CrmTab> {
                                   item['subtitle'] as String,
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: isDark ? AppColors.darkInkSubtle : AppColors.inkSubtle,
+                                    color: isDark
+                                        ? AppColors.darkInkSubtle
+                                        : AppColors.inkSubtle,
                                   ),
                                 ),
                               ],
@@ -271,7 +295,9 @@ class _CrmTabState extends State<CrmTab> {
                           ),
                           Icon(
                             Icons.chevron_right_rounded,
-                            color: isDark ? AppColors.darkInkSubtle : AppColors.inkTertiary,
+                            color: isDark
+                                ? AppColors.darkInkSubtle
+                                : AppColors.inkTertiary,
                             size: 20,
                           ),
                         ],

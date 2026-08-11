@@ -26,7 +26,7 @@ const ClientLedger = () => {
     loading: true,
     totalOutstanding: 0
   });
-  const [periodClosures, setPeriodClosures] = useState([]);
+  const [period_closures, setperiod_closures] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [typeFilter, setTypeFilter] = useState('ALL'); // 'ALL', 'CR', 'DR'
 
@@ -35,7 +35,7 @@ const ClientLedger = () => {
     if (!date) return { locked: false, closure: null };
 
     const targetDate = new Date(date);
-    const closure = periodClosures.find(c => {
+    const closure = period_closures.find(c => {
       const start = new Date(c.startDate);
       const end = new Date(c.endDate);
       return targetDate >= start && targetDate <= end &&
@@ -62,13 +62,13 @@ const ClientLedger = () => {
           limit: 2000,
           populateFields: { clientId: 'name' }
         }),
-        axiosInstance.post('/populate/read/periodclosures', { limit: 1000, sort: { createdAt: -1 } })
+        axiosInstance.post('/populate/read/period_closures', { limit: 1000, sort: { createdAt: -1 } })
       ]);
 
       const clients = clientsRes.data?.data || [];
       const oas = oasRes.data?.data || [];
       const payments = paymentsRes.data?.data || [];
-      setPeriodClosures(closuresRes.data?.data || []);
+      setperiod_closures(closuresRes.data?.data || []);
 
       // Build client ID -> Name lookup map as fallback
       const clientNameMap = {};

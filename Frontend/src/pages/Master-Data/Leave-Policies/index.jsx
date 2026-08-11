@@ -2,15 +2,15 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import axiosInstance from "../../../api/axiosInstance";
 import { entityFormPath } from "../../../utils/formRoutes";
-import { leavePoliciesConfig } from "./config";
+import { leave_policiesConfig } from "./config";
 import toast from "react-hot-toast";
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 const STATUS_META = {
-  Active:    { color: "bg-emerald-100 text-emerald-700 border-emerald-200",    dot: "bg-emerald-500" },
-  Draft:     { color: "bg-amber-100 text-amber-700 border-amber-200",          dot: "bg-amber-400"   },
-  Scheduled: { color: "bg-blue-100 text-blue-700 border-blue-200",             dot: "bg-blue-500"    },
-  Expired:   { color: "bg-red-100 text-red-600 border-red-200",                dot: "bg-red-400"     },
+  Active: { color: "bg-emerald-100 text-emerald-700 border-emerald-200", dot: "bg-emerald-500" },
+  Draft: { color: "bg-amber-100 text-amber-700 border-amber-200", dot: "bg-amber-400" },
+  Scheduled: { color: "bg-blue-100 text-blue-700 border-blue-200", dot: "bg-blue-500" },
+  Expired: { color: "bg-red-100 text-red-600 border-red-200", dot: "bg-red-400" },
 };
 
 const fmt = (d) => d ? new Date(d).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "—";
@@ -21,7 +21,7 @@ const fmtRelative = (d) => {
   if (!d) return null;
   const diff = Math.round((new Date(d) - Date.now()) / (1000 * 60 * 60 * 24));
   if (diff === 0) return "Today";
-  if (diff > 0)  return `In ${diff} day${diff === 1 ? "" : "s"}`;
+  if (diff > 0) return `In ${diff} day${diff === 1 ? "" : "s"}`;
   return `${Math.abs(diff)} day${Math.abs(diff) === 1 ? "" : "s"} ago`;
 };
 
@@ -256,7 +256,7 @@ const DetailSheet = ({ policy, onClose, onEdit, onDelete }) => {
           {/* Scheduled activation banner */}
           {policy.status === "Scheduled" && policy.effectiveFrom && (() => {
             const daysUntil = Math.round((new Date(policy.effectiveFrom) - Date.now()) / (1000 * 60 * 60 * 24));
-            const isPast    = daysUntil < 0;
+            const isPast = daysUntil < 0;
             return (
               <div className="rounded-xl p-4 flex items-start gap-3"
                 style={{ background: isPast ? "#fef2f2" : "#eff6ff", border: isPast ? "1px solid #fecaca" : "1px solid #bfdbfe" }}>
@@ -315,9 +315,9 @@ const DetailSheet = ({ policy, onClose, onEdit, onDelete }) => {
                     {policy.createdBy?.basicInfo
                       ? `${policy.createdBy.basicInfo.firstName || ""} ${policy.createdBy.basicInfo.lastName || ""}`.trim()
                       : (policy.createdBy?.name ||
-                         policy.createdBy?.fullName ||
-                         policy.createdBy?.email ||
-                         "System")}
+                        policy.createdBy?.fullName ||
+                        policy.createdBy?.email ||
+                        "System")}
                   </p>
                 </div>
                 <div className="text-right shrink-0">
@@ -391,14 +391,14 @@ const SkeletonCard = () => (
 );
 
 // ── Main page ───────────────────────────────────────────────────────────────
-const LeavePoliciesIndex = () => {
+const leave_policiesIndex = () => {
   const navigate = useNavigate();
   const [policies, setPolicies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(null);
   const [statusFilter, setStatusFilter] = useState("All");
-  const basePath = leavePoliciesConfig.basePath;
+  const basePath = leave_policiesConfig.basePath;
 
   const fetchPolicies = async () => {
     try {
@@ -437,10 +437,10 @@ const LeavePoliciesIndex = () => {
     .filter(p => !query.trim() || [p.name, p.description, p.status].some(v => v?.toLowerCase().includes(query.toLowerCase())));
 
   const stats = [
-    { label: "Total",     value: policies.length,                               color: "text-ink"         },
-    { label: "Active",    value: policies.filter(p => p.status === "Active").length,    color: "text-emerald-600" },
-    { label: "Draft",     value: policies.filter(p => p.status === "Draft").length,     color: "text-amber-500"   },
-    { label: "Expired",   value: policies.filter(p => p.status === "Expired").length,   color: "text-red-500"     },
+    { label: "Total", value: policies.length, color: "text-ink" },
+    { label: "Active", value: policies.filter(p => p.status === "Active").length, color: "text-emerald-600" },
+    { label: "Draft", value: policies.filter(p => p.status === "Draft").length, color: "text-amber-500" },
+    { label: "Expired", value: policies.filter(p => p.status === "Expired").length, color: "text-red-500" },
   ];
 
   return (
@@ -490,11 +490,10 @@ const LeavePoliciesIndex = () => {
         <div className="flex items-center gap-1.5 flex-wrap">
           {STATUS_FILTERS.map(f => (
             <button key={f} onClick={() => setStatusFilter(f)}
-              className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition-all ${
-                statusFilter === f
+              className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition-all ${statusFilter === f
                   ? "bg-[var(--module-accent,#6366f1)] text-white border-[var(--module-accent,#6366f1)]"
                   : "border-[var(--tracker-border,#e5e7eb)] hover:border-[var(--module-accent,#6366f1)]"
-              }`}
+                }`}
               style={statusFilter !== f ? { color: "var(--tracker-ink-muted)" } : {}}>
               {f}
             </button>
@@ -545,4 +544,4 @@ const LeavePoliciesIndex = () => {
   );
 };
 
-export default LeavePoliciesIndex;
+export default leave_policiesIndex;

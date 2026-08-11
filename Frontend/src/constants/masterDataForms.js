@@ -1,6 +1,6 @@
 import { milestoneFormFields, milestoneSubmitButton } from "./MilestoneForm";
-import { referenceTypeFormFields, referenceTypeSubmitButton } from "./ReferenceTypeForm";
-import { leadTypeFormFields, leadTypeSubmitButton } from "./LeadTypeForm";
+import { referenceTypeFormFields, reference_typesubmitButton } from "./ReferenceTypeForm";
+import { leadTypeFormFields, lead_typesubmitButton } from "./LeadTypeForm";
 
 const statusField = {
   name: "Status",
@@ -13,12 +13,12 @@ const statusField = {
   defaultValue: "Active",
 };
 
-export const hrPolicyFormFields = [
+export const hr_policiesFormFields = [
   { name: "title", label: "Policy Title", type: "text", required: true },
-  { 
-    name: "category", 
-    label: "Category", 
-    type: "select", 
+  {
+    name: "category",
+    label: "Category",
+    type: "select",
     options: [
       { value: "Leave Policy", label: "Leave Policy" },
       { value: "Code of Conduct", label: "Code of Conduct" },
@@ -28,14 +28,14 @@ export const hrPolicyFormFields = [
       { value: "Performance", label: "Performance" },
       { value: "General", label: "General" }
     ],
-    required: true 
+    required: true
   },
   { name: "content", label: "Policy Content", type: "textarea", required: true },
   { name: "version", label: "Version", type: "text", defaultValue: "1.0", required: true },
-  { 
-    name: "status", 
-    label: "Status", 
-    type: "select", 
+  {
+    name: "status",
+    label: "Status",
+    type: "select",
     options: [
       { value: "Draft", label: "Draft" },
       { value: "Active", label: "Active" },
@@ -45,10 +45,10 @@ export const hrPolicyFormFields = [
     required: true
   },
   { name: "effectiveDate", label: "Effective Date", type: "date", required: true },
-  { 
-    name: "requiresAcknowledgment", 
-    label: "Requires Acknowledgment", 
-    type: "select", 
+  {
+    name: "requiresAcknowledgment",
+    label: "Requires Acknowledgment",
+    type: "select",
     options: [
       { value: true, label: "Yes" },
       { value: false, label: "No" }
@@ -98,7 +98,7 @@ export const leavePolicyFormFields = [
         name: "leaveType",
         label: "Leave Type",
         type: "AutoComplete",
-        source: "/populate/read/leavetypes",
+        source: "/populate/read/leave_types",
         labelField: "name",
         fieldName: "_id"
       },
@@ -174,6 +174,57 @@ export const shiftFormFields = [
   { name: "name", label: "Shift Name", type: "text", required: true },
   { name: "startTime", label: "Start Time", type: "time", required: true },
   { name: "endTime", label: "End Time", type: "time", required: true },
+  {
+    name: "crossesMidnight",
+    label: "Night Shift (Crosses Midnight)",
+    type: "select",
+    options: [
+      { value: false, label: "No (Same Day Shift)" },
+      { value: true, label: "Yes (Overnight / Crosses Midnight)" },
+    ],
+    defaultValue: false,
+  },
+  {
+    name: "applicableGender",
+    label: "Applicable Gender Scope",
+    type: "select",
+    required: true,
+    options: [
+      { value: "ALL", label: "All Genders" },
+      { value: "MALE", label: "Male Employees Only" },
+      { value: "FEMALE", label: "Female Employees Only" },
+    ],
+    defaultValue: "ALL",
+  },
+  { name: "workingHours", label: "Net Working Hours", type: "number", required: true, defaultValue: 8.0 },
+  { name: "breakDuration", label: "Break Duration (Minutes)", type: "number", defaultValue: 60 },
+  { name: "overtimeThreshold", label: "Overtime Threshold (Minutes)", type: "number", defaultValue: 480 },
+  {
+    name: "weeklyOff",
+    label: "Weekly Off Day",
+    type: "select",
+    options: [
+      { value: "Sunday", label: "Sunday" },
+      { value: "Saturday", label: "Saturday" },
+      { value: "Friday", label: "Friday" },
+      { value: "Monday", label: "Monday" },
+      { value: "Tuesday", label: "Tuesday" },
+      { value: "Wednesday", label: "Wednesday" },
+      { value: "Thursday", label: "Thursday" },
+    ],
+    defaultValue: "Sunday",
+  },
+  {
+    name: "alternateWeeklyOff",
+    label: "Alternate Weekly Off",
+    type: "select",
+    options: [
+      { value: "None", label: "None" },
+      { value: "SecondFourthSaturday", label: "2nd & 4th Saturday Off" },
+      { value: "FirstThirdSaturday", label: "1st & 3rd Saturday Off" },
+    ],
+    defaultValue: "None",
+  },
   statusField,
 ];
 
@@ -192,10 +243,10 @@ export const projectTypeFormFields = [
 export const holidayFormFields = [
   { name: "name", label: "Holiday Name", type: "text", required: true },
   { name: "date", label: "Holiday Date", type: "date", required: true },
-  { 
-    name: "type", 
-    label: "Holiday Type", 
-    type: "select", 
+  {
+    name: "type",
+    label: "Holiday Type",
+    type: "select",
     required: true,
     options: [
       { value: "national", label: "National" },
@@ -210,13 +261,13 @@ export const holidayFormFields = [
 
 const save = (text) => ({ text, color: "blue" });
 
-export const hrPolicySubmit = save("Save HR Policy");
+export const hr_policiesSubmit = save("Save HR Policy");
 export const leavePolicySubmit = save("Save Leave Policy");
 export const attendancePolicySubmit = save("Save Attendance Policy");
-export const leaveTypeSubmit = save("Save Leave Type");
+export const leave_typesubmit = save("Save Leave Type");
 export const shiftSubmit = save("Save Shift");
-export const taskTypeSubmit = save("Save Task Type");
-export const projectTypeSubmit = save("Save Project Type");
+export const task_typesubmit = save("Save Task Type");
+export const project_typesubmit = save("Save Project Type");
 export const holidaySubmit = save("Save Holiday");
 export const quotationSubmit = save("Save Quotation");
 
@@ -329,10 +380,10 @@ export const workflowFormFields = [
     options: [
       { value: "leaves", label: "Leaves" },
       { value: "regularizations", label: "Regularizations" },
-      { value: "wfhrequests", label: "WFH Requests" },
-      { value: "compoffrequests", label: "CompOff Requests" },
-      { value: "assetallocations", label: "Asset Allocations" },
-      { value: "assetincidents", label: "Asset Incidents" },
+      { value: "wfh_requests", label: "WFH Requests" },
+      { value: "comp_off_requests", label: "CompOff Requests" },
+      { value: "assets_allocations", label: "Asset Allocations" },
+      { value: "assets_incidents", label: "Asset Incidents" },
       { value: "tasks", label: "Tasks" },
       { value: "tickets", label: "Tickets" },
       { value: "onboardings", label: "Onboardings" },
@@ -450,7 +501,7 @@ export {
   milestoneFormFields,
   milestoneSubmitButton,
   referenceTypeFormFields,
-  referenceTypeSubmitButton,
+  reference_typesubmitButton,
   leadTypeFormFields,
-  leadTypeSubmitButton,
+  lead_typesubmitButton,
 };

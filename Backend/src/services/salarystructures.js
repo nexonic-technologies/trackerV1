@@ -1,4 +1,4 @@
-export default function salarystructures() {
+export default function salary_structures() {
   return {
     async beforeCreate(ctx) {
       const { role, userId, body } = ctx;
@@ -12,8 +12,8 @@ export default function salarystructures() {
         .sort({ version: -1 })
         .lean();
 
-      body.version    = latest ? latest.version + 1 : 1;
-      body.createdBy  = userId;
+      body.version = latest ? latest.version + 1 : 1;
+      body.createdBy = userId;
       body.effectiveTo = body.effectiveTo || null;
 
       // Close previous open version

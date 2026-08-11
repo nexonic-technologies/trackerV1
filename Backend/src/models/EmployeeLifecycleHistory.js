@@ -62,4 +62,4 @@ const employeeLifecycleHistorySchema = new mongoose.Schema({
 employeeLifecycleHistorySchema.index({ employeeId: 1, effectiveDate: -1 });
 employeeLifecycleHistorySchema.index({ changeType: 1, effectiveDate: -1 });
 
-export default mongoose.model('employeelifecyclehistories', employeeLifecycleHistorySchema);
+export default mongoose.model('employee_life_cycle_histories', employeeLifecycleHistorySchema);

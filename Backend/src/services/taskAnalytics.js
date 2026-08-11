@@ -1,5 +1,8 @@
-import Task from '../models/Tasks.js';
+import models from '../models/Collection.js';
 import mongoose from 'mongoose';
+
+const Task = models.tasks;
+
 
 class TaskAnalyticsService {
   /**

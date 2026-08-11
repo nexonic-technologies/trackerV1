@@ -24,7 +24,7 @@ const CommentSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-const CommentsThreadSchema = new mongoose.Schema(
+const comments_threadsSchema = new mongoose.Schema(
   {
     taskId: { type: mongoose.Schema.Types.ObjectId, ref: "tasks", required: true },
     comments: [CommentSchema], // array of comment objects
@@ -33,13 +33,13 @@ const CommentsThreadSchema = new mongoose.Schema(
 );
 
 // Indexes for optimal filtering
-CommentsThreadSchema.index({ taskId: 1 }, { unique: true });
-CommentsThreadSchema.index({ "comments.commentedBy": 1 });
-CommentsThreadSchema.index({ "comments.mentions": 1 });
-CommentsThreadSchema.index({ createdAt: -1 });
+comments_threadsSchema.index({ taskId: 1 }, { unique: true });
+comments_threadsSchema.index({ "comments.commentedBy": 1 });
+comments_threadsSchema.index({ "comments.mentions": 1 });
+comments_threadsSchema.index({ createdAt: -1 });
 
 const CommentsThread =
   mongoose.models.CommentsThread ||
-  mongoose.model("commentsthreads", CommentsThreadSchema);
+  mongoose.model("comments_threads", comments_threadsSchema);
 
 export default CommentsThread;

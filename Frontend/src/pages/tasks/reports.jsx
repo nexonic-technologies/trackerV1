@@ -13,17 +13,17 @@ import toast from 'react-hot-toast';
 
 /* ── Status & Priority Color Tokens ── */
 const COLOR_TOKENS = {
-  'Completed':       { bg: '#ecfdf5', text: '#059669', border: '#a7f3d0', dot: '#10b981' },
-  'Approved':        { bg: '#ecfdf5', text: '#059669', border: '#a7f3d0', dot: '#10b981' },
-  'In Progress':     { bg: '#eff6ff', text: '#2563eb', border: '#bfdbfe', dot: '#3b82f6' },
-  'In Review':       { bg: '#faf5ff', text: '#9333ea', border: '#e9d5ff', dot: '#a855f7' },
-  'To Do':           { bg: '#fffbeb', text: '#d97706', border: '#fde68a', dot: '#f59e0b' },
-  'Backlogs':        { bg: '#f8fafc', text: '#64748b', border: '#e2e8f0', dot: '#94a3b8' },
-  'Pending':         { bg: '#fffbeb', text: '#d97706', border: '#fde68a', dot: '#f59e0b' },
-  'High':            { bg: '#fef2f2', text: '#dc2626', border: '#fecaca', dot: '#ef4444' },
-  'Critical':        { bg: '#fef2f2', text: '#dc2626', border: '#fecaca', dot: '#ef4444' },
-  'Medium':          { bg: '#fffbeb', text: '#d97706', border: '#fde68a', dot: '#f59e0b' },
-  'Low':             { bg: '#f0fdf4', text: '#16a34a', border: '#bbf7d0', dot: '#22c55e' },
+  'Completed': { bg: '#ecfdf5', text: '#059669', border: '#a7f3d0', dot: '#10b981' },
+  'Approved': { bg: '#ecfdf5', text: '#059669', border: '#a7f3d0', dot: '#10b981' },
+  'In Progress': { bg: '#eff6ff', text: '#2563eb', border: '#bfdbfe', dot: '#3b82f6' },
+  'In Review': { bg: '#faf5ff', text: '#9333ea', border: '#e9d5ff', dot: '#a855f7' },
+  'To Do': { bg: '#fffbeb', text: '#d97706', border: '#fde68a', dot: '#f59e0b' },
+  'Backlogs': { bg: '#f8fafc', text: '#64748b', border: '#e2e8f0', dot: '#94a3b8' },
+  'Pending': { bg: '#fffbeb', text: '#d97706', border: '#fde68a', dot: '#f59e0b' },
+  'High': { bg: '#fef2f2', text: '#dc2626', border: '#fecaca', dot: '#ef4444' },
+  'Critical': { bg: '#fef2f2', text: '#dc2626', border: '#fecaca', dot: '#ef4444' },
+  'Medium': { bg: '#fffbeb', text: '#d97706', border: '#fde68a', dot: '#f59e0b' },
+  'Low': { bg: '#f0fdf4', text: '#16a34a', border: '#bbf7d0', dot: '#22c55e' },
   'Weekly Priority': { bg: '#faf5ff', text: '#9333ea', border: '#e9d5ff', dot: '#a855f7' },
 };
 
@@ -96,7 +96,7 @@ const TaskReports = () => {
   useEffect(() => {
     const fetchStatusMaster = async () => {
       try {
-        const res = await axiosInstance.post('/populate/read/statusconfigs', { limit: 50 });
+        const res = await axiosInstance.post('/populate/read/status_configss', { limit: 50 });
         const configs = res.data?.data || [];
         const map = {};
         configs.forEach(config => {
@@ -147,14 +147,14 @@ const TaskReports = () => {
 
   const getReportConfig = (type) => {
     const configs = {
-      status:      { type: 'summary', groupBy: 'status' },
-      priority:    { type: 'summary', groupBy: 'priorityLevel' },
-      client:      { type: 'summary', groupBy: 'clientId', populate: ['clientId'] },
-      assignee:    { type: 'summary', groupBy: 'assignedTo', populate: ['assignedTo'] },
-      taskType:    { type: 'summary', groupBy: 'taskTypeId', populate: ['taskTypeId'] },
+      status: { type: 'summary', groupBy: 'status' },
+      priority: { type: 'summary', groupBy: 'priorityLevel' },
+      client: { type: 'summary', groupBy: 'clientId', populate: ['clientId'] },
+      assignee: { type: 'summary', groupBy: 'assignedTo', populate: ['assignedTo'] },
+      taskType: { type: 'summary', groupBy: 'taskTypeId', populate: ['taskTypeId'] },
       projectType: { type: 'summary', groupBy: 'projectTypeId', populate: ['projectTypeId'] },
-      monthly:     { type: 'summary', groupBy: 'createdAt', dateGrouping: 'month' },
-      completion:  { type: 'summary', groupBy: 'status', filter: { status: { $in: ['Completed', 'Approved'] } } }
+      monthly: { type: 'summary', groupBy: 'createdAt', dateGrouping: 'month' },
+      completion: { type: 'summary', groupBy: 'status', filter: { status: { $in: ['Completed', 'Approved'] } } }
     };
     return configs[type] || configs.status;
   };

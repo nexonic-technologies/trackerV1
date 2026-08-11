@@ -21,7 +21,7 @@ export default async function buildReportQuery(ctx) {
   const role = user?.role;
   const userId = user?.id;
 
-  const Model = getModel(modelName);
+  const Model = ctx.tenantContext?.getModel ? ctx.tenantContext.getModel(modelName) : getModel(modelName);
   if (!Model) throw new Error(`Model "${modelName}" not found`);
 
   /** -----------------------------------------------

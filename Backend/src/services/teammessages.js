@@ -1,8 +1,9 @@
 import models from '../models/Collection.js';
+
 import { io } from '../index.js';
 import NotificationDispatcher from './NotificationDispatcher.js';
 
-class TeamMessagesService {
+class team_messagesService {
   beforeCreate(ctx) {
     const { body, user } = ctx;
     if (!body) return;
@@ -30,7 +31,7 @@ class TeamMessagesService {
 
       const messageId = Array.isArray(docId) ? docId[0] : docId;
 
-      const populatedMsg = await models.teammessages
+      const populatedMsg = await models.team_messages
         .findById(messageId)
         .populate('sender', 'basicInfo.firstName basicInfo.lastName basicInfo.profileImage name')
         .populate('recipient', 'basicInfo.firstName basicInfo.lastName basicInfo.profileImage name')
@@ -64,18 +65,18 @@ class TeamMessagesService {
         message: notifMessage,
         type: 'system',
         meta: {
-          model: 'teammessages',
+          model: 'team_messages',
           conversationId: populatedMsg.conversationId,
           senderId,
         },
         path: `/teams?chat=${senderId}`,
       });
     } catch (err) {
-      console.error('[teammessages service] afterCreate error:', err);
+      console.error('[team_messages service] afterCreate error:', err);
     }
   }
 }
 
 export default function () {
-  return new TeamMessagesService();
+  return new team_messagesService();
 }

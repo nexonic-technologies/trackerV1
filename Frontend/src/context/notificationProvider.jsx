@@ -49,13 +49,13 @@ export const NotificationProvider = ({ children }) => {
         const eventId = data.meta?.modelId;
         if (eventId) {
           // Fetch event details to render actions
-          axiosInstance.post(`/populate/read/operationalevents/${eventId}`)
+          axiosInstance.post(`/populate/read/operational_events/${eventId}`)
             .then(res => {
               if (res.data?.data) {
                 setActiveSlaAlert(res.data.data);
               }
             })
-            .catch(() => {});
+            .catch(() => { });
         }
       }
     });
@@ -200,11 +200,11 @@ const SlaAlertModal = ({ alert, onClose }) => {
         assignedTo: [targetEmployeeId]
       });
       toast.success("Task reassigned successfully");
-      
+
       // Update local state
       setQueueTasks(prev => prev.filter(t => t.taskId !== selectedTask.taskId));
       setSelectedTask(null);
-      
+
       // Recalculate ETAs dynamically
       await axiosInstance.post(`/tickets/${selectedTask.linkedTicketId}/recalculate-eta`);
     } catch {
@@ -241,11 +241,11 @@ const SlaAlertModal = ({ alert, onClose }) => {
         sprintId: null
       });
       toast.success("Task shifted out of Sprint (Deferred)");
-      
+
       // Update local task
       setQueueTasks(prev => prev.map(t => t.taskId === selectedTask.taskId ? { ...t, sprintId: null } : t));
       setSelectedTask(null);
-      
+
       // Recalculate queue ETAs
       await axiosInstance.post(`/tickets/${selectedTask.linkedTicketId}/recalculate-eta`);
     } catch {
@@ -258,7 +258,7 @@ const SlaAlertModal = ({ alert, onClose }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
       <div className="bg-[var(--tracker-surface)] border border-[var(--tracker-border)] rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] animate-in fade-in zoom-in duration-200">
-        
+
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--tracker-border-soft)] bg-red-50/50 dark:bg-red-950/10">
           <div className="flex items-center gap-3">
@@ -282,7 +282,7 @@ const SlaAlertModal = ({ alert, onClose }) => {
           <div className="p-4 bg-amber-50/50 dark:bg-amber-950/10 border border-amber-200 border-dashed rounded-xl flex gap-3">
             <Clock size={16} className="text-amber-600 shrink-0 mt-0.5" />
             <p className="text-xs text-[var(--tracker-ink-muted)] leading-relaxed">
-              <strong>{alert.metadata?.affectedTasks || 0} tasks</strong> are affected by this absence today. 
+              <strong>{alert.metadata?.affectedTasks || 0} tasks</strong> are affected by this absence today.
               Recalculated queue timelines predict the furthest completion delay to be <strong>{alert.metadata?.latestETA ? new Date(alert.metadata.latestETA).toLocaleDateString() : '—'}</strong>.
             </p>
           </div>
@@ -294,7 +294,7 @@ const SlaAlertModal = ({ alert, onClose }) => {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              
+
               {/* Left Column: Affected Tasks */}
               <div>
                 <h4 className="text-[11px] font-bold text-[var(--tracker-ink-muted)] uppercase tracking-wider mb-2.5">
@@ -305,11 +305,10 @@ const SlaAlertModal = ({ alert, onClose }) => {
                     <button
                       key={task.taskId}
                       onClick={() => selectTask(task)}
-                      className={`w-full text-left p-3 rounded-xl border transition-all flex items-center justify-between group cursor-pointer ${
-                        selectedTask?.taskId === task.taskId
+                      className={`w-full text-left p-3 rounded-xl border transition-all flex items-center justify-between group cursor-pointer ${selectedTask?.taskId === task.taskId
                           ? "bg-[var(--tracker-surface-2)] border-[var(--tracker-border-focus)] shadow-xs"
                           : "bg-[var(--tracker-surface-1)] border-[var(--tracker-border)] hover:bg-[var(--tracker-surface-2)]"
-                      }`}
+                        }`}
                     >
                       <div className="min-w-0 pr-2">
                         <p className="text-xs font-semibold text-[var(--tracker-ink)] truncate group-hover:text-[var(--module-ticket)]">

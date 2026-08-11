@@ -34,9 +34,9 @@ const EmployeeSchema = new Schema({
     doj: { type: Date, index: true },
     probationPeriod: { type: String },
     confirmDate: { type: Date },
-    leavePolicyOverride: { type: Schema.Types.ObjectId, ref: 'leavepolicies', index: true },
+    leavePolicyOverride: { type: Schema.Types.ObjectId, ref: 'leave_policies', index: true },
     policyAssignments: [{
-      policy: { type: Schema.Types.ObjectId, ref: 'attendancepolicies', required: true },
+      policy: { type: Schema.Types.ObjectId, ref: 'attendance_policies', required: true },
       shift: { type: Schema.Types.ObjectId, ref: 'Shift', required: true },
       startDate: { type: Date, required: true },
       endDate: { type: Date, default: null } // null = current active
@@ -58,7 +58,7 @@ const EmployeeSchema = new Schema({
     branch: { type: String },
     ifscCode: { type: String, validate: { validator: function (v) { return !v || /^[A-Z]{4}0[A-Z0-9]{6}$/.test(v); }, message: props => `${props.value} is not a valid IFSC code!` } },
   },
-  salaryStructure: { type: Schema.Types.ObjectId, ref: 'salarystructures', default: null, index: true },
+  salaryStructure: { type: Schema.Types.ObjectId, ref: 'salary_structures', default: null, index: true },
   personalDocuments: {
     pan: {
       type: String,
@@ -80,7 +80,7 @@ const EmployeeSchema = new Schema({
     otherDocuments: [{ type: String }]
   },
   leaveStatus: [{
-    leaveType: { type: Schema.Types.ObjectId, ref: "leavetypes" },
+    leaveType: { type: Schema.Types.ObjectId, ref: "leave_types" },
     usedThisMonth: { type: Number, default: 0 },
     usedThisYear: { type: Number, default: 0 },
     carriedForward: { type: Number, default: 0 },

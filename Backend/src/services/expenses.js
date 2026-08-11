@@ -10,10 +10,10 @@ export default function expensesService() {
   async function checkExpensePeriodLock(date, action) {
     try {
       const { default: models } = await import('../models/Collection.js');
-      if (!models.periodclosures) return; // model not yet registered — skip
+      if (!models.period_closures) return; // model not yet registered — skip
 
       const targetDate = new Date(date);
-      const closure = await models.periodclosures.findOne({
+      const closure = await models.period_closures.findOne({
         startDate: { $lte: targetDate },
         endDate: { $gte: targetDate },
         status: { $in: ['Closed', 'In Progress'] },
@@ -34,21 +34,21 @@ export default function expensesService() {
   }
 
   /**
-   * Read expense limits from GeneralSettings.
+   * Read expense limits from general_settings.
    * Returns safe defaults if settings not found.
    */
   async function getExpenseLimits() {
     try {
-      const { default: GeneralSettings } = await import('../models/GeneralSettings.js');
-      const settings = await GeneralSettings.findOne()
+      const { default: general_settings } = await import('../models/general_settings.js');
+      const settings = await general_settings.findOne()
         .select('finance.expenseDailyLimit finance.expenseLimitByCategory')
         .lean();
       return {
         daily: settings?.finance?.expenseDailyLimit ?? 10000,
         byCategory: {
-          travel:        settings?.finance?.expenseLimitByCategory?.travel        ?? 5000,
+          travel: settings?.finance?.expenseLimitByCategory?.travel ?? 5000,
           accommodation: settings?.finance?.expenseLimitByCategory?.accommodation ?? 3000,
-          food:          settings?.finance?.expenseLimitByCategory?.food          ?? 1000,
+          food: settings?.finance?.expenseLimitByCategory?.food ?? 1000,
           miscellaneous: settings?.finance?.expenseLimitByCategory?.miscellaneous ?? 2000
         }
       };
@@ -108,12 +108,12 @@ export default function expensesService() {
       const items = Array.isArray(body.expenses) ? body.expenses : [];
 
       // Compute derived fields server-side — never trust the client
-      body.dayTotal     = items.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
+      body.dayTotal = items.reduce((sum, item) => sum + (parseFloat(item.amount) || 0), 0);
       body.totalExpenses = items.length;
 
       // Validate required fields
       if (!body.clientId) throw new Error('clientId is required');
-      if (!body.date)     throw new Error('date is required');
+      if (!body.date) throw new Error('date is required');
       if (items.length === 0) throw new Error('At least one expense item is required');
       if (body.dayTotal <= 0) throw new Error('Total expense amount must be greater than zero');
 
@@ -131,9 +131,9 @@ export default function expensesService() {
       const { default: Expense } = await import('../models/Expense.js');
       const duplicate = await Expense.findOne({
         employeeId: body.employeeId,
-        clientId:   body.clientId,
-        date:       body.date,
-        status:     { $ne: 'rejected' }
+        clientId: body.clientId,
+        date: body.date,
+        status: { $ne: 'rejected' }
       }).lean();
 
       if (duplicate) {
@@ -165,13 +165,13 @@ export default function expensesService() {
       }
 
       // Default status
-      body.status      = 'pending';
+      body.status = 'pending';
       body.submittedAt = new Date();
     },
 
     async beforeUpdate(ctx) {
       const { body, user, existingDoc } = ctx;
-      const role   = user?.role;
+      const role = user?.role;
       const userId = user?.id;
       const { getPolicy } = await import('../utils/cache.js');
       const policy = getPolicy(role, 'expenses');

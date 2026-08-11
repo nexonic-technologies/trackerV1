@@ -27,7 +27,7 @@ const AssetSchema = new Schema({
 
   categoryId: {
     type: Schema.Types.ObjectId,
-    ref: 'assetcategories',
+    ref: 'assets_categories',
     required: true,
     index: true
   },
@@ -70,7 +70,7 @@ const AssetSchema = new Schema({
 
   purchaseId: {
     type: Schema.Types.ObjectId,
-    ref: 'assetpurchases',
+    ref: 'assets_purchases',
     default: null,
     index: true
   },
@@ -189,9 +189,9 @@ const AssetSchema = new Schema({
 
   currentAllocationId: {
     type: Schema.Types.ObjectId,
-    ref: 'assetallocations',
+    ref: 'assets_allocations',
     default: null
-    // Placeholder field. Ref collection 'assetallocations' does not exist in Phase 1.
+    // Placeholder field. Ref collection 'assets_allocations' does not exist in Phase 1.
     // MongoDB is schema-flexible — this ref is safe to declare even if the collection
     // doesn't exist yet. Populate will simply return null until Phase 2.
   },

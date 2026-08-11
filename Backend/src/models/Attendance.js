@@ -14,7 +14,7 @@ const AttendanceSchema = new Schema({
     default: "Present",
     index: true
   },
-  leaveType: { type: Schema.Types.ObjectId, ref: "leavetypes" },
+  leaveType: { type: Schema.Types.ObjectId, ref: "leave_types" },
   checkIn: { type: Date },
   checkOut: { type: Date },
   location: {
@@ -37,14 +37,14 @@ const AttendanceSchema = new Schema({
   employeeModel: { type: String, enum: ['employees', 'agents'], default: 'employees' },
 
   // Policy & Shift References
-  policyId: { type: Schema.Types.ObjectId, ref: "attendancepolicies" },
+  policyId: { type: Schema.Types.ObjectId, ref: "attendance_policies" },
   policyVersion: { type: Number, default: 1 },
   shiftId: { type: Schema.Types.ObjectId, ref: "Shift" },
 
   // Frozen Context & Calculation Snapshot
   snapshot: {
     policy: {
-      id: { type: Schema.Types.ObjectId, ref: "attendancepolicies" },
+      id: { type: Schema.Types.ObjectId, ref: "attendance_policies" },
       name: { type: String },
       version: { type: Number, default: 1 }
     },
@@ -68,7 +68,7 @@ const AttendanceSchema = new Schema({
   },
 
   // ── Payroll Lock ─────────────────────────────────────────────────────────────
-  // Stamped by payrollruns.js when PayrollRun status transitions to 'Paid'.
+  // Stamped by payroll_runs.js when PayrollRun status transitions to 'Paid'.
   // Once set, beforeUpdate blocks all edits (except _forceUnlock for HR override).
   payrollLockedAt: { type: Date, default: null },
   payrollLockedBy: { type: Schema.Types.ObjectId, ref: 'employees', default: null }

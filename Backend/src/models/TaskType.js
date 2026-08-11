@@ -1,7 +1,7 @@
 // models/TaskType.js
 import mongoose from "mongoose";
 
-const TaskTypeSchema = new mongoose.Schema({
+const task_typeschema = new mongoose.Schema({
   name: { type: String, trim: true, required: true, unique: true },
   description: { type: String, trim: true },
   isActive: { type: Boolean, default: true, index: true },
@@ -12,7 +12,7 @@ const TaskTypeSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 // Compound indexes
-TaskTypeSchema.index({ isActive: 1, category: 1 });
-TaskTypeSchema.index({ isActive: 1, name: 1 });
+task_typeschema.index({ isActive: 1, category: 1 });
+task_typeschema.index({ isActive: 1, name: 1 });
 
-export default mongoose.model('tasktypes', TaskTypeSchema);
+export default mongoose.model('task_types', task_typeschema);

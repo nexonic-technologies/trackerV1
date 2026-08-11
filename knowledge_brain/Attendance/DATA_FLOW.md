@@ -3,9 +3,9 @@
 ## API Payloads
 Extracted from React Components targeting the generic API endpoint.
 
-- **[id].jsx** -> `POST /populate/read/dailyactivities/${id}`
-- **add-daily-activity.jsx** -> `POST /populate/create/dailyactivities`
-- **index.jsx** -> `POST /populate/read/dailyactivities`
+- **[id].jsx** -> `POST /populate/read/daily_activities/${id}`
+- **add-daily-activity.jsx** -> `POST /populate/create/daily_activities`
+- **index.jsx** -> `POST /populate/read/daily_activities`
 - **index.jsx** -> `GET /populate/read/attendances?filter=${encodeURIComponent(filter)}`
 - **index.jsx** -> `POST /populate/create/attendances`
 - **index.jsx** -> `PUT /populate/update/attendances/${todayRec._id}`

@@ -22,7 +22,7 @@ const CRMPayments = () => {
       name: "orderId",
       label: "Sales Order Link",
       type: "AutoComplete",
-      source: "/populate/read/orderacknowledgements"
+      source: "/populate/read/order_acknowledgements"
     },
     { name: "amount", label: "Amount Received", type: "number", required: true },
     { name: "paymentDate", label: "Date of Payment", type: "date", required: true },
@@ -57,7 +57,7 @@ const CRMPayments = () => {
 
   const fetchPayments = async () => {
     try {
-      const res = await axiosInstance.post("/populate/read/paymentjournals", {
+      const res = await axiosInstance.post("/populate/read/payment_journals", {
         limit: 1000,
         populateFields: ["clientId", "orderId"]
       });
@@ -74,10 +74,10 @@ const CRMPayments = () => {
   const handlePaymentSubmit = async (formData) => {
     try {
       if (selectedPayment) {
-        await axiosInstance.put(`/populate/update/paymentjournals/${selectedPayment._id}`, formData);
+        await axiosInstance.put(`/populate/update/payment_journals/${selectedPayment._id}`, formData);
         toast.success("Payment updated successfully");
       } else {
-        await axiosInstance.post("/populate/create/paymentjournals", formData);
+        await axiosInstance.post("/populate/create/payment_journals", formData);
         toast.success("Payment recorded successfully");
       }
       setFormOpen(false);
@@ -90,7 +90,7 @@ const CRMPayments = () => {
 
   const verifyPayment = async (payment) => {
     try {
-      await axiosInstance.put(`/populate/update/paymentjournals/${payment._id}`, {
+      await axiosInstance.put(`/populate/update/payment_journals/${payment._id}`, {
         status: "Verified"
       });
       toast.success("Payment verified! Client ledger debit entry recorded.");
@@ -133,13 +133,12 @@ const CRMPayments = () => {
         hiddenColumns={["_id", "paymentData"]}
         customRender={{
           status: (row) => (
-            <span className={`px-2 py-1 text-xs rounded-full font-semibold ${
-              row.status === "Verified"
-                ? "bg-green-100 text-green-800"
-                : row.status === "Cancelled"
+            <span className={`px-2 py-1 text-xs rounded-full font-semibold ${row.status === "Verified"
+              ? "bg-green-100 text-green-800"
+              : row.status === "Cancelled"
                 ? "bg-red-100 text-red-800"
                 : "bg-gray-100 text-gray-800"
-            }`}>
+              }`}>
               {row.status}
             </span>
           ),

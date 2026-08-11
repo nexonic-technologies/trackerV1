@@ -36,7 +36,7 @@ Every number presented in a report must be traceable to the individual records t
 | Module | Plan Document | Reports | Models Used |
 |---|---|:---:|---|
 | HRMS | [HRMS-Reporting-Plan.md](./HRMS-Reporting-Plan.md) | 23 | Employee, Attendance, Leave, Payroll, PayrollRun, SalaryStructure, Onboarding, Candidate |
-| Tasks | [Tasks-Reporting-Plan.md](./Tasks-Reporting-Plan.md) | 9 | Tasks, Sprint, MileStone, TimeTrackerSession, DailyActivity |
+| Tasks | [Tasks-Reporting-Plan.md](./Tasks-Reporting-Plan.md) | 9 | Tasks, Sprint, MileStone, time_tracker_session, DailyActivity |
 | Helpdesk | [Helpdesk-Reporting-Plan.md](./Helpdesk-Reporting-Plan.md) | 10 | Ticket, TicketComment, TicketStatusHistory, TicketAssignment |
 | Assets | [Assets-Reporting-Plan.md](./Assets-Reporting-Plan.md) | 11 | Asset, AssetAllocation, AssetIncident, AssetRepair, AssetPurchase |
 | CRM | [CRM-Reporting-Plan.md](./CRM-Reporting-Plan.md) | 11 | Client, Quotation, OrderAcknowledgment, Collection, Payment, CRMActivity |
@@ -233,7 +233,7 @@ Column Level    — Which fields appear in the result?
 | Employee | ✗ | ✗ | ✗ | ✓ |
 
 ### 4.3 No Second Permission System
-Reports reuse the existing `accessPolicies` / `policyEngine.js` framework. A separate "reporting permission" table must NOT be introduced. The `permissionResolver.js` reads from existing policy records.
+Reports reuse the existing `access_policies` / `policyEngine.js` framework. A separate "reporting permission" table must NOT be introduced. The `permissionResolver.js` reads from existing policy records.
 
 ---
 
@@ -333,7 +333,7 @@ These rules are non-negotiable across all module reports:
 
 2. **Payroll data immutability:** All payroll reports (H-15, H-16, H-17, H-18, H-19) read from `Payroll.earnedBreakdown` (frozen at compute time). They must never recalculate earnings from `SalaryStructure` — that data may have changed since the payroll run.
 
-3. **Status values from StatusConfig:** No report hardcodes status values like `'Completed'` or `'Approved'`. Status filter options must be loaded from the `statusconfigs` collection for the relevant model. This ensures reports remain accurate when statuses are reconfigured.
+3. **Status values from status_configs:** No report hardcodes status values like `'Completed'` or `'Approved'`. Status filter options must be loaded from the `status_configss` collection for the relevant model. This ensures reports remain accurate when statuses are reconfigured.
 
 4. **Drill-down count invariance:** The count in a KPI card must always equal the count of records returned by its drill-down. The aggregation pipeline that produced the KPI count and the filter that generates the drill-down list must be derived from the same source filter — enforced by `drillDownResolver`.
 
@@ -360,7 +360,7 @@ The reporting system is considered complete when:
 > **Module:** HRMS (Human Resource Management System)
 > **Version:** 1.0 — July 2026
 > **Covers:** Employees · Attendance · Leave · Payroll · Recruitment · Onboarding
-> **Source Models:** `Employee`, `EmployeeLifecycleHistory`, `Attendance`, `Leave`, `LeaveTypes`, `LeavePolicy`, `LeaveTransaction`, `Regularization`, `Shift`, `Payroll`, `PayrollRun`, `SalaryStructure`, `Holiday`, `Onboarding`, `OnboardingTemplate`, `Candidate`, `JobOpening`, `WFHRequest`, `CompOffRequest`
+> **Source Models:** `Employee`, `EmployeeLifecycleHistory`, `Attendance`, `Leave`, `leave_types`, `LeavePolicy`, `LeaveTransaction`, `Regularization`, `Shift`, `Payroll`, `PayrollRun`, `SalaryStructure`, `Holiday`, `Onboarding`, `OnboardingTemplate`, `Candidate`, `JobOpening`, `WFHRequest`, `CompOffRequest`
 
 ---
 
@@ -450,7 +450,7 @@ HRMS Reports
 | Onboarding SLA Tracker | ✓ | ✓ (own joiners) | — | — |
 | Candidate Pipeline | ✓ | — | — | — |
 
-> **Backend rule:** Manager row-level scope is enforced via `accessPolicies` using the `isManagedBy` predicate. Frontend receives only allowed rows. Salary columns are stripped at the policy/column resolver layer — frontend never receives salary data for non-Finance/HR roles.
+> **Backend rule:** Manager row-level scope is enforced via `access_policies` using the `isManagedBy` predicate. Frontend receives only allowed rows. Salary columns are stripped at the policy/column resolver layer — frontend never receives salary data for non-Finance/HR roles.
 
 ---
 
@@ -510,7 +510,7 @@ HRMS Reports
 | On Notice Period | `employees.status = On Notice` | Employee list |
 | Joining This Month | `employees.joiningDate in [month]` | Employee list |
 | Separating This Month | `employees.exitDate in [month]` | Employee list |
-| Open Vacancies | `jobOpenings.status = Open` | Job opening list |
+| Open Vacancies | `job_openings.status = Open` | Job opening list |
 
 #### Charts
 | Chart | Type | Purpose |
@@ -1344,7 +1344,7 @@ GET    /api/reports/hrms/esi/:month/:year/csv    — ESI return (synchronous)
 > **Module:** Tasks
 > **Version:** 1.0 — July 2026
 > **Covers:** Tasks · Sprints · Time Tracking · Daily Activity
-> **Source Models:** `Tasks`, `Sprint`, `MileStone`, `TimeTrackerSession`, `DailyActivity`, `TaskType`, `Client`, `Employee`
+> **Source Models:** `Tasks`, `Sprint`, `MileStone`, `time_tracker_session`, `DailyActivity`, `TaskType`, `Client`, `Employee`
 
 ---
 
@@ -1681,7 +1681,7 @@ By Employee → by Client → by Task.
 | Billable (Y/N) | Finance | — |
 
 #### Drill Down
-- Row → individual TimeTrackerSession record
+- Row → individual time_tracker_session record
 
 #### Exports
 Excel, CSV
@@ -1725,7 +1725,7 @@ Excel, PDF
 | Row-level scope by `assignedTo` ∈ `managedEmployees` | T-01, T-02, T-06, T-07, T-08 |
 | `isSelf` scope | T-05 |
 | Date-bucketed aggregation (daily) | T-04 burndown |
-| Cross-model join: Tasks + TimeTrackerSession | T-08 |
+| Cross-model join: Tasks + time_tracker_session | T-08 |
 | Cross-model join: Tasks + Sprint | T-03, T-04 |
 
 ### Computed Fields Required (Not Stored)
@@ -1751,7 +1751,7 @@ GET  /api/reports/tasks/:reportId/export  — Export
 ## 6. Future Considerations (Architecture Only)
 
 1. **Daily Task Snapshot Cron:** A nightly job that records task counts by status per day enables accurate burndown charts and trend analysis without expensive historical re-aggregation.
-2. **Billable Hours Flag:** Add `isBillable` boolean to `TimeTrackerSession` once billing module is introduced. T-08 already has the column slot.
+2. **Billable Hours Flag:** Add `isBillable` boolean to `time_tracker_session` once billing module is introduced. T-08 already has the column slot.
 3. **Milestone Progress Report:** Once `MileStone` model is populated, add a Milestone delivery report showing % completion toward key project milestones.
 
 
@@ -1948,7 +1948,7 @@ By Priority → SLA compliance %, breach count.
 | SLA Met (Y/N) | ✓ |
 | Assigned To | ✓ |
 
-> **Note:** SLA target hours come from a configurable `SLAPolicy` — Critical: 4h / High: 8h / Medium: 24h / Low: 72h. These must be stored in GeneralSettings, not hardcoded.
+> **Note:** SLA target hours come from a configurable `SLAPolicy` — Critical: 4h / High: 8h / Medium: 24h / Low: 72h. These must be stored in general_settings, not hardcoded.
 
 #### Drill Down
 - "Breached" KPI → list of SLA-breached tickets
@@ -2160,7 +2160,7 @@ Excel, PDF
 | Time-bucket aggregation (daily/weekly/monthly) | HD-10 |
 
 ### SLA Policy Integration
-SLA targets (hours) must be read from `GeneralSettings.slaPolicy` (or a dedicated `SLAPolicy` config), not hardcoded. The `buildReport()` engine joins this config at query time to compute SLA compliance per ticket.
+SLA targets (hours) must be read from `general_settings.slaPolicy` (or a dedicated `SLAPolicy` config), not hardcoded. The `buildReport()` engine joins this config at query time to compute SLA compliance per ticket.
 
 ### API Design
 ```
@@ -2655,7 +2655,7 @@ Excel, PDF
 
 ### A-04 Special Logic (Unreturned Assets)
 This report requires a cross-model join across:
-1. `assetallocations` (status = Active)
+1. `assets_allocations` (status = Active)
 2. `employees` (status ∈ [Resigned, Terminated, On Notice])
 
 The engine must NOT rely on a single collection. This is a declarative multi-model join that `buildReport()` must support via `$lookup` pipeline stages.
@@ -2667,9 +2667,9 @@ GET  /api/reports/assets/:reportId/export
 ```
 
 ### Performance Considerations
-- Index: `assetallocations.status`, `assetallocations.employeeId`, `assets.status`, `assets.category`
-- A-04 (Unreturned Assets) requires compound index: `{ status: 1, employeeId: 1 }` on `assetallocations`
-- A-08 (Active Repairs): `{ status: 1, sentDate: 1 }` on `assetrepairs`
+- Index: `assets_allocations.status`, `assets_allocations.employeeId`, `assets.status`, `assets.category`
+- A-04 (Unreturned Assets) requires compound index: `{ status: 1, employeeId: 1 }` on `assets_allocations`
+- A-08 (Active Repairs): `{ status: 1, sentDate: 1 }` on `assets_repairs`
 
 ---
 
@@ -3516,7 +3516,7 @@ Excel, CSV
 | Time-bucket grouping (monthly) | P-07 |
 
 ### Expense Policy Config
-P-05 (Expense Exceptions) requires a `ExpensePolicy` config (or stored in `GeneralSettings`) defining per-category spending limits. This is a **configuration read**, not hardcoded logic. The `columnResolver` / `aggregationEngine` must join this config at query time.
+P-05 (Expense Exceptions) requires a `ExpensePolicy` config (or stored in `general_settings`) defining per-category spending limits. This is a **configuration read**, not hardcoded logic. The `columnResolver` / `aggregationEngine` must join this config at query time.
 
 ### API Design
 ```

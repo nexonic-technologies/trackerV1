@@ -1,4 +1,5 @@
-import models from "../models/Collection.js";
+import models from '../models/Collection.js';
+
 
 /**
  * Escapes a string for CSV formatting
@@ -43,7 +44,7 @@ export const generateTaskCSV = async (filter = {}) => {
     // Lookup category
     {
       $lookup: {
-        from: "projecttypes",
+        from: "project_types",
         localField: "projectTypeId",
         foreignField: "_id",
         as: "categoryDoc"

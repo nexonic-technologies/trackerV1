@@ -1,10 +1,10 @@
 import mongoose from 'mongoose';
 
 /**
- * StatusMapping — defines how statuses of one model map to statuses of another.
+ * status_mapping — defines how statuses of one model map to statuses of another.
  * When sourceModel record is updated, the engine applies mappings to linked targetModel records.
  */
-const statusMappingSchema = new mongoose.Schema({
+const status_mappingSchema = new mongoose.Schema({
   sourceModel: {
     type: String,
     required: true,
@@ -38,6 +38,6 @@ const statusMappingSchema = new mongoose.Schema({
   },
 }, { timestamps: true });
 
-statusMappingSchema.index({ sourceModel: 1, targetModel: 1 }, { unique: true });
+status_mappingSchema.index({ sourceModel: 1, targetModel: 1 }, { unique: true });
 
-export default mongoose.model('StatusMapping', statusMappingSchema);
+export default mongoose.model('status_mapping', status_mappingSchema);

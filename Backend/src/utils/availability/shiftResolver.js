@@ -5,6 +5,7 @@
  */
 import models from "../../models/Collection.js";
 
+
 const DEFAULT_SHIFT = {
   startTime: '09:00',
   endTime:   '18:00',

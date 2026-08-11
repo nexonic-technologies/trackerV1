@@ -10,7 +10,7 @@ export default function AddComment({ threadId, onAdded }) {
   const submit = async () => {
     if (!text.trim()) return;
     setLoading(true);
-    await axiosInstance.put(`/populate/update/commentsthreads/${threadId}`, {
+    await axiosInstance.put(`/populate/update/comments_threads/${threadId}`, {
       comments: {
         commentedBy: user.id,
         message: text
@@ -32,7 +32,7 @@ export default function AddComment({ threadId, onAdded }) {
           />
           <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white dark:border-gray-700"></div>
         </div>
-        
+
         <div className="flex-1 relative">
           <input
             className="w-full border border-gray-200 dark:border-gray-600 px-4 py-3 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-white dark:bg-gray-700 text-gray-800 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 shadow-sm"
@@ -47,7 +47,7 @@ export default function AddComment({ threadId, onAdded }) {
             </svg>
           </div>
         </div>
-        
+
         <button
           onClick={submit}
           disabled={loading || !text.trim()}

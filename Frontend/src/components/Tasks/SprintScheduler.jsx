@@ -12,7 +12,7 @@ export default function SprintScheduler({ onClose, onSuccess }) {
   const [clientId, setClientId] = useState("");
   const [projectTypeId, setProjectTypeId] = useState("");
   const [clients, setClients] = useState([]);
-  const [projectTypes, setProjectTypes] = useState([]);
+  const [project_types, setproject_types] = useState([]);
   const [availableTasks, setAvailableTasks] = useState([]);
   const [selectedTasks, setSelectedTasks] = useState(new Set());
   const [loading, setLoading] = useState(false);
@@ -23,10 +23,10 @@ export default function SprintScheduler({ onClose, onSuccess }) {
       try {
         const [cRes, ptRes] = await Promise.all([
           axiosInstance.post("/populate/read/clients", { fields: "name" }),
-          axiosInstance.post("/populate/read/projecttypes", { fields: "name" })
+          axiosInstance.post("/populate/read/project_types", { fields: "name" })
         ]);
         setClients(cRes.data.data || []);
-        setProjectTypes(ptRes.data.data || []);
+        setproject_types(ptRes.data.data || []);
       } catch (err) {
         console.error("Error fetching options", err);
       }
@@ -183,7 +183,7 @@ export default function SprintScheduler({ onClose, onSuccess }) {
                 className="w-full px-3 py-2 text-xs text-slate-800 bg-white border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all cursor-pointer"
               >
                 <option value="">All project types</option>
-                {projectTypes.map((pt) => (
+                {project_types.map((pt) => (
                   <option key={pt._id} value={pt._id}>{pt.name}</option>
                 ))}
               </select>
@@ -226,11 +226,10 @@ export default function SprintScheduler({ onClose, onSuccess }) {
                     key={p.key}
                     type="button"
                     onClick={() => setDuration(p.key)}
-                    className={`px-3.5 py-1.5 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
-                      duration === p.key
+                    className={`px-3.5 py-1.5 text-xs font-bold rounded-xl border transition-all cursor-pointer ${duration === p.key
                         ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
                         : "bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-50"
-                    }`}
+                      }`}
                   >
                     {p.label}
                   </button>

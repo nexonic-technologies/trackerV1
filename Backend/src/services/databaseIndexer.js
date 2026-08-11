@@ -94,7 +94,7 @@ class DatabaseIndexer {
       ]);
 
       // Daily Activity indexes
-      await this.indexModel('dailyactivities', [
+      await this.indexModel('daily_activities', [
         { 'employee': 1, 'date': -1 }, // Employee activity history
         { 'date': -1 }, // Daily activity reports
         { 'employee': 1, 'createdAt': -1 }, // Employee activity timeline
@@ -110,7 +110,7 @@ class DatabaseIndexer {
       ]);
 
       // API Hit Log indexes (for monitoring)
-      await this.indexModel('apihitlogs', [
+      await this.indexModel('api_hit_logs', [
         { 'userId': 1, 'timestamp': -1 }, // User activity tracking
         { 'endpoint': 1, 'timestamp': -1 }, // Endpoint usage
         { 'method': 1, 'statusCode': 1, 'timestamp': -1 }, // Error tracking
@@ -119,12 +119,12 @@ class DatabaseIndexer {
       ]);
 
       // Activity-Centric Work Model indexes
-      await this.indexModel('jobcategories', [
+      await this.indexModel('job_categories', [
         { 'isActive': 1, 'order': 1 },
         { 'name': 1 }
       ]);
 
-      await this.indexModel('jobtypes', [
+      await this.indexModel('job_types', [
         { 'categoryId': 1, 'isActive': 1, 'order': 1 },
         { 'isActive': 1, 'order': 1 },
         { 'name': 1 },
@@ -191,7 +191,7 @@ class DatabaseIndexer {
       );
 
       // API Hit Logs - expire after 90 days
-      await mongoose.connection.db.collection('apihitlogs').createIndex(
+      await mongoose.connection.db.collection('api_hit_logs').createIndex(
         { 'timestamp': 1 },
         {
           expireAfterSeconds: 90 * 24 * 60 * 60, // 90 days

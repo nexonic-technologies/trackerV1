@@ -209,6 +209,16 @@ const Login = () => {
         const decoded = jwtDecode(response.data.accessToken);
         localStorage.setItem("auth_token", response.data.accessToken);
         localStorage.setItem("refresh_token", response.data.refreshToken);
+        if (decoded?.tenantId) {
+          localStorage.setItem("x-tenant-id", decoded.tenantId);
+        } else {
+          localStorage.removeItem("x-tenant-id");
+        }
+        if (decoded?.tenantSlug) {
+          localStorage.setItem("x-tenant-slug", decoded.tenantSlug);
+        } else {
+          localStorage.removeItem("x-tenant-slug");
+        }
         setUser(decoded);
         if (rememberMe) localStorage.setItem("remembered_email", workEmail);
         else localStorage.removeItem("remembered_email");

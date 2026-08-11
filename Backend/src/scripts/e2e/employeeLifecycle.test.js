@@ -38,18 +38,18 @@ export async function runEmployeeLifecycle() {
   const Shift = mongoose.model('Shift');
   const ShiftAssignment = mongoose.model('ShiftAssignment');
   const Attendance = mongoose.model('attendances');
-  const LeaveType = mongoose.model('leavetypes');
-  const LeavePolicy = mongoose.model('leavepolicies');
+  const LeaveType = mongoose.model('leave_types');
+  const LeavePolicy = mongoose.model('leave_policies');
   const Department = mongoose.model('departments');
   const Leave = mongoose.model('leaves');
-  const SalaryStructure = mongoose.model('salarystructures');
-  const PayrollRun = mongoose.model('payrollruns');
+  const SalaryStructure = mongoose.model('salary_structures');
+  const PayrollRun = mongoose.model('payroll_runs');
   const Payroll = mongoose.model('payrolls');
-  const AssetCategory = mongoose.model('assetcategories');
-  const AssetVendor = mongoose.model('assetvendors');
-  const AssetPurchase = mongoose.model('assetpurchases');
+  const AssetCategory = mongoose.model('assets_categories');
+  const AssetVendor = mongoose.model('assets_vendors');
+  const AssetPurchase = mongoose.model('assets_purchases');
   const Asset = mongoose.model('assets');
-  const AssetAllocation = mongoose.model('assetallocations');
+  const AssetAllocation = mongoose.model('assets_allocations');
 
   // actor resolve
   let superAdminRole = await Role.findOne({ capabilities: 'manage:employees', isActive: true }).lean();
@@ -431,7 +431,7 @@ export async function runEmployeeLifecycle() {
       role: superAdminRole._id.toString(),
       userId: adminEmp._id.toString(),
       action: 'create',
-      modelName: 'assetpurchases',
+      modelName: 'assets_purchases',
       body: {
         vendorId: vendor._id,
         poNumber: poNumber,
@@ -459,7 +459,7 @@ export async function runEmployeeLifecycle() {
       role: superAdminRole._id.toString(),
       userId: adminEmp._id.toString(),
       action: 'update',
-      modelName: 'assetpurchases',
+      modelName: 'assets_purchases',
       docId: po._id.toString(),
       body: { status: 'Received' }
     });
@@ -472,13 +472,13 @@ export async function runEmployeeLifecycle() {
     console.log(`✅ Asset created: ${receivedAsset.assetId} (Status: "${receivedAsset.status}")`);
 
     // Allocate asset to our E2E employee
-    // NOTE: assetallocations service always forces status = 'Pending Approval' on create.
+    // NOTE: assets_allocations service always forces status = 'Pending Approval' on create.
     // We must explicitly activate the allocation afterwards to reach 'Allocated' asset state.
     const allocation = await buildQuery({
       role: superAdminRole._id.toString(),
       userId: adminEmp._id.toString(),
       action: 'create',
-      modelName: 'assetallocations',
+      modelName: 'assets_allocations',
       body: {
         employeeId: employee._id.toString(),
         assetId: receivedAsset._id.toString(),
@@ -495,7 +495,7 @@ export async function runEmployeeLifecycle() {
       role: superAdminRole._id.toString(),
       userId: adminEmp._id.toString(),
       action: 'update',
-      modelName: 'assetallocations',
+      modelName: 'assets_allocations',
       docId: allocation._id.toString(),
       body: { status: 'Active' }
     });
@@ -535,7 +535,7 @@ export async function runEmployeeLifecycle() {
       role: superAdminRole._id.toString(),
       userId: adminEmp._id.toString(),
       action: 'update',
-      modelName: 'assetallocations',
+      modelName: 'assets_allocations',
       docId: allocation._id.toString(),
       body: {
         status: 'Returned',

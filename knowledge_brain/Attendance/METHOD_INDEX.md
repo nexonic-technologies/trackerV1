@@ -7,7 +7,7 @@
 | DailyActivity | DailyActivity.js |
 | Leave | Leave.js |
 | LeavePolicy | LeavePolicy.js |
-| LeaveTypes | LeaveTypes.js |
+| leave_types | leave_types.js |
 | Regularization | Regularization.js |
 | Shift | Shift.js |
 

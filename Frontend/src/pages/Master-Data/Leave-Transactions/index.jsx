@@ -1,4 +1,4 @@
 import { createListPage } from "../_simpleModuleFactory";
-import { leaveTransactionsConfig } from "./config";
+import { leave_transactionsConfig } from "./config";
 
-export default createListPage(leaveTransactionsConfig);
+export default createListPage(leave_transactionsConfig);

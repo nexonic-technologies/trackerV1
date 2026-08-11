@@ -172,6 +172,10 @@ const TableGenerator = ({
   const [hiddenCols, setHiddenCols] = useState(hiddenColumns);
 
   useEffect(() => {
+    setHiddenCols(hiddenColumns);
+  }, [JSON.stringify(hiddenColumns)]);
+
+  useEffect(() => {
     const normalized = normalizeData(data);
     setTableData(normalized);
     setFilteredData(normalized);
@@ -185,7 +189,8 @@ const TableGenerator = ({
     if (normalized.length === 0) return [];
     const allKeys = new Set();
     normalized.forEach((item) => Object.keys(item).forEach((k) => allKeys.add(k)));
-    return Array.from(allKeys).filter((k) => !hiddenColumns.includes(k));
+    const systemKeys = new Set(["_id", "__v", "createdAt", "updatedAt", "createdBy", "updatedBy", ...(hiddenColumns || [])]);
+    return Array.from(allKeys).filter((k) => !systemKeys.has(k));
   }, [data, JSON.stringify(hiddenColumns), JSON.stringify(customColumns)]);
 
   /* Visible columns rendered in table */

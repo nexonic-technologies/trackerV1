@@ -12,7 +12,7 @@ export default function isAllocatedTo(user, record, context = {}) {
     if (modelName === 'assets') {
       return record.currentAllocatedTo && record.currentAllocatedTo.toString() === user.id.toString();
     }
-    if (modelName === 'assetallocations' || modelName === 'assetincidents') {
+    if (modelName === 'assets_allocations' || modelName === 'assets_incidents') {
       return record.employeeId && record.employeeId.toString() === user.id.toString();
     }
     return false;
@@ -24,7 +24,7 @@ export default function isAllocatedTo(user, record, context = {}) {
       filter: { currentAllocatedTo: user.id }
     };
   }
-  if (modelName === 'assetallocations' || modelName === 'assetincidents') {
+  if (modelName === 'assets_allocations' || modelName === 'assets_incidents') {
     return {
       filter: { employeeId: user.id }
     };

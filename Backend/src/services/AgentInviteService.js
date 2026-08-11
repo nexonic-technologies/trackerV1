@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import nodemailer from 'nodemailer';
 import models from '../models/Collection.js';
+
 import mongoose from 'mongoose';
 
 class AgentInviteService {
@@ -31,18 +32,18 @@ class AgentInviteService {
 
   // Send invite email
   async sendInviteEmail(agent, token) {
-    const emailConfig = await models.emailconfigs.findOne();
-    if (!emailConfig || !emailConfig.enabled) {
+    const email_config = await models.email_configs.findOne();
+    if (!email_config || !email_config.enabled) {
       throw new Error('Email service not configured');
     }
 
     const transporter = nodemailer.createTransport({
-      host: emailConfig.host,
-      port: emailConfig.port,
-      secure: emailConfig.port === 465, // true for 465, false for other ports
+      host: email_config.host,
+      port: email_config.port,
+      secure: email_config.port === 465, // true for 465, false for other ports
       auth: {
-        user: emailConfig.username,
-        pass: emailConfig.password
+        user: email_config.username,
+        pass: email_config.password
       },
       tls: {
         rejectUnauthorized: false
@@ -52,7 +53,7 @@ class AgentInviteService {
     const inviteUrl = `${process.env.NEXTJS_URL || 'http://localhost:3001'}/agent/setup?token=${token}`;
 
     const mailOptions = {
-      from: `"${emailConfig.fromName}" <${emailConfig.fromEmail}>`,
+      from: `"${email_config.fromName}" <${email_config.fromEmail}>`,
       to: agent.email,
       subject: 'Agent Portal Invitation - Set Your Password',
       html: `

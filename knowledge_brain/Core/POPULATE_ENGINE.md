@@ -8,6 +8,10 @@
    | Responsibility | File Path |
    |---|---|
    | **Routing & Entry Gates** | `backend/src/routes/populateRoutes.js` |
+   | **Tenant Context & Connection** | `backend/src/tenant/tenantContext.js`, `tenantMiddleware.js` |
+   | **Module Entitlement Gate** | `backend/src/middlewares/moduleGateMiddleware.js` |
+   | **Canonical Model Registry** | `backend/src/models/canonicalModelMap.js`, `canonicalMapDefinitions.js` |
+   | **Centralized Model Proxy** | `backend/src/models/Collection.js` (`dynamicModelsProxy`) |
    | **Authentication** | `backend/src/Controller/AuthController.js` (`authMiddleware`) |
    | **File Uploads (Multer)**| `backend/src/middlewares/multerConfig.js` (`upload`) |
    | **Request Orchestrator** | `backend/src/helper/populateHelper.js` |
@@ -21,115 +25,148 @@
    | **Service Execution** | `servicesCache.js`, `registryExecutor.js` |
    | **Tracing & Auditing** | `requestTracer.js`, `apiHitLogger.js`, `auditLogger.js`, `errorHandler.js` |
    | **Concurrency & Queuing**| `backend/src/services/requestQueue.js` & `raceConditionHandler.js` |
+   | **Isolation Verification Gate** | `backend/scripts/verify-zero-static-models.js` |
 
-   ## 2. Request Lifecycle (The "One API" Flow)
+   ## 2. Multi-Tenant Data-Plane Isolation Invariant
+
+   The Populate Engine enforces **strict multi-tenant database isolation** at the data-plane layer:
+
+   ```text
+   JWT Decode / X-Tenant-Id Header
+                 ↓
+      Tenant Middleware (`tenantMiddleware.js`)
+                 ↓
+      TenantConnectionManager.getTenantConnection(dbName)
+                 ↓
+      AsyncLocalStorage Context (`runWithTenantContext`)
+                 ↓
+      Tenant-Bound User & Session Resolution (`getTenantModel`)
+                 ↓
+      Module Entitlement Gate (`moduleGateMiddleware.js`)
+                 ↓
+      Policy Engine & Canonical Model Resolution (`getTenantModel`)
+                 ↓
+      Generic CRUD Query Builders / Domain Service Hooks
+                 ↓
+      Isolated Tenant MongoDB Database
+   ```
+
+   ### Key Invariants:
+   - **Zero Static Model Imports**: Neither CRUD query builders, domain services, crons, nor `authMiddleware` statically import Mongoose model files. All model instances are dynamically resolved from `req.tenantContext.getModel(modelName)` or `getTenantModel(modelName)`.
+   - **Canonical Model Map (`CANONICAL_MODEL_NAMES`)**: Normalizes all singular, plural, and case variations (`employee`, `employees`, `Employee`) into a canonical PascalCase name (`Employee`) before database lookup.
+   - **Centralized `Collection.js` Proxy (`dynamicModelsProxy`)**: The default export of `Collection.js` is wrapped in a dynamic Proxy that intercepts accesses (`models.employees`, `models.tickets`) and delegates directly to `getTenantModel(prop)`.
+   - **Fail-Closed Tenant Resolution**: If tenant identity is missing on non-admin/public endpoints, `tenantMiddleware.js` rejects with **HTTP 400 Bad Request**. If JWT tenantId mismatches `X-Tenant-Id` header, it rejects with **HTTP 403 Forbidden**.
+
+   ## 3. Request Lifecycle (The "One API" Flow)
 
    When the frontend issues a dynamic request (e.g. `axiosInstance.post('/populate/read/tickets', payload)`), the following sequence occurs:
 
-   1. **Routing & Entry Gates (`populateRoutes.js` & Middlewares)**: 
-      - **Request Tracing (`requestTracer.js`)**: Every incoming request is assigned a unique `req.id` (Trace ID) to track it across logs.
-      - **Performance Monitoring (`performanceMiddleware.js`)**: Starts a timer to track query execution times.
-      - **Authentication (`authMiddleware`)**: Verifies the JWT, checks device session validity, and populates `req.user`. If invalid, the request is rejected immediately (401/403).
-      - **File Upload Parsing (`multerConfig.js`)**: If the request is `multipart/form-data`, Multer intercepts it and attaches files to `req.files`.
+   1. **Routing & Entry Gates (`tenantMiddleware.js`, `populateRoutes.js`)**: 
+      - **Request Tracing (`requestTracer.js`)**: Every incoming request is assigned a unique `req.id` (Trace ID).
+      - **Tenant Context Resolution (`tenantMiddleware.js`)**: Resolves tenant connection pool from `TenantConnectionManager`, sets up `AsyncLocalStorage`, and passes context down via `runWithTenantContext()`.
+      - **Authentication (`authMiddleware`)**: Validates token and checks session against tenant-bound `Session` model.
+      - **Module Entitlement Check (`moduleGateMiddleware.js`)**: Checks if target model's module is enabled in `tenantContext.enabledModules`. Rejects with **HTTP 403 Forbidden** if un-licensed.
    2. **Orchestration & Concurrency (`populateHelper.js`)**: 
-      - Checks the request action (`read`, `create`, `update`, `delete`, `report`).
-      - Parses the JSON payload (merging `req.body` and legacy `req.query`).
-      - Extracts the `x-device-uuid` fingerprint to identify the client.
-      - Enqueues the request in the **Request Queue** (`requestQueue.js`) to prevent backend overload and manage per-device rate limiting.
-      - Delegates execution to the `policyEngine.js`.
+      - Checks request action (`read`, `create`, `update`, `delete`, `report`).
+      - Enqueues request in **Request Queue** (`requestQueue.js`) for concurrency and rate-limiting.
+      - Delegates to `policyEngine.js`.
    3. **Data Parsing & Input Sanitization**:
-      - `filterParser.js` tokenizes and parses the user-provided filter object.
-      - `mongoFilterCompiler.js` safely compiles the parsed syntax tree into a secure MongoDB filter (preventing NoSQL injection).
-      - Inputs are sanitized using `sanitizeWrite.js` (for creates) and `sanitizeUpdate.js` (for updates) to ensure the payload strictly conforms to the Mongoose schema.
+      - `filterParser.js` tokenizes user filter syntax tree.
+      - `mongoFilterCompiler.js` compiles secure NoSQL filter without injection risks.
+      - Inputs sanitized via `sanitizeWrite.js` / `sanitizeUpdate.js`.
    4. **Security Check & Policy Routing (`policyEngine.js` & `registry/`)**:
-      - The engine looks up the access policy for the target model.
-      - It evaluates a hybrid of **Role-Based (RBAC)** and **Fine-Grained/Field-Based Access Control (FBAC)**.
-      - Using functions dynamically loaded from `backend/src/utils/policy/registry/` (e.g., `isSelf`, `isManager`, `isAssigned`, `isTeamMember`), the policy engine can execute complex conditional rules (e.g., "Allow update only if the user is the assigned employee").
-      - Validates that the specific fields being modified are permitted for the user's role/status using `validateFieldUpdateRules.js`.
-      - If allowed, it fetches the appropriate business logic service using `servicesCache.js`.
+      - Looks up tenant-scoped policy (`${tenantId}:${role}:${modelName}`).
+      - Evaluates hybrid RBAC and FBAC (e.g., `isSelf`, `isManager`).
+      - Validates field updates using `validateFieldUpdateRules.js`.
    5. **Execution, Hooks, & Query Optimization**:
-      - Based on the request action (`read`, `create`, etc.), the policy engine dynamically imports the specific query builder from `backend/src/crud/` (e.g., `buildReadQuery.js`).
-      - `registryExecutor.js` is responsible for safely executing the dynamic `before*` and `after*` service hooks attached to the model.
-      - **`before*` hooks**: Executes validation/logic before touching MongoDB.
-      - **Race Condition Lock**: If the action is an `update`, `raceConditionHandler.js` applies an optimistic/pessimistic lock.
-      - **Query Compilation**: For reads/reports, `defaultPopulateFields.js` determines which nested relations to load, while `queryOptimizer.js` optimizes the Mongoose `.populate()` payload to prevent N+1 issues and massive memory spikes. `safeAggregator.js` is utilized for secure data aggregation.
-      - **Database Query**: The CRUD Query Builder executes the Mongoose CRUD operation securely, automatically injecting the ABAC policy filters.
-      - **Audit Logging (`auditLogger.js`)**: Any mutations (creates, updates, deletes) are automatically recorded in the Audit Log collection for compliance and debugging.
-      - **`after*` hooks**: Executes post-processing via `registryExecutor.js`.
+      - Dynamically resolves model via `ctx.tenantContext.getModel(modelName)`.
+      - `registryExecutor.js` executes `before*` lifecycle hooks.
+      - CRUD Query Builder executes Mongoose query against the **isolated tenant MongoDB database**.
+      - **Fail-Closed Aggregation (`safeAggregator.js`)**: Enforces stage limits ($lookup, $unwind). Fails closed with structured errors if limits are exceeded—**zero fallback `find(10)` queries are executed**.
+      - `auditLogger.js` logs mutations.
+      - `registryExecutor.js` executes `after*` lifecycle hooks.
    6. **Output Sanitization & Finalization**:
-      - Before returning the data, it is passed through `sanitizeRead.js` and `sanitizePopulated.js`.
-      - **API Hit Logging (`apiHitLogger.js`)**: The final response time, status code, and payload size are logged.
-      - **Error Handling (`errorHandler.js`)**: If *any* step in this pipeline throws an error, the global error handler catches it, sanitizes the error message for the frontend, and logs the stack trace with the Trace ID.
+      - Data passed through `sanitizeRead.js` and `sanitizePopulated.js`.
+      - Response finalized and logged by `apiHitLogger.js`.
 
-   ## 3. How Business Logic is Injected
+   ## 4. How Business Logic is Injected
 
    If you need to add custom business logic (e.g., "when a task is created, update the milestone"), **DO NOT edit `populateHelper.js`**. 
 
-   Instead, find or create the corresponding service file in `backend/src/services/` and export the designated lifecycle hooks:
+   Instead, find or create the corresponding service file in `backend/src/services/` and export the designated lifecycle hooks. Import `models` directly from `Collection.js`:
 
    ```javascript
    // backend/src/services/tasks.js
+   import models from '../models/Collection.js';
+
    export async function beforeCreate({ data, user }) {
-   // Validate or mutate data before it saves to the DB
-   if (!data.dueDate) throw new Error("Due date required");
-   return { ...data, status: 'Pending' };
+     // Validate or mutate data before saving
+     if (!data.dueDate) throw new Error("Due date required");
+     return { ...data, status: 'Pending' };
    }
 
    export async function afterCreate({ doc, user }) {
-   // Trigger side-effects after successful DB save
-   await sendNotification(user, `Task ${doc.title} assigned`);
+     // Side-effects execute against tenant-bound models
+     const ticket = await models.tickets.findById(doc.ticketId);
+     await sendNotification(user, `Task ${doc.title} assigned`);
    }
    ```
 
-   ## 4. Debugging & Error Tracing
+   ## 5. Tenant-Scoped Caching Strategy
 
-   If an API call to `/populate/...` fails or behaves unexpectedly, use the tracing system:
-   1. **Find the Trace ID**: Look at the frontend network tab. The failed request will have a Trace ID.
-   2. **Check the Error Log (`errorHandler.js`)**: The backend logs will show the exact file and line number where the pipeline crashed for that Trace ID.
-   3. **Payload Structure**: Check `frontend/src/components/useGenericAPI.js` to ensure the frontend is sending a valid JSON body.
-   4. **Policy Rejection**: Check `backend/src/utils/policy/` (or the FBAC registry) to ensure the user's role has permission.
-   5. **Debugging & Error Tracing**: Check the specific `backend/src/services/<model>.js` to see if a `beforeCreate` or `beforeUpdate` hook threw the exception.
+   To prevent cross-tenant cache contamination:
+   - **Navigation Tree Cache (`contextBuilder.js`)**: Scoped by tenant: `${tenantId}:${roleStr}:${userDeptStr}:${userDesigStr}`.
+   - **Access Policy Cache (`cache.js`)**: Scoped by tenant: `${tenantId}:${role}`.
 
-   ## 5. Populate Strategy: Flat Populate (Not Tree-Based)
+   ## 6. Doctor's Diagnostic Cheat Sheet (HTTP Status & Error Matrix)
+
+   When diagnosing an issue in the Populate Engine pipeline, match the HTTP status code and error fingerprint to locate the exact cause:
+
+   | HTTP Status | Error Code / Fingerprint | Root Cause | File to Inspect |
+   |---|---|---|---|
+   | **400 Bad Request** | `TENANT_IDENTIFIER_MISSING` | Missing JWT `tenantId` or `X-Tenant-Id` header on non-public route | `tenantMiddleware.js` |
+   | **400 Bad Request** | `No modelName specified` | Frontend request payload missing target `modelName` parameter | `populateHelper.js` |
+   | **401 Unauthorized** | `Access token required` | Missing or expired JWT `Authorization` header | `authMiddleware` |
+   | **402 Payment Required**| `TENANT_SUSPENDED` | Tenant account suspended due to billing/policy constraints | `tenantMiddleware.js`, `moduleGateMiddleware.js` |
+   | **403 Forbidden** | `TENANT_MISMATCH` | Header `X-Tenant-Id` differs from token's `tenantId` | `tenantMiddleware.js` |
+   | **403 Forbidden** | `MODULE_LICENSE_REQUIRED` | Model belongs to a module not enabled in tenant's `enabledModules` | `moduleGateMiddleware.js` |
+   | **403 Forbidden** | `⛔ CRITICAL SECURITY: No policy...` | No access policy document defined for `(role, modelName)` | `policyEngine.js`, `cache.js` |
+   | **403 Forbidden** | `⛔ ACCESS DENIED: Role... has no...` | Policy exists but explicit `permissions[action]` is `false` | `policyEngine.js`, `Validator.js` |
+   | **500 Internal Error** | `[safeAggregate] Threshold exceeded` | Aggregation pipeline breached `$lookup` (9) or `$unwind` (9) stage limits | `safeAggregator.js` |
+   | **500 Internal Error** | `[ServiceHookError]` | Unhandled exception thrown inside domain service `before*` / `after*` hook | `backend/src/services/<model>.js` |
+
+   ## 7. Populate Strategy: Flat Populate & Path Collision Guard
 
    > **Critical**: `buildReadQuery.js` uses a **flat populate** approach. Each dot-notation path from `defaultPopulateFields.js` is checked directly against the Mongoose schema and populated individually.
 
-   ### Why Not Tree-Based?
-   A previous tree-based approach split paths like `professionalInfo.designation` into a tree where `professionalInfo` was the parent. Since `Model.schema.path('professionalInfo')` returns `undefined` for nested subdocument parents, the fallback incorrectly treated it as a ref. This caused Mongoose "Path collision" errors.
-
    ### How Flat Populate Works
-   ```
+   ```text
    populateFields = {
-   "professionalInfo.designation": "title",
-   "professionalInfo.department": "name"
+     "professionalInfo.designation": "title",
+     "professionalInfo.department": "name"
    }
 
    → Schema check: schema.path("professionalInfo.designation") → ObjectId ref ✓
    → Schema check: schema.path("professionalInfo.department") → ObjectId ref ✓
    → query.populate([
-      { path: "professionalInfo.designation", select: "title" },
-      { path: "professionalInfo.department", select: "name" }
-   ])
+        { path: "professionalInfo.designation", select: "title" },
+        { path: "professionalInfo.department", select: "name" }
+     ])
    ```
 
-   ### Schema Path Resolution Rules
-   - If `schema.path(fullPath)` finds a ref → populate it
-   - If path not found AND single-segment (top-level) → treat as possible virtual/ref
-   - If path not found AND multi-segment → skip (it's a nested subdocument parent)
+   ### Path Collision Guard (`sanitizeRead.js`)
+   `sanitizeRead.js` automatically collapses parent/child field conflicts before executing queries:
+   - **Input**: `['professionalInfo', 'professionalInfo.designation']`
+   - **Output**: `['professionalInfo']` (child path removed, top-level parent covers nested fields)
+   This prevents Mongoose `.select()` projection collision errors globally across main queries and populated sub-queries.
 
-   ## 6. sanitizeRead: Path Collision Guard
+   ## 8. Preventive Maintenance Checklist for Developers
 
-   `sanitizeRead.js` includes a deduplication step that collapses parent/child field conflicts:
-   - Input: `['professionalInfo', 'professionalInfo.designation']`
-   - Output: `['professionalInfo']` (child removed, parent covers it)
+   Before committing code touching the Populate Engine:
+   1. **Run Static Model CI Check**: `node backend/scripts/verify-zero-static-models.js` (Must pass with 0 static imports).
+   2. **No Direct Model Imports**: Services must consume models exclusively via `import models from '../models/Collection.js'` or `req.tenantContext.getModel()`.
+   3. **No Logic in Controllers**: Controllers must remain generic orchestrators; all domain rules must live in `backend/src/services/<model>.js` hooks.
+   4. **Tenant Cache Invalidation**: When modifying sidebar navigation or access policies, trigger `clearNavigationCache()` or `invalidatePermissions()`.
 
-   This prevents Mongoose projection errors when both a parent path and its children appear in a `.select()` call. The guard runs globally — for both main queries and all populated sub-queries.
 
-   ## 7. Default Populate Fields
-
-   All default populate configurations live in `backend/src/Config/defaultPopulateFields.js`. When adding a new model:
-
-   1. Add an entry to `DEFAULT_POPULATE_FIELDS` with full dot-notation paths
-   2. Ensure all paths point to actual ref fields (not nested subdocument parents)
-   3. Use comma-separated field names for the select value (e.g., `'basicInfo.firstName,basicInfo.lastName'`)
 

@@ -52,18 +52,18 @@
 | **Attendance Policy** | [AttendancePolicy.js](file:///e:/Loigmax/trackerV1/Backend/src/models/AttendancePolicy.js) | Admin UI | Per Department (via Department.attendancePolicy ref) | ✅ Configurable grace minutes, late mark threshold, half day hours, weekly off rules, sandwich rule, LOP rules |
 | **Holiday Calendar** | [Holiday.js](file:///e:/Loigmax/trackerV1/Backend/src/models/Holiday.js) | Admin UI | Per Year + Type (national/regional/optional/company) + State | ✅ `applicableStates` supports regional differentiation |
 | **Shift Management** | [Shift.js](file:///e:/Loigmax/trackerV1/Backend/src/models/Shift.js) | Admin UI | Per Shift + Employee assignment | ✅ ShiftAssignment with start/end dates, weekly off per shift |
-| **Payroll Statutory** | [GeneralSettings.payroll](file:///e:/Loigmax/trackerV1/Backend/src/models/GeneralSettings.js#L97-L103) | Admin UI | Global | ✅ PF ceiling/percent, ESI threshold/percent configurable |
+| **Payroll Statutory** | [general_settings.payroll](file:///e:/Loigmax/trackerV1/Backend/src/models/general_settings.js#L97-L103) | Admin UI | Global | ✅ PF ceiling/percent, ESI threshold/percent configurable |
 | **Salary Components** | [SalaryStructure.js](file:///e:/Loigmax/trackerV1/Backend/src/models/SalaryStructure.js) | Admin UI | Per Employee | ✅ Dynamic earnings/deductions arrays with formula support |
 | **Notification Rules** | [NotificationRule.js](file:///e:/Loigmax/trackerV1/Backend/src/models/NotificationRule.js) | Admin UI | Per Model + Trigger | ✅ Condition groups with AND/OR logic, custom resolvers, field-based recipients, template system |
 | **Workflow (Approval)** | [Workflow.js](file:///e:/Loigmax/trackerV1/Backend/src/models/Workflow.js) | Admin UI | Per Model + Department | ✅ Multi-step approval with actor types |
-| **Status Config** | [StatusConfig.js](file:///e:/Loigmax/trackerV1/Backend/src/models/StatusConfig.js) | Admin UI | Per Model | ✅ Meta statuses + workflow statuses with color, order, terminal/sequential flags |
-| **HR Policies** | [HRPolicy.js](file:///e:/Loigmax/trackerV1/Backend/src/models/HRPolicy.js) | Admin UI | Per Category + Department + Role | ✅ Versioned, with effective dates, acknowledgment tracking, applicability scoping |
-| **Financial Year** | [GeneralSettings.finance](file:///e:/Loigmax/trackerV1/Backend/src/models/GeneralSettings.js#L109-L124) | Admin UI | Global | ✅ Configurable FY start month (April/January/July) |
+| **Status Config** | [status_configs.js](file:///e:/Loigmax/trackerV1/Backend/src/models/status_configs.js) | Admin UI | Per Model | ✅ Meta statuses + workflow statuses with color, order, terminal/sequential flags |
+| **HR Policies** | [hr_policies.js](file:///e:/Loigmax/trackerV1/Backend/src/models/hr_policies.js) | Admin UI | Per Category + Department + Role | ✅ Versioned, with effective dates, acknowledgment tracking, applicability scoping |
+| **Financial Year** | [general_settings.finance](file:///e:/Loigmax/trackerV1/Backend/src/models/general_settings.js#L109-L124) | Admin UI | Global | ✅ Configurable FY start month (April/January/July) |
 | **Period Closure** | [PeriodClosure.js](file:///e:/Loigmax/trackerV1/Backend/src/models/PeriodClosure.js) | Admin UI | Per Module (Payroll/Attendance/Expenses/TimeTracking/Quotations) | ✅ Granular module-level closure with overlap prevention |
-| **Cron Schedules** | [GeneralSettings.cron](file:///e:/Loigmax/trackerV1/Backend/src/models/GeneralSettings.js#L136-L141) | Admin UI | Per Job | ✅ jobName, enabled flag, cronExpression, timezone — all configurable |
-| **Expense Limits** | [GeneralSettings.finance](file:///e:/Loigmax/trackerV1/Backend/src/models/GeneralSettings.js#L115-L124) | Admin UI | Global + Per Category | ✅ Daily limit + category limits (travel/accommodation/food/misc) |
-| **Storage Provider** | [GeneralSettings.storage](file:///e:/Loigmax/trackerV1/Backend/src/models/GeneralSettings.js#L132-L134) | Admin UI | Global | ✅ Supports local/s3/r2/azure/gcs/minio |
-| **Timezone** | [GeneralSettings.localization](file:///e:/Loigmax/trackerV1/Backend/src/models/GeneralSettings.js#L16-L20) | Admin UI | Global (single timezone) | ⚠️ One timezone for entire org — no per-employee timezone |
+| **Cron Schedules** | [general_settings.cron](file:///e:/Loigmax/trackerV1/Backend/src/models/general_settings.js#L136-L141) | Admin UI | Per Job | ✅ jobName, enabled flag, cronExpression, timezone — all configurable |
+| **Expense Limits** | [general_settings.finance](file:///e:/Loigmax/trackerV1/Backend/src/models/general_settings.js#L115-L124) | Admin UI | Global + Per Category | ✅ Daily limit + category limits (travel/accommodation/food/misc) |
+| **Storage Provider** | [general_settings.storage](file:///e:/Loigmax/trackerV1/Backend/src/models/general_settings.js#L132-L134) | Admin UI | Global | ✅ Supports local/s3/r2/azure/gcs/minio |
+| **Timezone** | [general_settings.localization](file:///e:/Loigmax/trackerV1/Backend/src/models/general_settings.js#L16-L20) | Admin UI | Global (single timezone) | ⚠️ One timezone for entire org — no per-employee timezone |
 
 ### 12.2 Configuration Surface — What's Missing
 
@@ -105,7 +105,7 @@
 | **Middleware tenant injection** | ⚠️ **Scaffolded, not enforced** | [authorize.js L93-101](file:///e:/Loigmax/trackerV1/Backend/src/middlewares/authorize.js#L93-L101): `req.tenantId = tenantId` injected from JWT but comments say "In the future, verify user's tenantId matches" |
 | **Query scoping** | ❌ **Not implemented** | Generic CRUD (`populateHelper`) does not filter by tenantId |
 | **Data isolation** | ❌ **Not implemented** | All companies share the same collections with no isolation |
-| **Configuration isolation** | ❌ **Not implemented** | Single `GeneralSettings` document — one timezone, one PF rate, one FY config for entire deployment |
+| **Configuration isolation** | ❌ **Not implemented** | Single `general_settings` document — one timezone, one PF rate, one FY config for entire deployment |
 | **NotificationRule per tenant** | ⚠️ **Has `company` field** | [NotificationRule.js L6](file:///e:/Loigmax/trackerV1/Backend/src/models/NotificationRule.js#L6): `company: { type: String, default: "Work Hub ERP" }` — exists but defaulted and not enforced |
 
 ### 13.2 Can Company A Have Different Configuration From Company B?
@@ -116,7 +116,7 @@
 | Salary structures | ❌ No | SalaryStructure has no tenantId |
 | Holidays | ❌ No | Holiday calendar is global (applicableStates exists but no company) |
 | Workflows | ❌ No | Workflow model has no tenantId |
-| Email templates | ❌ No | Inline in service; single EmailConfig |
+| Email templates | ❌ No | Inline in service; single email_config |
 | Approval hierarchy | ❌ No | Workflow resolved by modelName + department only |
 | Notification rules | ⚠️ Partially | `company` field exists but not enforced in queries |
 | Leave policies | ❌ No | LeavePolicy scoped by department/designation, not tenant |
@@ -273,9 +273,9 @@ graph TD
 | Integration | Status | Evidence |
 |---|---|---|
 | **Google SSO** | ✅ Implemented | [AuthController.js L148-261](file:///e:/Loigmax/trackerV1/Backend/src/Controller/AuthController.js#L148-L261) — OAuth2Client, Google ID token verification, `authMethod: "google"` on session |
-| **Firebase Cloud Messaging** | ✅ Implemented | [fcmService.js](file:///e:/Loigmax/trackerV1/Backend/src/services/fcmService.js) — AES-256 encrypted service account key in GeneralSettings, retry with JobQueue, transient vs. permanent error classification |
-| **SMTP Email** | ✅ Implemented (inline) | [candidates.js L140-166](file:///e:/Loigmax/trackerV1/Backend/src/services/candidates.js#L140-L166) — nodemailer with dynamic EmailConfig |
-| **Cloud Storage** | ✅ Configurable | GeneralSettings.storage supports `local/s3/r2/azure/gcs/minio` |
+| **Firebase Cloud Messaging** | ✅ Implemented | [fcmService.js](file:///e:/Loigmax/trackerV1/Backend/src/services/fcmService.js) — AES-256 encrypted service account key in general_settings, retry with JobQueue, transient vs. permanent error classification |
+| **SMTP Email** | ✅ Implemented (inline) | [candidates.js L140-166](file:///e:/Loigmax/trackerV1/Backend/src/services/candidates.js#L140-L166) — nodemailer with dynamic email_config |
+| **Cloud Storage** | ✅ Configurable | general_settings.storage supports `local/s3/r2/azure/gcs/minio` |
 | **Redis** | ✅ Production use | Cache, queues, idempotency, domain events |
 | **MongoDB** | ✅ Production use | Primary datastore with compression, indexing, connection pooling |
 | **Microsoft 365** | ❌ Missing | No Outlook/Teams/Azure AD integration |
@@ -349,8 +349,8 @@ graph TD
 | **Adding new workflow-enabled module** | ✅ Good | Workflow model supports new modelNames. ApprovalEngine/EscalationEngine resolve per-model. |
 | **Adding new notification triggers** | ✅ Good | NotificationRule supports any modelName + trigger type. DynamicNotificationDispatcher evaluates rules generically. |
 | **Adding new policies** | ✅ Good | Follow LeavePolicy/AttendancePolicy pattern — model + Department ref + PolicyTransitionCron pattern. |
-| **Configuration management** | ✅ Good | GeneralSettings singleton pattern. New sections added without migration. |
-| **Feature flags** | ❌ Missing | No feature flag system. `useDynamicNotifications` in GeneralSettings is the closest — a single boolean toggle. |
+| **Configuration management** | ✅ Good | general_settings singleton pattern. New sections added without migration. |
+| **Feature flags** | ❌ Missing | No feature flag system. `useDynamicNotifications` in general_settings is the closest — a single boolean toggle. |
 | **Tenant isolation** | ❌ Missing | Scaffolded but not enforced. Would require adding tenantId to every model + query scoping in populateHelper. Feasible but significant. |
 | **Localization / i18n** | ❌ Missing | No translation system. UI strings hardcoded in English. |
 | **Country-specific compliance** | ❌ Missing | India-only (PF/ESI/PAN/Aadhar). No pluggable tax/statutory module. |
@@ -369,8 +369,8 @@ graph TD
 | Transfer (new model + service) | 2-3 weeks | Same pattern. Dual-department approval is new. |
 | Offboarding (new model + service) | 2-3 weeks | Follows onboarding checklist pattern with asset return + access revocation. |
 | Multi-tenant enforcement | 4-6 weeks | Add tenantId to every model, scope populateHelper, migrate data. Medium-risk refactor. |
-| Feature flags | 1 week | Extend GeneralSettings with feature map + middleware check. |
-| Historical reporting | 4-6 weeks | Requires EmployeeLifecycleEvent model + migration of existing data from AuditLogs. |
+| Feature flags | 1 week | Extend general_settings with feature map + middleware check. |
+| Historical reporting | 4-6 weeks | Requires EmployeeLifecycleEvent model + migration of existing data from audit_logs. |
 | Country-specific compliance | 6-8 weeks | Pluggable tax/statutory module. Major new abstraction. |
 
 ### 19.3 Platform Readiness Score

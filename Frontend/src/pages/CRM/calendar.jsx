@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import axiosInstance from '@api/axiosInstance';
-import { 
-  ChevronLeft, 
-  ChevronRight, 
-  Plus, 
-  Calendar as CalendarIcon, 
-  Clock, 
-  MapPin, 
-  User, 
+import {
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Calendar as CalendarIcon,
+  Clock,
+  MapPin,
+  User,
   CheckCircle2,
   Video
 } from 'lucide-react';
@@ -31,7 +31,7 @@ const MarketingCalendar = () => {
     try {
       setLoading(true);
       const [meetingsRes, clientsRes] = await Promise.all([
-        axiosInstance.post('/populate/read/crmmeetings', { limit: 1000 }),
+        axiosInstance.post('/populate/read/crm_meetings', { limit: 1000 }),
         axiosInstance.post('/populate/read/clients', { limit: 1000, select: 'name _id' })
       ]);
       setMeetings(meetingsRes.data?.data || []);
@@ -94,8 +94,8 @@ const MarketingCalendar = () => {
             const dayMeetings = meetings.filter(m => dayjs(m.scheduledTime).isSame(date, 'day'));
 
             return (
-              <div 
-                key={idx} 
+              <div
+                key={idx}
                 className={`min-h-[120px] p-2 border-r border-b border-hairline transition-colors hover:bg-surface-1/50 cursor-pointer ${!isCurrentMonth ? 'bg-canvas' : ''}`}
                 onClick={() => {
                   setSelectedMeeting({ scheduledTime: date.hour(10).minute(0).toDate() });
@@ -109,8 +109,8 @@ const MarketingCalendar = () => {
                 </div>
                 <div className="space-y-1">
                   {dayMeetings.slice(0, 3).map(m => (
-                    <div 
-                      key={m._id} 
+                    <div
+                      key={m._id}
                       className="px-1.5 py-0.5 text-[10px] bg-module-project-light text-module-project border-l-2 border-module-project rounded-sm truncate"
                       onClick={(e) => {
                         e.stopPropagation();
@@ -164,7 +164,7 @@ const MarketingCalendar = () => {
 
           <div className="flex items-center bg-surface-1 rounded-tracker-md p-1 border border-hairline ml-2">
             {['month', 'week', 'day'].map(v => (
-              <button 
+              <button
                 key={v}
                 onClick={() => setView(v)}
                 className={`px-3 py-1 text-xs font-semibold capitalize rounded-tracker-sm transition-colors ${view === v ? 'bg-surface text-ink shadow-sm' : 'text-ink-subtle hover:text-ink'}`}
@@ -174,7 +174,7 @@ const MarketingCalendar = () => {
             ))}
           </div>
 
-          <button 
+          <button
             onClick={() => {
               setSelectedMeeting({ scheduledTime: new Date() });
               setIsModalOpen(true);
@@ -209,83 +209,83 @@ const MarketingCalendar = () => {
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/90 backdrop-blur-md">
           <div className="bg-surface w-full max-w-2xl rounded-tracker-xl shadow-overlay overflow-hidden border border-hairline animate-in fade-in zoom-in duration-200">
-             <div className="p-8">
-                <div className="flex justify-between items-center mb-8">
-                  <div>
-                    <h3 className="text-2xl font-bold text-ink">
-                      {selectedMeeting?._id ? 'Meeting Outcome' : 'Schedule Meeting'}
-                    </h3>
-                    <p className="text-sm text-ink-muted mt-1">Record the results and next steps for this engagement.</p>
-                  </div>
-                  <button onClick={() => setIsModalOpen(false)} className="lmx-icon-tile hover:bg-canvas transition-colors">
-                    <span className="text-2xl">&times;</span>
-                  </button>
+            <div className="p-8">
+              <div className="flex justify-between items-center mb-8">
+                <div>
+                  <h3 className="text-2xl font-bold text-ink">
+                    {selectedMeeting?._id ? 'Meeting Outcome' : 'Schedule Meeting'}
+                  </h3>
+                  <p className="text-sm text-ink-muted mt-1">Record the results and next steps for this engagement.</p>
                 </div>
+                <button onClick={() => setIsModalOpen(false)} className="lmx-icon-tile hover:bg-canvas transition-colors">
+                  <span className="text-2xl">&times;</span>
+                </button>
+              </div>
 
-                <div className="space-y-6">
-                  {/* Client & Title */}
-                  <div className="grid grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <label className="text-[11px] font-bold text-ink-subtle uppercase tracking-wider">Client</label>
-                      <div className="flex items-center gap-3 p-3 bg-canvas rounded-tracker-md border border-hairline">
-                        <User size={16} className="text-brand" />
-                        <span className="text-sm font-medium text-ink">
-                          {selectedMeeting?.clientId?.name || 'Select Client...'}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-[11px] font-bold text-ink-subtle uppercase tracking-wider">Meeting Title</label>
-                      <input 
-                        type="text" 
-                        defaultValue={selectedMeeting?.title}
-                        className="lmx-input" 
-                        placeholder="e.g. Initial Requirement Discussion"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Notes & Outcome */}
+              <div className="space-y-6">
+                {/* Client & Title */}
+                <div className="grid grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <label className="text-[11px] font-bold text-ink-subtle uppercase tracking-wider">Meeting Notes</label>
-                    <textarea 
-                      className="lmx-input min-h-[120px] resize-none" 
-                      placeholder="What was discussed? Any specific requirements or objections?"
-                      defaultValue={selectedMeeting?.notes}
-                    ></textarea>
+                    <label className="text-[11px] font-bold text-ink-subtle uppercase tracking-wider">Client</label>
+                    <div className="flex items-center gap-3 p-3 bg-canvas rounded-tracker-md border border-hairline">
+                      <User size={16} className="text-brand" />
+                      <span className="text-sm font-medium text-ink">
+                        {selectedMeeting?.clientId?.name || 'Select Client...'}
+                      </span>
+                    </div>
                   </div>
-
-                  <div className="grid grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <label className="text-[11px] font-bold text-ink-subtle uppercase tracking-wider">Outcome Status</label>
-                      <select className="lmx-input" defaultValue={selectedMeeting?.status || 'Scheduled'}>
-                        <option value="Scheduled">Scheduled</option>
-                        <option value="Started">In Progress</option>
-                        <option value="Completed">Completed / Success</option>
-                        <option value="Follow-up">Follow-up Needed</option>
-                        <option value="Cancelled">Cancelled</option>
-                      </select>
-                    </div>
-                    <div className="space-y-2">
-                      <label className="text-[11px] font-bold text-ink-subtle uppercase tracking-wider">Milestone Update</label>
-                      <select className="lmx-input">
-                        <option value="">No Milestone Change</option>
-                        <option value="Requirement Gathered">Requirement Gathered</option>
-                        <option value="Proposal Sent">Proposal Sent</option>
-                        <option value="Negotation">Negotiation</option>
-                      </select>
-                    </div>
+                  <div className="space-y-2">
+                    <label className="text-[11px] font-bold text-ink-subtle uppercase tracking-wider">Meeting Title</label>
+                    <input
+                      type="text"
+                      defaultValue={selectedMeeting?.title}
+                      className="lmx-input"
+                      placeholder="e.g. Initial Requirement Discussion"
+                    />
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-3 mt-10 pt-6 border-t border-hairline">
-                  <button onClick={() => setIsModalOpen(false)} className="tracker-btn-secondary px-6">Discard</button>
-                  <button className="tracker-btn-brand px-8 flex items-center gap-2">
-                    <CheckCircle2 size={18} />
-                    <span>Save Outcome</span>
-                  </button>
+                {/* Notes & Outcome */}
+                <div className="space-y-2">
+                  <label className="text-[11px] font-bold text-ink-subtle uppercase tracking-wider">Meeting Notes</label>
+                  <textarea
+                    className="lmx-input min-h-[120px] resize-none"
+                    placeholder="What was discussed? Any specific requirements or objections?"
+                    defaultValue={selectedMeeting?.notes}
+                  ></textarea>
                 </div>
-             </div>
+
+                <div className="grid grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <label className="text-[11px] font-bold text-ink-subtle uppercase tracking-wider">Outcome Status</label>
+                    <select className="lmx-input" defaultValue={selectedMeeting?.status || 'Scheduled'}>
+                      <option value="Scheduled">Scheduled</option>
+                      <option value="Started">In Progress</option>
+                      <option value="Completed">Completed / Success</option>
+                      <option value="Follow-up">Follow-up Needed</option>
+                      <option value="Cancelled">Cancelled</option>
+                    </select>
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-[11px] font-bold text-ink-subtle uppercase tracking-wider">Milestone Update</label>
+                    <select className="lmx-input">
+                      <option value="">No Milestone Change</option>
+                      <option value="Requirement Gathered">Requirement Gathered</option>
+                      <option value="Proposal Sent">Proposal Sent</option>
+                      <option value="Negotation">Negotiation</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-3 mt-10 pt-6 border-t border-hairline">
+                <button onClick={() => setIsModalOpen(false)} className="tracker-btn-secondary px-6">Discard</button>
+                <button className="tracker-btn-brand px-8 flex items-center gap-2">
+                  <CheckCircle2 size={18} />
+                  <span>Save Outcome</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

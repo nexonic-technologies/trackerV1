@@ -1,4 +1,4 @@
 import { createListPage } from "../_simpleModuleFactory";
-import { leadTypesConfig } from "./config";
+import { lead_typesConfig } from "./config";
 
-export default createListPage(leadTypesConfig);
+export default createListPage(lead_typesConfig);

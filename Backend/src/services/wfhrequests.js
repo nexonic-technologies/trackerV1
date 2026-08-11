@@ -1,5 +1,5 @@
-// services/wfhrequests.js
-export default function wfhrequests() {
+// services/wfh_requests.js
+export default function wfh_requests() {
   return {
     beforeCreate: async (ctx) => {
       const { body, userId } = ctx;
@@ -23,7 +23,7 @@ export default function wfhrequests() {
       }
       return body;
     },
-    
+
     // AFTER CREATE ➝ Initialize dynamic approval workflow
     afterCreate: async (ctx) => {
       const { modelName, docId, userId } = ctx;
@@ -32,7 +32,7 @@ export default function wfhrequests() {
       if (!wfhDoc) return;
 
       const approvalEngine = (await import('../utils/approval/approvalEngine.js')).default;
-      await approvalEngine.initializeWorkflow('wfhrequests', wfhDoc);
+      await approvalEngine.initializeWorkflow('wfh_requests', wfhDoc);
     },
 
     // BEFORE UPDATE ➝ Store old status
@@ -51,16 +51,16 @@ export default function wfhrequests() {
 
       const { default: WFHRequest } = await import('../models/WFHRequest.js');
       const wfhDoc = await WFHRequest.findById(docId);
-      
+
       const prevStatus = body._oldStatus;
       const newStatus = wfhDoc.status;
 
       if (prevStatus === 'Pending' && (newStatus === 'Approved' || newStatus === 'Rejected')) {
         const approvalEngine = (await import('../utils/approval/approvalEngine.js')).default;
         await approvalEngine.advanceWorkflow(
-          wfhDoc, 
-          userId, 
-          newStatus, 
+          wfhDoc,
+          userId,
+          newStatus,
           body.approverComment || body.managerComments || ''
         );
         // Note: No attendance injection happens here. AttendanceCron will pick up this Approved intent record.

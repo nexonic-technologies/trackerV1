@@ -25,7 +25,7 @@ export function buildClientPayload(formData) {
       zip: formData.address?.zip,
       country: formData.address?.country,
     },
-    projectTypes: formData.projectTypes || [],
+    project_types: formData.project_types || [],
     proposedProducts: formData.proposedProducts || [],
     contactInfo: Array.isArray(formData.contactInfo)
       ? formData.contactInfo

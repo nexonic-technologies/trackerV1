@@ -59,17 +59,17 @@ export async function runAllVerification() {
     await import('../../models/Collection.js');
 
     const Role = mongoose.model('roles');
-    const AccessPolicy = mongoose.model('accesspolicies');
+    const AccessPolicy = mongoose.model('access_policies');
     const { setCache } = await import('../../utils/cache.js');
 
     const adminRoles = await Role.find({ name: /admin|hr/i }).lean();
     console.log('🛡️ Auto-configuring test access policies for roles:', adminRoles.map(r => r.name));
 
     const E2E_MODELS = [
-      'employees', 'attendances', 'leaves', 'timetrackersessions', 'tasks',
-      'tickets', 'ticket_comments', 'clients', 'projecttypes', 'milestones',
-      'assetcategories', 'assets', 'assetallocations', 'assetrepairs',
-      'assetvendors', 'assetpurchases', 'assetinvoices', 'assetpayments', 'assetstockledgers', 'payrolls'
+      'employees', 'attendances', 'leaves', 'time_tracker_sessions', 'tasks',
+      'tickets', 'ticket_comments', 'clients', 'project_types', 'milestones',
+      'assets_categories', 'assets', 'assets_allocations', 'assets_repairs',
+      'assets_vendors', 'assets_purchases', 'assets_invoices', 'assets_payments', 'assets_stock_ledgers', 'payrolls'
     ];
 
     for (const role of adminRoles) {

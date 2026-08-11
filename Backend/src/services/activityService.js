@@ -1,4 +1,7 @@
-import ActivityLog from '../models/ActivityLog.js';
+import models from '../models/Collection.js';
+
+const ActivityLog = models.activity_logs;
+
 
 class ActivityService {
   async logActivity(taskId, projectId, action, details, performedBy) {

@@ -8,12 +8,13 @@ const DesignationSchema = new Schema({
     unique: true
   },
   description: { type: String },
-  leavePolicy: { type: Schema.Types.ObjectId, ref: 'leavepolicies' },
+  leavePolicy: { type: Schema.Types.ObjectId, ref: 'leave_policies' },
+  attendancePolicy: { type: Schema.Types.ObjectId, ref: 'attendance_policies' },
   createdAt: { type: Date, default: Date.now },
   updatedAt: { type: Date, default: Date.now }
 });
 
-DesignationSchema.pre('save', function(next) {
+DesignationSchema.pre('save', function (next) {
   this.updatedAt = Date.now();
   next();
 });

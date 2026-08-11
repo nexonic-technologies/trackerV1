@@ -6,13 +6,13 @@ export const useUserProfile = () => {
   const { user } = useAuth();
   const [profileImage, setProfileImage] = useState(null);
   const [roleName, setRoleName] = useState(null);
+  const [userName, setUserName] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchUserProfile = async () => {
       const targetId = user?.id || user?._id || user?.userId || user?.employeeId;
       if (!targetId) {
-        // console.log('No user ID available');
         setLoading(false);
         return;
       }
@@ -36,6 +36,14 @@ export const useUserProfile = () => {
         if (employee?.professionalInfo?.role?.name) {
           setRoleName(employee.professionalInfo.role.name);
         }
+
+        // Set full user name
+        if (employee?.basicInfo) {
+          const fullName = [employee.basicInfo.firstName, employee.basicInfo.lastName].filter(Boolean).join(' ');
+          if (fullName) {
+            setUserName(fullName);
+          }
+        }
       } catch (error) {
         console.error('Failed to fetch user profile:', error);
       } finally {
@@ -46,5 +54,5 @@ export const useUserProfile = () => {
     fetchUserProfile();
   }, [user?.id, user?._id, user?.userId, user?.employeeId]);
 
-  return { profileImage, roleName, loading };
+  return { profileImage, roleName, userName, loading };
 };

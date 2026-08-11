@@ -1,4 +1,4 @@
 import { createFormPage } from "../_simpleModuleFactory";
-import { leadTypesConfig } from "./config";
+import { lead_typesConfig } from "./config";
 
-export default createFormPage(leadTypesConfig);
+export default createFormPage(lead_typesConfig);

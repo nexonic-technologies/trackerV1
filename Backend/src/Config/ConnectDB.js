@@ -2,14 +2,8 @@ import mongoose from "mongoose";
 import dotenv from "dotenv";
 import dns from "dns";
 
-// Force Node.js to use reliable public DNS for MongoDB SRV lookups
-// Local router DNS often refuses querySrv from Node.js
 dns.setServers(['8.8.8.8', '1.1.1.1', '8.8.4.4']);
-
-// Load environment variables
 dotenv.config();
-
-// Optimize MongoDB connection settings
 mongoose.set("strictPopulate", false);
 mongoose.set("strictQuery", false);
 

@@ -359,7 +359,7 @@ Excel, CSV
 | Time-bucket grouping (monthly) | P-07 |
 
 ### Expense Policy Config
-P-05 (Expense Exceptions) requires a `ExpensePolicy` config (or stored in `GeneralSettings`) defining per-category spending limits. This is a **configuration read**, not hardcoded logic. The `columnResolver` / `aggregationEngine` must join this config at query time.
+P-05 (Expense Exceptions) requires a `ExpensePolicy` config (or stored in `general_settings`) defining per-category spending limits. This is a **configuration read**, not hardcoded logic. The `columnResolver` / `aggregationEngine` must join this config at query time.
 
 ### API Design
 ```

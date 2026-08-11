@@ -1,6 +1,7 @@
 import { setCache, getPolicy, getRoleMeta } from "../cache.js";
 import { getService } from "../servicesCache.js";
 import { getModel } from "../appRegistry.js";
+import { getTenantStore } from "../../tenant/tenantContext.js";
 import validator from "../Validator.js";
 import { fileURLToPath, pathToFileURL } from "url";
 import path from "path";
@@ -21,11 +22,17 @@ export async function buildQuery(ctx) {
     user
   } = ctx;
 
-  let role = user?.role;
+  let tenantContext = ctx.tenantContext || getTenantStore();
+  if (!tenantContext) {
+    throw new Error(`TenantContextRequiredError: Tenant context is required for buildQuery execution on model "${modelName}"`);
+  }
+  ctx.tenantContext = tenantContext;
+
+  let role = user?.role || ctx.role;
   if (role === 'agent') {
     role = '6a25cbc1cd36294f5e578696';
   }
-  const userId = user?.id;
+  const userId = user?.id || ctx.userId;
 
   // Normalize action aliases so "list" → "read", "statistics" → "report", etc.
   const PERMISSION_ALIASES = { list: 'read', statistics: 'report' };
@@ -33,28 +40,48 @@ export async function buildQuery(ctx) {
 
   if (!role || !modelName) throw new Error(`Role and modelName are required (role=${role}, modelName=${modelName})`);
 
+  const Model = typeof tenantContext.getModel === 'function' ? tenantContext.getModel(modelName) : getModel(modelName);
+  if (!Model) throw new Error(`Model "${modelName}" not found in active tenant context`);
 
-  const Model = getModel(modelName);
-  if (!Model) throw new Error(`Model "${modelName}" not found`);
+  // Load role metadata to check for Admin & Super Admin
+  const roleIdOrName = typeof role === 'object' ? (role._id || role.id || role.name || '') : role;
+  const roleMeta = getRoleMeta(roleIdOrName) || getRoleMeta(role);
+  const roleNameLower = (roleMeta?.name || (typeof role === 'object' ? role.name : role?.toString()) || '').trim().toLowerCase();
+  const isSuperAdmin = !!roleMeta?.isSuperAdmin ||
+    !!(typeof role === 'object' && role?.isSuperAdmin) ||
+    role === 'agent' ||
+    role === '6a25cbc1cd36294f5e578696';
 
-  // Load role metadata to check for Super Admin
-  const roleMeta = getRoleMeta(role);
-  const isSuperAdmin = !!roleMeta?.isSuperAdmin || role === 'agent' || role === '6a25cbc1cd36294f5e578696';
+  const isAdmin = isSuperAdmin ||
+    roleNameLower === 'admin' ||
+    roleNameLower === 'company_admin' ||
+    roleNameLower === 'tenant_admin';
 
-  // Load model-specific policy or construct virtual policy for Super Admin / Guest
-  let policy = getPolicy(role, modelName);
+  // Load model-specific policy (checking tenantContext overrides first) or construct virtual policy
+  let policy = tenantContext?.policyOverrides?.[role]?.[modelName] ||
+    tenantContext?.policyOverrides?.[role]?.[modelName.toLowerCase()] ||
+    getPolicy(role, modelName);
 
-  if (isSuperAdmin) {
-    policy = {
-      role,
+  if (isAdmin) {
+    policy = policy || {
+      role: roleMeta?.id || roleIdOrName || role,
       modelName,
       permissions: { read: true, create: true, update: true, delete: true },
       forbiddenAccess: { read: [], create: [], update: [], delete: [] },
       allowAccess: { read: ["*"], create: ["*"], update: ["*"], delete: ["*"] },
       conditions: {}
     };
+  } else if (!policy && ['notifications', 'notification_preferences', 'notificationreceptionist', 'notificationrules', 'notification_deliveries', 'session', 'auditlog'].includes(modelName.toLowerCase())) {
+    policy = {
+      role,
+      modelName,
+      permissions: { read: true, create: true, update: true, delete: false },
+      forbiddenAccess: { read: [], create: [], update: [], delete: [] },
+      allowAccess: { read: ["*"], create: ["*"], update: ["*"], delete: [] },
+      conditions: {}
+    };
   } else if (role === 'guest' || role === 'GuestCandidate') {
-    if (modelName === 'jobopenings' && action === 'read') {
+    if (modelName === 'job_openings' && action === 'read') {
       policy = {
         role,
         modelName,
@@ -75,9 +102,19 @@ export async function buildQuery(ctx) {
     }
   }
 
-  // STRICT MODE: Fail Closed
+  // STRICT MODE: Fail Closed & Strict Rejection Setup
   if (!policy) {
-    throw new Error(`⛔ CRITICAL SECURITY: No policy defined for role '${role}' on model '${modelName}'. Request Blocked.`);
+    const err = new Error(`⛔ CRITICAL SECURITY: No policy defined for role '${role}' on model '${modelName}'. Request strictly rejected.`);
+    err.status = 403;
+    err.code = 'POLICY_NOT_FOUND';
+    throw err;
+  }
+
+  if (policy.permissions && policy.permissions[action] === false) {
+    const err = new Error(`⛔ ACCESS DENIED: Role '${role}' does not have '${action.toUpperCase()}' permission on model '${modelName}'. Request strictly rejected.`);
+    err.status = 403;
+    err.code = 'PERMISSION_DENIED';
+    throw err;
   }
 
 

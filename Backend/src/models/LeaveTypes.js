@@ -1,7 +1,7 @@
-// models/LeaveTypes.js
+// models/leave_types.js
 import { Schema, model } from 'mongoose';
 
-const LeaveTypeSchema = new Schema({
+const leave_typesSchema = new Schema({
   name: {
     type: String,
     trim: true,
@@ -17,7 +17,7 @@ const LeaveTypeSchema = new Schema({
 }, { timestamps: true });
 
 // Compound indexes
-LeaveTypeSchema.index({ isActive: 1, requiresApproval: 1 });
-LeaveTypeSchema.index({ isActive: 1, name: 1 });
+leave_typesSchema.index({ isActive: 1, requiresApproval: 1 });
+leave_typesSchema.index({ isActive: 1, name: 1 });
 
-export default model('leavetypes', LeaveTypeSchema);
+export default model('leave_types', leave_typesSchema);

@@ -34,7 +34,7 @@ export async function runAttendanceLifecycle() {
   }
 
   // Set policy for employee on attendances if not exists
-  const employeePolicy = await models.accesspolicies.findOneAndUpdate(
+  const employeePolicy = await models.access_policies.findOneAndUpdate(
     { role: employeeRole._id, modelName: 'attendances' },
     {
       $set: {

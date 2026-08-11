@@ -657,10 +657,10 @@
 
 ## God Nodes (most connected - your core abstractions)
 1. `useAuth()` - 125 edges
-2. `13. `tasktypes` Collection` - 63 edges
+2. `13. `task_types` Collection` - 63 edges
 3. `14. `clients` Collection` - 63 edges
-4. `15. `projecttypes` Collection` - 63 edges
-5. `16. `accesspolicies` Collection` - 63 edges
+4. `15. `project_types` Collection` - 63 edges
+5. `16. `access_policies` Collection` - 63 edges
 6. `17. `roles` Collection` - 63 edges
 7. `18. `session` Collection` - 63 edges
 8. `19. `todos` Collection` - 63 edges
@@ -683,7 +683,7 @@
 
 ### Community 0 - "Community 0"
 Cohesion: 0.01
-Nodes (100): update(), __dirname, __filename, ALL_MODELS, FULL_ACCESS, seed(), Designations(), EmailConfig() (+92 more)
+Nodes (100): update(), __dirname, __filename, ALL_MODELS, FULL_ACCESS, seed(), Designations(), email_config() (+92 more)
 
 ### Community 1 - "Community 1"
 Cohesion: 0.07
@@ -751,7 +751,7 @@ Nodes (33): 3b-1. State Machine, 3b-2. Inbound Contracts, 3b-3. Outbound Contrac
 
 ### Community 17 - "Community 17"
 Cohesion: 0.06
-Nodes (16): CapabilitySchema, JobCategorySchema, JobTypeSchema, ResourceSchema, IconSchema, SideBarSchema, __dirname, __filename (+8 more)
+Nodes (16): CapabilitySchema, JobCategorySchema, job_typeschema, ResourceSchema, IconSchema, SideBarSchema, __dirname, __filename (+8 more)
 
 ### Community 18 - "Community 18"
 Cohesion: 0.08
@@ -791,7 +791,7 @@ Nodes (12): Dashboard(), getFormattedDate(), getGreeting(), StatCard(), StatCard
 
 ### Community 27 - "Community 27"
 Cohesion: 0.12
-Nodes (14): 1. `assetallocations.js`, 2. `assetHooksService.js`, 3. `assetrepairs.js`, 🏗️ Architecture & Component Relations, Assets Module Brain, 🗄️ Backend Models, ⚙️ Backend Services (Business Logic Hooks), code:mermaid (sequenceDiagram) (+6 more)
+Nodes (14): 1. `assets_allocations.js`, 2. `assetHooksService.js`, 3. `assets_repairs.js`, 🏗️ Architecture & Component Relations, Assets Module Brain, 🗄️ Backend Models, ⚙️ Backend Services (Business Logic Hooks), code:mermaid (sequenceDiagram) (+6 more)
 
 ### Community 28 - "Community 28"
 Cohesion: 0.06
@@ -799,7 +799,7 @@ Nodes (30): Align, build, _buildControlBar, _buildMembersList, buildNodeWidget, 
 
 ### Community 29 - "Community 29"
 Cohesion: 0.04
-Nodes (46): 1. Page-to-Capability Mapping Configuration, 1. Seed Capabilities from Sidebar, 2. Menu Visibility Service, 2. Migrate AccessPolicies to CBAC (Optional), 3. Context Builder Integration, 3. Update Frontend AuthContext, 4. Frontend Capability Hook, 4. Use Capability Hook in Components (+38 more)
+Nodes (46): 1. Page-to-Capability Mapping Configuration, 1. Seed Capabilities from Sidebar, 2. Menu Visibility Service, 2. Migrate access_policies to CBAC (Optional), 3. Context Builder Integration, 3. Update Frontend AuthContext, 4. Frontend Capability Hook, 4. Use Capability Hook in Components (+38 more)
 
 ### Community 30 - "Community 30"
 Cohesion: 0.07
@@ -863,7 +863,7 @@ Nodes (20): ─── AI AGENT USAGE GUIDE ────────────�
 
 ### Community 47 - "Community 47"
 Cohesion: 0.10
-Nodes (8): generateNotification(), CommentSchema, CommentsThreadSchema, ReplySchema, EmployeeSchema, TaskSchema, employeeService(), notifyTaskUpdate()
+Nodes (8): generateNotification(), CommentSchema, comments_threadsSchema, ReplySchema, EmployeeSchema, TaskSchema, employeeService(), notifyTaskUpdate()
 
 ### Community 48 - "Community 48"
 Cohesion: 0.13
@@ -891,7 +891,7 @@ Nodes (19): 1. The Populate API Architecture, 2. Common Request Parameters (Quer
 
 ### Community 54 - "Community 54"
 Cohesion: 0.10
-Nodes (18): 10. `dashboardwidgets` & `sidebars` (`DashboardWidget.js`, `SideBar.js`), 11. `expenses` (`Expense.js`), 12. `feedchannels` & `feedcomments` & `feedgroups` (`FeedChannel.js`, `FeedComment.js`, `FeedGroup.js`), 13. `leavetransactions` (`LeaveTransaction.js`), 14. `notifications` & `notificationpreferences` & `NotificationReceptionist` (`notification.js`, `NotificationPreference.js`, `NotificationReceptionist.js`), 15. `statusconfigs` & `statusmappings` (`StatusConfig.js`, `StatusMapping.js`), 16. `ticket_comments` & `ticket_comment_reads` & `ticket_attachments` & `ticket_activity_logs` & `ticket_assignments` & `ticket_participants` & `ticket_status_history` (`TicketComment.js` etc.), 1. `agents` & `AgentToken` (`Agent.js`, `AgentToken.js`) (+10 more)
+Nodes (18): 10. `dashboard_widgets` & `sidebars` (`DashboardWidget.js`, `SideBar.js`), 11. `expenses` (`Expense.js`), 12. `feed_channels` & `feed_comments` & `feed_groups` (`FeedChannel.js`, `FeedComment.js`, `FeedGroup.js`), 13. `leave_transactions` (`LeaveTransaction.js`), 14. `notifications` & `notification_preferences` & `NotificationReceptionist` (`notification.js`, `NotificationPreference.js`, `NotificationReceptionist.js`), 15. `status_configss` & `status_mappings` (`status_configs.js`, `status_mapping.js`), 16. `ticket_comments` & `ticket_comment_reads` & `ticket_attachments` & `ticket_activity_logs` & `ticket_assignments` & `ticket_participants` & `ticket_status_history` (`TicketComment.js` etc.), 1. `agents` & `AgentToken` (`Agent.js`, `AgentToken.js`) (+10 more)
 
 ### Community 55 - "Community 55"
 Cohesion: 0.24
@@ -987,7 +987,7 @@ Nodes (15): 1. Pre-task (read), 1a. System brain (`knowledge_brain/_SYSTEM/`), 1
 
 ### Community 78 - "Community 78"
 Cohesion: 0.15
-Nodes (11): ProjectType, Task, Activity, Client, ProjectType, TaskType, ProjectTypeSchema, priorityColors (+3 more)
+Nodes (11): ProjectType, Task, Activity, Client, ProjectType, TaskType, project_typesSchema, priorityColors (+3 more)
 
 ### Community 79 - "Community 79"
 Cohesion: 0.12
@@ -1011,11 +1011,11 @@ Nodes (11): 11. Brain Update (Post-Implementation), 2. Core Architecture Princip
 
 ### Community 85 - "Community 85"
 Cohesion: 0.12
-Nodes (14): Access Policies, code:block1 (POST /populate/create/payrollruns), code:block2 (node seedPayrollPolicies.js), Cross-Module Reads, Data Flow, Engine Functions, Frontend Files, Models (+6 more)
+Nodes (14): Access Policies, code:block1 (POST /populate/create/payroll_runs), code:block2 (node seedPayrollPolicies.js), Cross-Module Reads, Data Flow, Engine Functions, Frontend Files, Models (+6 more)
 
 ### Community 86 - "Community 86"
 Cohesion: 0.11
-Nodes (10): statusConfigSchema, statusMappingSchema, __dirname, __filename, __dirname, __filename, __dirname, __filename (+2 more)
+Nodes (10): status_configsSchema, status_mappingSchema, __dirname, __filename, __dirname, __filename, __dirname, __filename (+2 more)
 
 ### Community 87 - "Community 87"
 Cohesion: 0.13
@@ -1055,7 +1055,7 @@ Nodes (12): 3. Core Execution Engine: Populate as the Spine, code:javascript (//
 
 ### Community 96 - "Community 96"
 Cohesion: 0.17
-Nodes (6): capitalize(), COLOR_PALETTE, DEFAULT_META_STATUSES, KNOWN_MODELS, META_STATUS_OPTIONS, StatusMappingPanel()
+Nodes (6): capitalize(), COLOR_PALETTE, DEFAULT_META_STATUSES, KNOWN_MODELS, META_STATUS_OPTIONS, status_mappingPanel()
 
 ### Community 97 - "Community 97"
 Cohesion: 0.13
@@ -1167,7 +1167,7 @@ Nodes (9): Appendix A: AccessPolicy Schema Reference, Appendix B: Registry Funct
 
 ### Community 125 - "Community 125"
 Cohesion: 0.13
-Nodes (13): 1. `feedposts.js`, 2. `feedcomments.js`, 3. `feedgroups.js`, 4. `feedchannels.js`, 🏗️ Architecture & Component Relations, 🗄️ Backend Models, ⚙️ Backend Services (Business Logic Hooks), code:mermaid (graph TD) (+5 more)
+Nodes (13): 1. `feed_posts.js`, 2. `feed_comments.js`, 3. `feed_groups.js`, 4. `feed_channels.js`, 🏗️ Architecture & Component Relations, 🗄️ Backend Models, ⚙️ Backend Services (Business Logic Hooks), code:mermaid (graph TD) (+5 more)
 
 ### Community 126 - "Community 126"
 Cohesion: 0.20
@@ -1195,7 +1195,7 @@ Nodes (9): 10. Dark Mode — Minimal Rules, 11. Action Center — Urgency Algori
 
 ### Community 132 - "Community 132"
 Cohesion: 0.40
-Nodes (4): referenceTypeFormFields, referenceTypeSubmitButton, referenceTypeSchema, referenceTypesConfig
+Nodes (4): referenceTypeFormFields, reference_typesubmitButton, reference_typesSchema, reference_typesConfig
 
 ### Community 133 - "Community 133"
 Cohesion: 0.22
@@ -1259,15 +1259,15 @@ Nodes (16): ../core/models/user_model.dart, AuthProvider, fetchUserCapabilities,
 
 ### Community 149 - "Community 149"
 Cohesion: 0.20
-Nodes (8): Backend Models, code:block1 (metaStatuses[]:   { key, label, color, order, isDefault }  /), code:block2 (mappings[]: { sourceStatus: String, targetStatus: String }), Dynamic API Usage, Master-Data Module Brain, Overview, StatusConfig Schema Detail, StatusMapping Schema Detail
+Nodes (8): Backend Models, code:block1 (metaStatuses[]:   { key, label, color, order, isDefault }  /), code:block2 (mappings[]: { sourceStatus: String, targetStatus: String }), Dynamic API Usage, Master-Data Module Brain, Overview, status_configs Schema Detail, status_mapping Schema Detail
 
 ### Community 150 - "Community 150"
 Cohesion: 0.22
-Nodes (9): 4.0 Currency Token Reference, 4.1 Modified, 4.2 New Components, 4. Frontend Files, `frontend/src/pages/Payroll/index.jsx`, `MyPayslipsTab.jsx`, `PayrollRunsTab.jsx`, `PayslipModal` (update existing export) (+1 more)
+Nodes (9): 4.0 Currency Token Reference, 4.1 Modified, 4.2 New Components, 4. Frontend Files, `frontend/src/pages/Payroll/index.jsx`, `MyPayslipsTab.jsx`, `payroll_runsTab.jsx`, `PayslipModal` (update existing export) (+1 more)
 
 ### Community 151 - "Community 151"
 Cohesion: 0.22
-Nodes (9): 3.2 Backend — Services, `backend/src/services/computationService.js` — add processor, `backend/src/services/payrollruns.js` (new), `backend/src/services/payrolls.js` (replace existing stub), `backend/src/services/salarystructures.js` (new), code:block13 (beforeCreate({ role, userId, body }):), code:block14 (afterCreate({ role, userId, docId }):), code:block15 (beforeCreate({ role, userId, body }):) (+1 more)
+Nodes (9): 3.2 Backend — Services, `backend/src/services/computationService.js` — add processor, `backend/src/services/payroll_runs.js` (new), `backend/src/services/payrolls.js` (replace existing stub), `backend/src/services/salary_structures.js` (new), code:block13 (beforeCreate({ role, userId, body }):), code:block14 (afterCreate({ role, userId, docId }):), code:block15 (beforeCreate({ role, userId, body }):) (+1 more)
 
 ### Community 152 - "Community 152"
 Cohesion: 0.22
@@ -1407,11 +1407,11 @@ Nodes (3): designationFormFields, designationSubmitButton, designationsConfig
 
 ### Community 187 - "Community 187"
 Cohesion: 0.05
-Nodes (31): getCapabilityForRoute(), PAGE_CAPABILITY_MAPPING, bucket, jobs, newAvailable, GrantSchema, LeaveTransactionSchema, PermissionAuditSchema (+23 more)
+Nodes (31): getCapabilityForRoute(), PAGE_CAPABILITY_MAPPING, bucket, jobs, newAvailable, GrantSchema, leave_transactionsSchema, permission_auditSchema (+23 more)
 
 ### Community 188 - "Community 188"
 Cohesion: 0.07
-Nodes (31): approvalWorkflowsConfig, attendancePoliciesConfig, approvalWorkflowFormFields, approvalWorkflowSubmit, attendancePolicyFormFields, attendancePolicySubmit, escalationWorkflowFormFields, escalationWorkflowSubmit (+23 more)
+Nodes (31): approvalWorkflowsConfig, attendance_policiesConfig, approvalWorkflowFormFields, approvalWorkflowSubmit, attendancePolicyFormFields, attendancePolicySubmit, escalationWorkflowFormFields, escalationWorkflowSubmit (+23 more)
 
 ### Community 189 - "Community 189"
 Cohesion: 0.05
@@ -1471,7 +1471,7 @@ Nodes (4): Agent, agentSchema, Employee, employeeSchema
 
 ### Community 204 - "Community 204"
 Cohesion: 0.29
-Nodes (7): 3.3 Backend — Updates to Existing Files, `backend/src/Config/defaultPopulateFields.js`, `backend/src/models/Collection.js`, `backend/src/models/Payroll.js`, code:block17 (status              String   enum: ['Draft','Processing','Pr), code:js (import salarystructures from './SalaryStructure.js';), code:js (payrolls: {)
+Nodes (7): 3.3 Backend — Updates to Existing Files, `backend/src/Config/defaultPopulateFields.js`, `backend/src/models/Collection.js`, `backend/src/models/Payroll.js`, code:block17 (status              String   enum: ['Draft','Processing','Pr), code:js (import salary_structures from './SalaryStructure.js';), code:js (payrolls: {)
 
 ### Community 205 - "Community 205"
 Cohesion: 0.21
@@ -1507,7 +1507,7 @@ Nodes (7): code:block1 (src/utils/deviceFingerprint.js           (180 lines)), c
 
 ### Community 213 - "Community 213"
 Cohesion: 0.11
-Nodes (16): 1.1 Inbound & Outbound Reference Graph, 1. Dependency Encyclopedia (Reference Mapping), 2. Dynamic Status & Workflow State System, 3.1 Role Modification Impact, 3.2 Department Deletion Impact, 3.3 Employee Status Change Impact, 3. Relational Impact & Dependency Analysis, code:block1 (node src/scripts/seedStatusConfigs.js) (+8 more)
+Nodes (16): 1.1 Inbound & Outbound Reference Graph, 1. Dependency Encyclopedia (Reference Mapping), 2. Dynamic Status & Workflow State System, 3.1 Role Modification Impact, 3.2 Department Deletion Impact, 3.3 Employee Status Change Impact, 3. Relational Impact & Dependency Analysis, code:block1 (node src/scripts/seedstatus_configss.js) (+8 more)
 
 ### Community 214 - "Community 214"
 Cohesion: 0.29
@@ -1571,7 +1571,7 @@ Nodes (5): Backend Models, Backend Services (Business Logic Hooks), Dynamic API 
 
 ### Community 229 - "Community 229"
 Cohesion: 0.29
-Nodes (5): API Payloads, Data Flow: Master-Data, Status-Master UI (added 2026-06-10), StatusConfig Panel, StatusMapping Panel
+Nodes (5): API Payloads, Data Flow: Master-Data, Status-Master UI (added 2026-06-10), status_configs Panel, status_mapping Panel
 
 ### Community 230 - "Community 230"
 Cohesion: 0.22
@@ -1667,7 +1667,7 @@ Nodes (8): images, info, author, version, images, info, author, version
 
 ### Community 253 - "Community 253"
 Cohesion: 0.40
-Nodes (3): AccessPolicies, AccessPoliciesSchema, __dirname
+Nodes (3): access_policies, access_policiesSchema, __dirname
 
 ### Community 254 - "Community 254"
 Cohesion: 0.40
@@ -1727,7 +1727,7 @@ Nodes (4): Backend Models, Dynamic API Usage, Masters Module Brain, Overview
 
 ### Community 268 - "Community 268"
 Cohesion: 0.40
-Nodes (5): 6. Access Policies, `holidays`, `payrollruns`, `payrolls`, `salarystructures`
+Nodes (5): 6. Access Policies, `holidays`, `payroll_runs`, `payrolls`, `salary_structures`
 
 ### Community 269 - "Community 269"
 Cohesion: 0.40
@@ -2051,7 +2051,7 @@ Nodes (63): 28.10 Architectural Notes, 28.1 Why does this collection exist?, 28.
 
 ### Community 435 - "Community 435"
 Cohesion: 0.18
-Nodes (10): Conflict Audit: `validateFieldUpdateRules.js` vs. `AccessPolicies`, Core Guiding Philosophy, ERP Authorization & Menu Capability Architecture Audit (Updated), Redundancy Audit: Do Sidebars Need `resourceId`?, Section 2 – Authorization Audit, Section 3 – Hardcoded Role Audit, Section 4 – Access Policy Audit, Section 6 – Source of Truth Validation (+2 more)
+Nodes (10): Conflict Audit: `validateFieldUpdateRules.js` vs. `access_policies`, Core Guiding Philosophy, ERP Authorization & Menu Capability Architecture Audit (Updated), Redundancy Audit: Do Sidebars Need `resourceId`?, Section 2 – Authorization Audit, Section 3 – Hardcoded Role Audit, Section 4 – Access Policy Audit, Section 6 – Source of Truth Validation (+2 more)
 
 ### Community 440 - "Community 440"
 Cohesion: 0.05
@@ -2075,7 +2075,7 @@ Nodes (63): 29.10 Architectural Notes, 29.1 Why does this collection exist?, 29.
 
 ### Community 502 - "Community 502"
 Cohesion: 0.33
-Nodes (4): 1. Feed Dashboard (`feed/index.jsx`), 2. Post Details & Comments (`feedposts/[id].jsx`), Data Flow: Feed, Dynamic API Payloads
+Nodes (4): 1. Feed Dashboard (`feed/index.jsx`), 2. Post Details & Comments (`feed_posts/[id].jsx`), Data Flow: Feed, Dynamic API Payloads
 
 ### Community 503 - "Community 503"
 Cohesion: 0.40
@@ -2299,7 +2299,7 @@ Nodes (7): fieldMap, modelNames, ops, paths, perms, router, topLevel
 
 ### Community 563 - "Community 563"
 Cohesion: 0.50
-Nodes (3): leadTypeFormFields, leadTypeSubmitButton, leadTypesConfig
+Nodes (3): leadTypeFormFields, lead_typesubmitButton, lead_typesConfig
 
 ### Community 564 - "Community 564"
 Cohesion: 0.30
@@ -2391,11 +2391,11 @@ Nodes (16): Architecture Overview, code:block35 (📦 File Upload System), code:
 
 ### Community 597 - "Community 597"
 Cohesion: 0.11
-Nodes (21): holidaySchema, payrollSchema, auditEventSchema, payrollRunSchema, deductionSchema, earningSchema, salaryStructureSchema, computeAttendanceSummary() (+13 more)
+Nodes (21): holidaySchema, payrollSchema, auditEventSchema, payroll_runschema, deductionSchema, earningSchema, salary_structuresSchema, computeAttendanceSummary() (+13 more)
 
 ### Community 598 - "Community 598"
 Cohesion: 0.09
-Nodes (17): holidaysConfig, jobCategoriesConfig, jobCategoryFormFields, jobCategorySubmit, statusField, jobTypeFormFields, jobTypesConfig, jobTypeSubmit (+9 more)
+Nodes (17): holidaysConfig, job_categoriesConfig, jobCategoryFormFields, jobCategorySubmit, statusField, jobTypeFormFields, job_typesConfig, job_typesubmit (+9 more)
 
 ### Community 599 - "Community 599"
 Cohesion: 0.18
@@ -2451,7 +2451,7 @@ Nodes (7): Backend (~1 hr — 3 services + 3 models + Collection.js), 🔴 BUG 3
 
 ### Community 612 - "Community 612"
 Cohesion: 0.16
-Nodes (9): FloatingCard(), hrPolicyFormFields, hrPolicySubmit, profileFormFields(), profileSubmitButton, hrPoliciesConfig, Employee, FloatingCard() (+1 more)
+Nodes (9): FloatingCard(), hr_policiesFormFields, hr_policiesSubmit, profileFormFields(), profileSubmitButton, hrPoliciesConfig, Employee, FloatingCard() (+1 more)
 
 ### Community 613 - "Community 613"
 Cohesion: 0.14
@@ -2583,11 +2583,11 @@ Nodes (3): assets_for_linking, status, timestamp
 
 ### Community 658 - "Community 658"
 Cohesion: 0.11
-Nodes (14): apiHitLogger(), errorHandler(), requestTracer(), ApiHitLogSchema, ErrorLogSchema, ifscBankMap, router, allowedOrigins (+6 more)
+Nodes (14): apiHitLogger(), errorHandler(), requestTracer(), api_hit_logsSchema, error_logsSchema, ifscBankMap, router, allowedOrigins (+6 more)
 
 ### Community 666 - "Community 666"
 Cohesion: 0.50
-Nodes (3): FeedPostSchema, ReactionSchema, ViewedBySchema
+Nodes (3): feed_postsSchema, ReactionSchema, ViewedBySchema
 
 ### Community 668 - "Community 668"
 Cohesion: 0.22
@@ -2611,7 +2611,7 @@ Nodes (6): 2.1 Global Concurrency Middleware Bypass, 2.2 In-Memory Locking Limit
 
 ### Community 679 - "Community 679"
 Cohesion: 0.25
-Nodes (8): Phase 1: Verification & Seeding Audit, Phase 2: Centralized Authorization Service, Phase 3: Replace Route & Controller Hardcoded Rules, Phase 4: Replace Service-level Hardcoded Rules, Phase 5: Fix Field-level Protection (Aligning `validateFieldUpdateRules.js` with `AccessPolicies`), Phase 6: Clean Up Obsolete Sidebar Fields, Phase 7: Separation of Permissions Interfaces (Schema-driven), Phase-wise Implementation Plan
+Nodes (8): Phase 1: Verification & Seeding Audit, Phase 2: Centralized Authorization Service, Phase 3: Replace Route & Controller Hardcoded Rules, Phase 4: Replace Service-level Hardcoded Rules, Phase 5: Fix Field-level Protection (Aligning `validateFieldUpdateRules.js` with `access_policies`), Phase 6: Clean Up Obsolete Sidebar Fields, Phase 7: Separation of Permissions Interfaces (Schema-driven), Phase-wise Implementation Plan
 
 ### Community 681 - "Community 681"
 Cohesion: 0.36

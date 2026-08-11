@@ -1,4 +1,4 @@
-export default function feedcommentsService() {
+export default function feed_commentsService() {
   return {
     async beforeCreate(ctx) {
       const { body, userId, role } = ctx;
@@ -14,13 +14,13 @@ export default function feedcommentsService() {
         const { default: fcmService } = await import('./fcmService.js');
         const { generateNotification } = await import('../middlewares/notificationMessagePrasher.js');
 
-        const commentDoc = await models.feedcomments.findById(docId)
+        const commentDoc = await models.feed_comments.findById(docId)
           .populate('author', 'basicInfo.firstName basicInfo.lastName name');
 
         if (!commentDoc || !commentDoc.postId) return;
 
         // Increment commentsCount on the feed post
-        const post = await models.feedposts.findByIdAndUpdate(
+        const post = await models.feed_posts.findByIdAndUpdate(
           commentDoc.postId,
           { $inc: { commentsCount: 1 } },
           { new: true }
@@ -45,19 +45,19 @@ export default function feedcommentsService() {
         }
 
         if (receivers.length > 0) {
-          const commentMsg = generateNotification(commenterName, { type: 'comment' }, 'feedcomments');
+          const commentMsg = generateNotification(commenterName, { type: 'comment' }, 'feed_comments');
           await fcmService.dispatchNotification({
             type: 'comment',
             title: 'New Comment',
             message: commentMsg,
             sender: userId,
-            meta: { model: 'feedposts', modelId: post._id },
+            meta: { model: 'feed_posts', modelId: post._id },
             receiversArray: receivers
           });
         }
 
       } catch (error) {
-        console.error('feedcomments afterCreate error:', error);
+        console.error('feed_comments afterCreate error:', error);
       }
     },
 
@@ -67,13 +67,13 @@ export default function feedcommentsService() {
         const { default: models } = await import('../models/Collection.js');
 
         if (doc && doc.postId) {
-          await models.feedposts.findByIdAndUpdate(
+          await models.feed_posts.findByIdAndUpdate(
             doc.postId,
             { $inc: { commentsCount: -1 } }
           );
         }
       } catch (error) {
-        console.error('feedcomments afterDelete error:', error);
+        console.error('feed_comments afterDelete error:', error);
       }
     }
   };

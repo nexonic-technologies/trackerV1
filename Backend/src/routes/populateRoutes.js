@@ -11,12 +11,12 @@ const router = express.Router();
 // Reads are skipped (already protected by query cache); mutations are serialized per device.
 // Public endpoints that must never be queued:
 //   - create/candidates: unauthenticated career form submission (stateless write)
-//   - read/jobopenings:  public job listing (read, already excluded below)
+//   - read/job_openings:  public job listing (read, already excluded below)
 // The queue uses a deferred gate pattern: _serverProcessing is decremented only after
 // res.json/res.send fires (via completionSignal), so the counter stays accurate even
 // under timeout or error conditions. Safe for long-lived Node.js servers; still
 // incompatible with stateless Vercel serverless (counter is per-process in-memory).
-const PUBLIC_NO_QUEUE_ROUTES = new Set(['create/candidates', 'read/jobopenings']);
+const PUBLIC_NO_QUEUE_ROUTES = new Set(['create/candidates', 'read/job_openings']);
 
 const populate_queue = queueMiddleware({
   enabled: true,

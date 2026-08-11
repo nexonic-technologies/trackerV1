@@ -193,12 +193,12 @@ const CommentCard = ({ comment, commentReads, participants, currentUserId, onVie
 
         {/* Chat Bubble */}
         <div className={`rounded-2xl px-3.5 py-2.5 border shadow-xs transition-all ${!isPublic
-            ? (isMe
-              ? "bg-amber-50/80 dark:bg-amber-950/20 border-amber-200 border-dashed rounded-tr-none"
-              : "bg-amber-50/40 dark:bg-amber-950/10 border-amber-200/60 border-dashed rounded-tl-none")
-            : (isMe
-              ? "bg-[var(--module-ticket-light)] dark:bg-[var(--tracker-surface-2)] border-[var(--module-ticket-light)] dark:border-[var(--tracker-border)] rounded-tr-none"
-              : "bg-[var(--tracker-surface)] border-[var(--tracker-border)] rounded-tl-none")
+          ? (isMe
+            ? "bg-amber-50/80 dark:bg-amber-950/20 border-amber-200 border-dashed rounded-tr-none"
+            : "bg-amber-50/40 dark:bg-amber-950/10 border-amber-200/60 border-dashed rounded-tl-none")
+          : (isMe
+            ? "bg-[var(--module-ticket-light)] dark:bg-[var(--tracker-surface-2)] border-[var(--module-ticket-light)] dark:border-[var(--tracker-border)] rounded-tr-none"
+            : "bg-[var(--tracker-surface)] border-[var(--tracker-border)] rounded-tl-none")
           }`}>
           {/* Header row inside bubble */}
           <div className="flex items-center justify-between gap-3 mb-1.5 flex-wrap">
@@ -234,7 +234,7 @@ const CommentCard = ({ comment, commentReads, participants, currentUserId, onVie
           </div>
 
           {/* Comment Message Body */}
-          <div 
+          <div
             className="text-[13.5px] text-[var(--tracker-ink)] leading-relaxed break-words text-left ql-editor !p-0"
             dangerouslySetInnerHTML={{ __html: comment.message || comment.comment }}
           />
@@ -339,7 +339,7 @@ const TicketDetailPage = () => {
   const [loading, setLoading] = useState(true);
   const [employees, setEmployees] = useState([]);
   const [participants, setParticipants] = useState([]);
-  const [activityLogs, setActivityLogs] = useState([]);
+  const [activity_logs, setactivity_logs] = useState([]);
   const [commentReads, setCommentReads] = useState([]);
 
   const [newComment, setNewComment] = useState("");
@@ -396,14 +396,14 @@ const TicketDetailPage = () => {
     } catch (e) { console.error(e); }
   }, [id]);
 
-  const fetchActivityLogs = useCallback(async () => {
+  const fetchactivity_logs = useCallback(async () => {
     try {
       const res = await axiosInstance.post("/populate/read/ticket_activity_logs", {
         filter: { ticketId: id },
         populateFields: { performedBy: "basicInfo.firstName,basicInfo.lastName,name" },
         sort: { createdAt: -1 },
       });
-      setActivityLogs(res.data.data || []);
+      setactivity_logs(res.data.data || []);
     } catch (e) { console.error(e); }
   }, [id]);
 
@@ -411,7 +411,7 @@ const TicketDetailPage = () => {
     if (!id) return;
     const init = async () => {
       setLoading(true);
-      await Promise.all([fetchTicketSilently(), fetchParticipants(), fetchActivityLogs()]);
+      await Promise.all([fetchTicketSilently(), fetchParticipants(), fetchactivity_logs()]);
       setLoading(false);
     };
     init();
@@ -452,7 +452,7 @@ const TicketDetailPage = () => {
     const onStatusChanged = (payload) => {
       if (String(payload.ticketId || id) !== String(id)) return;
       setTicket(prev => prev ? { ...prev, status: payload.newStatus } : prev);
-      fetchActivityLogs();
+      fetchactivity_logs();
     };
 
     const onCommentRead = (payload) => {
@@ -512,7 +512,7 @@ const TicketDetailPage = () => {
       await axiosInstance.put(`/populate/update/tickets/${id}`, { [field]: value });
       setTicket(prev => ({ ...prev, [field]: value }));
       toast.success("Updated");
-      fetchActivityLogs();
+      fetchactivity_logs();
     } catch (e) {
       console.error(e);
       toast.error("Update failed");
@@ -541,7 +541,7 @@ const TicketDetailPage = () => {
     try {
       await axiosInstance.put(`/populate/update/tickets/${id}`, { pushTaskSync: true });
       fetchTicketSilently();
-      fetchActivityLogs();
+      fetchactivity_logs();
       toast.success("Converted to task!");
     } catch (e) {
       toast.error("Failed to convert to task");
@@ -591,7 +591,7 @@ const TicketDetailPage = () => {
         socket.emit("ticket_typing", { ticketId: id, isTyping: false });
       }
       await fetchTicketSilently();
-      await fetchActivityLogs();
+      await fetchactivity_logs();
       toast.success(commentType === "public" ? "Reply sent" : "Internal note added");
     } catch (e) {
       console.error(e);
@@ -1257,14 +1257,14 @@ const TicketDetailPage = () => {
               {/* ── TAB: ACTIVITY ─────────────────────────────────────────── */}
               {activeTab === "activity" && (
                 <div className="p-5">
-                  {activityLogs.length === 0 ? (
+                  {activity_logs.length === 0 ? (
                     <div className="text-center py-6">
                       <Activity size={28} className="mx-auto text-[var(--tracker-ink-tertiary)] opacity-40 mb-2" />
                       <p className="text-[12px] text-[var(--tracker-ink-subtle)]">No activity recorded</p>
                     </div>
                   ) : (
                     <div className="space-y-1">
-                      {activityLogs.map((log) => (
+                      {activity_logs.map((log) => (
                         <ActivityItem key={log._id} log={log} />
                       ))}
                     </div>

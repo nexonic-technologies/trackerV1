@@ -1,27 +1,17 @@
-import mongoose from 'mongoose';
+﻿import mongoose from "mongoose";
 
-const agentTokenSchema = new mongoose.Schema({
-  agentId: { type: String, required: true, unique: true },
-  email: { type: String, required: true, unique: true },
+const agent_tokensSchema = new mongoose.Schema({
+  agentId: { type: String, required: true, unique: true, index: true },
+  clientId: { type: String, required: true, index: true },
+  email: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
   password: { type: String, required: true },
-  clientId: { type: mongoose.Schema.Types.ObjectId, ref: 'Client', required: true },
-  isActive: { type: Boolean, default: true },
-  
-  // Session management
-  currentSessionToken: { type: String },
-  sessionExpiresAt: { type: Date },
-  
-  // Security
-  lastLoginAt: { type: Date },
+  level: { type: Number, default: 1 },
+  isActive: { type: Boolean, default: true, index: true },
   loginAttempts: { type: Number, default: 0 },
-  lockedUntil: { type: Date }
-}, {
-  timestamps: true
-});
+  lockedUntil: { type: Date },
+  currentSessionToken: { type: String, index: true },
+  sessionExpiresAt: { type: Date },
+  lastLoginAt: { type: Date }
+}, { timestamps: true });
 
-// Indexes
-
-agentTokenSchema.index({ currentSessionToken: 1 });
-agentTokenSchema.index({ clientId: 1 });
-
-export default mongoose.model('AgentToken', agentTokenSchema);
+export default mongoose.model("agent_tokens", agent_tokensSchema);

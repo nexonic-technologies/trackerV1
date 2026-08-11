@@ -18,7 +18,7 @@ export function createModuleConfig({
     title,
     subtitle,
     singularName,
-    basePath: basePath || `/Master-Data/${folder}`,
+    basePath: basePath || `/master-data/${folder.toLowerCase()}`,
     fields,
     submitButton,
     tabs,

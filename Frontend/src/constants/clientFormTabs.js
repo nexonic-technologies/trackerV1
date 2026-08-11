@@ -20,7 +20,7 @@ export const CLIENT_FORM_TABS = [
     ],
   },
   { id: "address", label: "Address", fieldNames: ["address"] },
-  { id: "projects", label: "Projects", fieldNames: ["projectTypes", "proposedProducts"] },
+  { id: "projects", label: "Projects", fieldNames: ["project_types", "proposedProducts"] },
   { id: "contacts", label: "Contacts", fieldNames: ["contactInfo"] },
   { id: "status", label: "Status", fieldNames: ["Status"] },
 ];

@@ -6,7 +6,7 @@ This module contains the platform's core runtime: the Populate Engine, Policy En
 ## Backend Models
 | Model | File | Lines | References |
 |---|---|---|---|
-| AccessPolicies | AccessPolicies.js | 39 | roles |
+| access_policies | access_policies.js | 39 | roles |
 | Role | Role.js | 30 | capabilities[] (ObjectId refs to Capability) |
 | Capability | Capability.js | 28 | — (key, module, label, description) |
 | Resource | Resource.js | 45 | — (key, modelName, displayName) |
@@ -14,7 +14,7 @@ This module contains the platform's core runtime: the Populate Engine, Policy En
 | ApiHitLog | ApiHitLog.js | 25 | employees |
 | AuditLog | AuditLog.js | 24 | — |
 | Collection | Collection.js | 73 | — (model registry) |
-| EmailConfig | EmailConfig.js | 63 | — |
+| email_config | email_config.js | 63 | — |
 | ErrorLog | ErrorLog.js | 12 | employees |
 | Session | Session.js | 67 | employees |
 | SideBar | SideBar.js | 52 | departments, designations, sidebars, resources |
@@ -48,7 +48,7 @@ Capability model (key/module/label) ← Role.capabilities[] (ObjectId refs)
 | Utility | File | Usage |
 |---|---|---|
 | `hasCapability(key)` | `context/permissionProvider.jsx` | Checks if key exists in `uiCapabilities` array (CBAC) |
-| `can(action, model)` | `context/permissionProvider.jsx` | Checks `AccessPolicies` (ABAC) for data CRUD |
+| `can(action, model)` | `context/permissionProvider.jsx` | Checks `access_policies` (ABAC) for data CRUD |
 | `invalidatePermissions(roleId)` | `utils/permissionInvalidator.js` | Refreshes policy + roleMeta caches, broadcasts via socket |
 | `getRoleMeta(roleId)` | `utils/cache.js` | Returns cached role metadata (permissionVersion, capabilities[]) |
 | `getCacheVersion()` | `utils/cache.js` | Returns global cache version counter |

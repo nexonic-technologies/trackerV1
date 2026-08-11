@@ -1,7 +1,7 @@
 // models/AuditLog.js
 import mongoose from "mongoose";
 
-const AuditLogSchema = new mongoose.Schema({
+const audit_logsSchema = new mongoose.Schema({
   model: { type: String, required: true, index: true },
   docId: { type: mongoose.Schema.Types.ObjectId, index: true },
   action: { type: String, enum: ["create", "update", "delete"], required: true, index: true },
@@ -15,8 +15,8 @@ const AuditLogSchema = new mongoose.Schema({
 });
 
 // Compound indexes for audit queries
-AuditLogSchema.index({ model: 1, docId: 1, createdAt: -1 });
-AuditLogSchema.index({ userId: 1, action: 1, createdAt: -1 });
-AuditLogSchema.index({ createdAt: -1 });
+audit_logsSchema.index({ model: 1, docId: 1, createdAt: -1 });
+audit_logsSchema.index({ userId: 1, action: 1, createdAt: -1 });
+audit_logsSchema.index({ createdAt: -1 });
 
-export default mongoose.model("auditlogs", AuditLogSchema);
+export default mongoose.model("audit_logs", audit_logsSchema);

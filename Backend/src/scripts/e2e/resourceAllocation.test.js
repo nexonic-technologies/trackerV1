@@ -34,14 +34,14 @@ export async function runResourceAllocation() {
   const { buildQuery } = await import('../../utils/policy/policyEngine.js');
 
   const Client = mongoose.model('clients');
-  const ProjectType = mongoose.model('projecttypes');
-  const TaskType = mongoose.model('tasktypes');
+  const ProjectType = mongoose.model('project_types');
+  const TaskType = mongoose.model('task_types');
   const Task = mongoose.model('tasks');
-  const TimeTrackerSession = mongoose.model('TimeTrackerSession');
+  const time_tracker_session = mongoose.model('time_tracker_session');
   const Employee = mongoose.model('employees');
   const Role = mongoose.model('roles');
   const Department = mongoose.model('departments');
-  const SalaryStructure = mongoose.model('salarystructures');
+  const SalaryStructure = mongoose.model('salary_structures');
 
   const uniqueSuffix = Date.now();
   const clientName = `Client Alloc E2E ${uniqueSuffix}`;
@@ -66,11 +66,11 @@ export async function runResourceAllocation() {
     console.log('\n🧹 Cleaning up resource allocation E2E test data...');
     try {
       if (createdDocs.sessionIds.length > 0) {
-        await TimeTrackerSession.deleteMany({ _id: { $in: createdDocs.sessionIds } });
+        await time_tracker_session.deleteMany({ _id: { $in: createdDocs.sessionIds } });
       }
       if (createdDocs.taskIds.length > 0) {
         await Task.deleteMany({ _id: { $in: createdDocs.taskIds } });
-        const { default: CommentsThread } = await import('../../models/CommentsThreads.js');
+        const { default: CommentsThread } = await import('../../models/comments_threads.js');
         await CommentsThread.deleteMany({ taskId: { $in: createdDocs.taskIds } });
       }
       if (createdDocs.taskTypeId) await TaskType.deleteMany({ _id: createdDocs.taskTypeId });
@@ -87,7 +87,7 @@ export async function runResourceAllocation() {
 
   try {
     // Resolve admin actor and roles
-    let superAdminRole = await Role.findOne({ capabilities: 'manage:salarystructures', isActive: true }).lean();
+    let superAdminRole = await Role.findOne({ capabilities: 'manage:salary_structures', isActive: true }).lean();
     if (!superAdminRole) {
       superAdminRole = await Role.findOne({ name: /super admin|superadmin|admin/i, isActive: true }).lean();
     }
@@ -176,7 +176,7 @@ export async function runResourceAllocation() {
       role: superAdminRole._id.toString(),
       userId: adminEmp._id.toString(),
       action: 'create',
-      modelName: 'projecttypes',
+      modelName: 'project_types',
       body: {
         name: projectName,
         description: 'Resource allocation target',
@@ -244,7 +244,7 @@ export async function runResourceAllocation() {
       role: superAdminRole._id.toString(),
       userId: employee._id.toString(), // logged by employee
       action: 'create',
-      modelName: 'timetrackersessions',
+      modelName: 'time_tracker_sessions',
       body: {
         taskId: task1._id.toString(),
         projectId: project._id.toString(),
@@ -263,7 +263,7 @@ export async function runResourceAllocation() {
       role: superAdminRole._id.toString(),
       userId: employee._id.toString(),
       action: 'create',
-      modelName: 'timetrackersessions',
+      modelName: 'time_tracker_sessions',
       body: {
         taskId: task2._id.toString(),
         projectId: project._id.toString(),
@@ -290,7 +290,7 @@ export async function runResourceAllocation() {
     }
 
     // 2. Calculate logged hours
-    const employeeSessions = await TimeTrackerSession.find({ userId: employee._id, status: 'completed' }).lean();
+    const employeeSessions = await time_tracker_session.find({ userId: employee._id, status: 'completed' }).lean();
     const loggedSeconds = employeeSessions.reduce((sum, s) => sum + (s.duration || 0), 0);
     const loggedHours = loggedSeconds / 3600;
     console.log(`   Logged Hours: ${loggedHours}`);

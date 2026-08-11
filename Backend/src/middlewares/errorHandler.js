@@ -1,5 +1,7 @@
-// middlewares/errorHandler.js
-import ErrorLog from '../models/ErrorLog.js';
+import models from '../models/Collection.js';
+import { sanitizeErrorResponse } from '../utils/errorSanitizer.js';
+
+const ErrorLog = models.error_logs;
 
 export const errorHandler = async (err, req, res, next) => {
   // Log the error to console for server-side visibility
@@ -20,10 +22,6 @@ export const errorHandler = async (err, req, res, next) => {
     console.error('Failed to save error log:', logError);
   }
 
-  // return standard response
-  res.status(err.status || 500).json({
-    success: false,
-    message: err.message || 'Internal Server Error',
-    requestId: req.id, // Help frontend developers report bugs
-  });
+  const { statusCode, payload } = sanitizeErrorResponse(err, req);
+  return res.status(statusCode).json(payload);
 };

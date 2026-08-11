@@ -1,4 +1,4 @@
 import { createListPage } from "../_simpleModuleFactory";
-import { referenceTypesConfig } from "./config";
+import { reference_typesConfig } from "./config";
 
-export default createListPage(referenceTypesConfig);
+export default createListPage(reference_typesConfig);

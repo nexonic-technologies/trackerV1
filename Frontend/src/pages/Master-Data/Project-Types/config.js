@@ -1,11 +1,11 @@
-import { projectTypeFormFields, projectTypeSubmit } from "../../../constants/masterDataForms";
+import { projectTypeFormFields, project_typesubmit } from "../../../constants/masterDataForms";
 import { buildSimpleModule } from "../buildSimpleModule";
 
-export const projectTypesConfig = buildSimpleModule({
+export const project_typesConfig = buildSimpleModule({
   folder: "Project-Types",
-  model: "projecttypes",
+  model: "project_types",
   title: "Project Types",
   singularName: "Project Type",
   fields: projectTypeFormFields,
-  submitButton: projectTypeSubmit,
+  submitButton: project_typesubmit,
 });

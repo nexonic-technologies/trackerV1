@@ -54,7 +54,7 @@ const Vendors = () => {
   const fetchVendors = async () => {
     try {
       setLoading(true);
-      const res = await axiosInstance.post("/populate/read/assetvendors", { limit: 1000 });
+      const res = await axiosInstance.post("/populate/read/assets_vendors", { limit: 1000 });
       setVendors(res.data?.data || []);
     } catch (error) {
       console.error("Error loading vendors:", error);
@@ -122,10 +122,10 @@ const Vendors = () => {
 
     try {
       if (editingVendor) {
-        await axiosInstance.put(`/populate/update/assetvendors/${editingVendor._id}`, payload);
+        await axiosInstance.put(`/populate/update/assets_vendors/${editingVendor._id}`, payload);
         toast.success("Vendor updated successfully");
       } else {
-        await axiosInstance.post("/populate/create/assetvendors", payload);
+        await axiosInstance.post("/populate/create/assets_vendors", payload);
         toast.success("Vendor created successfully");
       }
       fetchVendors();
@@ -141,7 +141,7 @@ const Vendors = () => {
   const handleDelete = async (row) => {
     if (!window.confirm(`Are you sure you want to delete vendor "${row.name}"?`)) return;
     try {
-      await axiosInstance.delete(`/populate/delete/assetvendors/${row._id}`);
+      await axiosInstance.delete(`/populate/delete/assets_vendors/${row._id}`);
       toast.success("Vendor deleted successfully");
       fetchVendors();
     } catch (error) {
